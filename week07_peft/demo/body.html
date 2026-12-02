@@ -40,39 +40,78 @@
   <p class="small-note" id="hero-note"></p>
 </section>
 
-<!-- ============================================================ 01 head or body -->
+<section id="decision">
+  <p class="eyebrow">Block 00 · do we need tuning?</p>
+  <h2>A new task, new data — what should change?</h2>
+  <div class="prose">{{text:decision-intro}}</div>
+  <div class="prose">{{text:decision-distributions}}</div>
+  <div class="prose keep">{{text:decision-rule}}</div>
+  <div class="panel" id="reviews-panel">
+    <div class="panel-head"><span>Movie reviews · should we retrain?</span><span class="illus">invented teaching examples</span></div>
+    <div class="panel-body">
+      <div class="btnrow fig-states" id="distribution-tabs" role="group" aria-label="Review scenario"><button data-m="style" class="sel">Longer reviews</button><button data-m="coverage">More negation</button><button data-m="labels">New label policy</button></div>
+      <div class="bet"><span class="q">{{inline:decision-bet}}</span></div>
+      <div class="review-columns"><div><h3>Familiar reviews</h3><div id="reviews-source"></div></div><div><h3>Incoming reviews</h3><div id="reviews-target"></div></div></div>
+      <div class="btnrow"><button id="distribution-no-errors">No errors expected</button><button class="primary" id="btn-distribution-reveal">Open predictions and labels</button><span id="distribution-bet-result" aria-live="polite"></span></div>
+      <h3>{{inline:distribution-bars}}</h3>
+      <div id="fig-distribution" class="teaching-figure"></div>
+      <div id="distribution-out" class="est" aria-live="polite"></div>
+      <div id="distribution-next" hidden>
+        <p>{{inline:distribution-action}}</p>
+        <div class="btnrow" id="distribution-actions"><button data-action="keep">Keep the model</button><button data-action="policy">Agree on labels first</button><button data-action="data">Collect negated examples and test representations</button></div>
+        <div id="distribution-action-note" class="prose keep" aria-live="polite"></div>
+        <details class="more" id="distribution-head-details"><summary>What can refitting the head change?</summary><button id="btn-distribution-head">Refit head on incoming labels</button><div id="distribution-head-note" class="prose keep"></div><div id="distribution-collision"></div></details>
+      </div>
+    </div>
+    <div class="panel-note" id="distribution-note"></div>
+  </div>
+  <div class="prose">{{text:decision-caution}}</div>
+  <div class="prose">{{text:decision-models}}</div>
+  <div class="panel checkpoint-panel">
+    <div class="panel-head"><h3>Choose the starting checkpoint</h3></div>
+    <div class="panel-body">
+      <div class="btnrow fig-states" id="checkpoint-tabs" role="group" aria-label="Starting checkpoint"><button data-m="bert" class="sel">Base BERT</button><button data-m="classifier">BERT classifier</button><button data-m="instruct">Instruct decoder</button><button data-m="base">Base decoder</button></div>
+      <div id="checkpoint-out" aria-live="polite">
+        <div class="checkpoint-context"><span class="checkpoint-label">Already trained for</span><div id="checkpoint-context"></div></div>
+        <div class="checkpoint-example"><span class="checkpoint-label">Task example · desired output</span><div id="checkpoint-example"></div></div>
+        <ol class="checkpoint-steps">
+          <li><span class="checkpoint-label">First baseline</span><div id="checkpoint-first"></div></li>
+          <li><span class="checkpoint-label">Evaluate</span><div id="checkpoint-check"></div></li>
+          <li><span class="checkpoint-label">If it misses the target</span><div id="checkpoint-next"></div></li>
+        </ol>
+        <details class="more"><summary>Why this starting point?</summary><div class="prose keep" id="checkpoint-detail"></div></details>
+      </div>
+    </div>
+  </div>
+  <div class="prose">{{text:decision-takeaway}}</div>
+</section>
+
 <section id="probe">
   <p class="eyebrow">Block 01 · head or body</p>
   <h2>Probing, fine-tuning, and both</h2>
-  <div class="prose">
-    {{text:probe-p1}}
-  </div>
+  <div class="prose">{{text:probe-p1}}</div>
+  <div class="prose">{{text:probe-p2}}</div>
+  <div class="prose">{{text:toy-p1}}</div>
   <div class="panel">
-    <div class="panel-head"><span>Fine-tuning against probing · ID and OOD</span><span class="mono" id="kumar-src"></span></div>
-    <div class="panel-body">
-      <div class="bet" id="bet-kumar-id"><span class="q">{{inline:bet-kumar-id}}</span></div>
-      <div class="bet" id="bet-kumar-ood"><span class="q">{{inline:bet-kumar-ood}}</span></div>
-      <div class="reveal-wrap"><div class="veil">the averages are behind this veil</div>
-        <div id="kumar-out" hidden><table class="results" id="kumar-table"></table></div></div>
-      <div class="btnrow" style="margin-top:10px"><button class="primary" id="btn-kumar-reveal">Reveal</button></div>
-    </div>
-    <div class="panel-note" id="kumar-note" hidden></div>
-  </div>
-  <div class="prose">
-    {{text:probe-p2}}
-  </div>
-  <div class="prose">
-    {{text:toy-p1}}
-  </div>
-  <div class="panel">
-    <div class="panel-head"><span>Two inputs, one feature, one head · trained in the page</span><span class="mono" id="toy-status">pick a way to train</span></div>
+    <div class="panel-head"><span>One training objective, two routes</span><span class="illus">computed teaching model</span></div>
     <div class="panel-body">
       <div class="bet" id="bet-toy"><span class="q">{{inline:bet-toy}}</span></div>
-      <div class="btnrow" style="margin-bottom:8px"><span class="fig-states" id="toy-btns"><button data-m="pre" class="sel">pretrained, random head</button><button data-m="lp">LP</button><button data-m="ft">FT</button><button data-m="lpft">LP → FT</button></span></div>
-      <div class="toy-grid"><div id="fig-toy"></div><div id="toy-out"></div></div>
+      <div class="btnrow fig-states" id="toy-btns"><button data-m="ft" class="sel">FT</button><button data-m="lpft">LP → FT</button></div>
+      <div class="btnrow"><label for="toy-sign">Initial head</label><select id="toy-sign"><option value="-1">Negative: exposes the failure</option><option value="1">Positive: a counterexample</option></select></div>
+      <div class="formula" id="toy-formula"></div>
+      <div class="teaching-grid"><div id="fig-landscape"></div><div id="fig-toy"></div></div>
+      <div class="sliders"><div><label class="field" for="toy-step">Gradient step <b id="toy-step-v"></b></label><input type="range" id="toy-step" min="0" max="360" value="0"></div></div>
+      <div class="btnrow"><button class="primary" id="btn-toy-reveal">Reveal both paths</button><button id="toy-play">Play steps</button><span class="mono" id="toy-status"></span></div>
+      <div id="toy-out" class="est" aria-live="polite"></div>
+      <div class="teaching-grid"><div id="toy-train-chart"></div><div id="toy-ood-chart"></div></div>
     </div>
+    <div class="panel-note">{{inline:toy-objective}}</div>
     <div class="panel-note" id="toy-note" hidden>{{inline:toy-note}}</div>
   </div>
+  <details class="more"><summary>Evidence from Kumar et al. · image datasets</summary>
+    <div class="prose">{{text:kumar-caption}}</div>
+    <div class="panel"><div class="panel-head"><span>LP, FT and LP→FT · published averages</span><span class="mono" id="kumar-src"></span></div><div class="panel-body scroll-x"><table class="results" id="kumar-table"></table></div><div class="panel-note" id="kumar-note"></div></div>
+  </details>
 </section>
 
 <!-- ============================================================ 02 prompt tuning -->
@@ -284,9 +323,46 @@
   </div>
 </section>
 
+<section id="practice">
+  <p class="eyebrow">Block 07 · choose the data and the update</p>
+  <h2>What would you spend the next annotation budget on?</h2>
+  <div class="prose">{{text:practice-intro}}</div>
+  <div class="prose keep">{{text:practice-provenance}}</div>
+  <div class="panel">
+    <div class="panel-head"><span>Data-budget lab</span><span class="illus">synthetic scenarios</span></div>
+    <div class="panel-body">
+      <div class="lab-controls">
+        <label>Starting model<select id="budget-family"><option value="bert">BERT-style classifier</option><option value="gpt">Instruction-tuned decoder</option></select></label>
+        <label>Training / evaluation use<select id="budget-source"><option value="same">Same use, covered</option><option value="new">New use, new-source labels</option><option value="uncovered">New use, old-source labels</option></select></label>
+        <label>Quality target<select id="budget-target"><option value="0.8">80%</option><option value="0.85" selected>85%</option><option value="0.9">90%</option><option value="0.95">95%</option></select></label>
+      </div>
+      <div class="sliders"><div><label class="field" for="budget-n">Labelled training examples <b id="budget-n-v"></b></label><input type="range" id="budget-n" min="0" max="3" value="1"></div></div>
+      <div class="prose keep" id="budget-context"></div>
+      <div class="btnrow fig-states" id="budget-pick"><button data-m="baseline">Keep model</button><button data-m="head">Head / prompt baseline</button><button data-m="lora">LoRA</button><button data-m="ft">Full FT</button><button data-m="none">None reaches the target</button></div>
+      <div class="btnrow"><button class="primary" id="btn-budget-reveal">Compare with the target</button></div>
+      <div id="budget-results" hidden><div class="teaching-legend" id="budget-legend"></div><div id="budget-chart"></div><div class="scroll-x"><table class="results" id="budget-table"></table></div><div id="budget-verdict" class="prose keep" aria-live="polite"></div></div>
+    </div>
+    <div class="panel-note">{{inline:practice-task}}</div>
+  </div>
+  <div class="prose">{{text:practice-live}}</div>
+  <details class="more"><summary>What published comparisons establish</summary><div class="prose">{{text:practice-research}}</div></details>
+</section>
+
+<section id="cases">
+  <p class="eyebrow">Block 08 · real adaptation recipes</p>
+  <h2>What did T-bank and Saiga change?</h2>
+  <div class="prose">{{text:cases-intro}}</div>
+  <div class="panel">
+    <div class="panel-head"><span>T-bank · instruction following and tool use</span><span>Author-reported recipe</span></div>
+    <div class="panel-body"><div class="prose keep" id="cases-tbank"></div><div class="prose keep">{{text:cases-tbank-data}}</div><div class="bet" id="bet-cases"><span class="q">{{inline:cases-tbank-question}}</span></div><button class="primary" id="btn-cases-reveal">Discuss the next experiment</button><div id="cases-answer" class="prose keep" hidden>{{text:cases-tbank-answer}}</div><div id="cases-tbank-links" class="small-note"></div></div>
+  </div>
+  <div class="panel"><div class="panel-head"><span>Saiga · adapt an existing assistant</span><span>Author-reported recipe</span></div><div class="panel-body"><div class="prose keep" id="cases-saiga"></div><div class="prose keep">{{text:cases-saiga-note}}</div><div id="cases-saiga-links" class="small-note"></div></div></div>
+  <div class="prose">{{text:cases-stage-note}}</div>
+</section>
+
 <!-- ============================================================ 07 scoreboard -->
 <section id="end">
-  <p class="eyebrow">Block 07 · the scoreboard</p>
+  <p class="eyebrow">Block 09 · the scoreboard</p>
   <h2>Five ways, one table</h2>
   <div class="prose">
     {{text:end-p1}}

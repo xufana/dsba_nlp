@@ -1,6 +1,9 @@
 """Every number the demo page shows -> artifacts/demo_data.json.
 
     uv run python export_demo_data.py
+    uv run python export_demo_data.py --teaching-only
+
+`--teaching-only` обновляет учебные сценарии из teaching_scenarios.py в сохранённом JSON.
 
 Three sources, kept apart in the JSON:
   * "run"   — read from the notebook's own outputs: the autumn-2025 run on a Colab T4 (transformers 4.x), kept in the
@@ -14,11 +17,22 @@ GPT-2's shapes are exact and the page computes parameter counts from them in the
 import json
 import os
 import re
+import sys
 
 import numpy as np
 
+from teaching_scenarios import teaching_data
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
+if "--teaching-only" in sys.argv:
+    with open("artifacts/demo_data.json") as f:
+        existing = json.load(f)
+    existing["teaching"] = teaching_data()
+    with open("artifacts/demo_data.json", "w") as f:
+        json.dump(existing, f, ensure_ascii=False, separators=(",", ":"))
+    print("Учебные сценарии обновлены; сохранённые результаты прочитаны из JSON.")
+    raise SystemExit(0)
 NB = "week07_peft.ipynb"
 cells = json.load(open(NB))["cells"]
 
@@ -133,6 +147,7 @@ def svd_pack(M):
 
 
 D["synthetic"] = {"curves": {"steps": steps, **curves}, "W": svd_pack(W), "dW": svd_pack(dW), "n": n}
+D["teaching"] = teaching_data()
 
 os.makedirs("artifacts", exist_ok=True)
 json.dump(D, open("artifacts/demo_data.json", "w"), ensure_ascii=False, separators=(",", ":"))

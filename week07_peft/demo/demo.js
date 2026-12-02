@@ -53,14 +53,14 @@ function lineChart(host, o) {
   (o.hlines || []).forEach(h => { s.appendChild(el("line", { x1: L, x2: W - R, y1: Y(h.y), y2: Y(h.y), stroke: h.color || css("--ink-3"), "stroke-dasharray": "5 4", "stroke-width": 1.5 }));
     if (h.label) s.appendChild(el("text", { x: W - R - 4, y: Y(h.y) - 5, "font-size": fs - 1, "text-anchor": "end", fill: h.color || css("--ink-2") }, h.label)); });
   (o.vlines || []).forEach(h => { s.appendChild(el("line", { x1: X(h.x), x2: X(h.x), y1: T, y2: H - B, stroke: h.color || css("--ink-3"), "stroke-dasharray": "3 4", "stroke-width": 1.2 }));
-    if (h.label) s.appendChild(el("text", { x: X(h.x) + 4, y: H - B - 6, "font-size": fs - 1, fill: h.color || css("--ink-2") }, h.label)); });
+    if (h.label) { const end = X(h.x) > W - R - 100; s.appendChild(el("text", { x: X(h.x) + (end ? -4 : 4), y: H - B - 6, "font-size": fs - 1, "text-anchor": end ? "end" : "start", fill: h.color || css("--ink-2") }, h.label)); } });
   o.series.forEach(sr => {
     const pts = sr.x.map((x, i) => [x, sr.y[i]]).filter(p => p[1] != null && isFinite(p[1]));
     if (pts.length > 1) s.appendChild(el("polyline", { points: pts.map(p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(" "), fill: "none", stroke: sr.color || css("--ink"), "stroke-width": sr.sw || 2.2, "stroke-dasharray": sr.dash ? "6 5" : "none", "stroke-linejoin": "round" }));
     if (!sr.nodots) pts.forEach(p => { const c = el("circle", { cx: X(p[0]), cy: Y(p[1]), r: sr.r || 4, fill: sr.color || css("--ink"), stroke: sr.color || css("--ink"), "stroke-width": 2 }); if (sr.tip) tipOn(c, sr.tip(p[0], p[1])); s.appendChild(c);
       if (sr.labels) s.appendChild(el("text", { x: X(p[0]), y: Y(p[1]) - 10, "font-size": fs - 1, "text-anchor": "middle", fill: css("--ink-2") }, sr.labels[sr.x.indexOf(p[0])])); });
   });
-  let lx = (o.legendX != null ? o.legendX : L + 12), ly = T + 4 + fs;
+  let lx = (o.legendX != null ? o.legendX : L + 12), ly = o.legendY != null ? o.legendY : T + 4 + fs;
   o.series.filter(sr => sr.label).forEach(sr => { s.appendChild(el("line", { x1: lx, x2: lx + 26, y1: ly - fs * .35, y2: ly - fs * .35, stroke: sr.color || css("--ink"), "stroke-width": 2.5, "stroke-dasharray": sr.dash ? "6 5" : "none" }));
     s.appendChild(el("text", { x: lx + 34, y: ly, "font-size": fs, fill: css("--ink-2") }, sr.label)); ly += fs + 6; });
   host.appendChild(s); return { X, Y, s };
@@ -149,7 +149,7 @@ function orderPick(hostId, names, trueOrder) {
 }
 
 /* ------------------------------------------------------------------ nav */
-const SECTIONS = [["hero", "The claim", null], ["probe", "Head or body", "01"], ["prompt", "Prompt tuning", "02"], ["adapters", "Adapters", "03"], ["lora", "LoRA", "04"], ["map", "Where the parameters go", "05"], ["bill", "What it saves", "06"], ["end", "The scoreboard", "07"]];
+const SECTIONS = [["hero", "The claim", null], ["decision", "Do we need tuning?", "00"], ["probe", "Head or body", "01"], ["prompt", "Prompt tuning", "02"], ["adapters", "Adapters", "03"], ["lora", "LoRA", "04"], ["map", "Where the parameters go", "05"], ["bill", "What it saves", "06"], ["practice", "Choose data and method", "07"], ["cases", "Real adaptation recipes", "08"], ["end", "The scoreboard", "09"]];
 (function buildNav() {
   const nav = $("#nav"); nav.innerHTML = SECTIONS.map(([id, t, n]) => `<a href="#${id}" data-id="${id}"><span>${n === null ? "·" : n}</span><span>${esc(t)}</span></a>`).join("");
   const links = $$("#nav a"); const io = new IntersectionObserver(ents => { ents.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle("on", a.dataset.id === e.target.id)); }); }, { rootMargin: "-15% 0px -70% 0px" });
@@ -198,59 +198,263 @@ function trainable(mode, o) { o = o || {}; const d = G.d, L = G.layers;
   $("#hero-note").innerHTML = TXT("hero-note", { device: M.device, steps: num(M.steps), batch: M.batch, n_valid: M.n_valid });
 })();
 
-/* ====================================================== 01 Kumar et al. */
+/* ====================================================== 00 выбор адаптации */
+const TEACHING = D.teaching;
+function reviewPrediction(review, head) { return (head || TEACHING.distributions.baseline_head)[String(review.cue)]; }
+function fitReviewHead(reviews) {
+  const baseline = TEACHING.distributions.baseline_head, head = {};
+  for (const cue of [-1, 0, 1]) {
+    const rows = reviews.filter(r => r.cue === cue), positives = rows.filter(r => r.label === 1).length, negatives = rows.length - positives;
+    head[String(cue)] = positives === negatives ? baseline[String(cue)] : +(positives > negatives);
+  }
+  return head;
+}
+function reviewAccuracy(reviews, head) { return reviews.filter(r => reviewPrediction(r, head) === r.label).length / reviews.length; }
+function highlightedReview(review) {
+  return esc(review.text).replace(/\b(good|great|bad|boring|average|okay|not)\b/gi, word => `<span class="${word.toLowerCase() === "not" ? "review-negation" : "review-cue"}">${word}</span>`);
+}
+(function distributions() {
+  let scenario = "style", opened = false, refit = false, committed = false, chosenAction = null;
+  const guesses = new Set(), scored = new Set();
+  const label = value => TEACHING.distributions.labels[value];
+  const correctAction = { style: "keep", labels: "policy", coverage: "data" };
+  function reviewRow(review, incoming, head) {
+    const text = `<span class="review-text">${highlightedReview(review)}</span>`;
+    if (!opened && incoming) return `<button type="button" class="review-row${guesses.has(review.id) ? " guessed" : ""}" data-review="${review.id}" aria-pressed="${guesses.has(review.id)}">${text}<span class="review-guess">${guesses.has(review.id) ? "I expect an error" : "Click to mark a possible error"}</span></button>`;
+    if (!opened) return `<div class="review-row">${text}<span class="review-known">Known label: ${label(review.label)}</span></div>`;
+    const prediction = reviewPrediction(review, head), right = prediction === review.label;
+    return `<div class="review-row${right ? "" : " review-wrong"}">${text}<div class="review-answer"><span>Model: <b>${label(prediction)}</b></span><span>Expected: <b>${label(review.label)}</b></span><strong class="${right ? "review-correct" : "review-error"}">${right ? "Correct" : "Wrong"}</strong></div></div>`;
+  }
+  function drawBars(data) {
+    const distribution = data.distribution, W = innerWidth < 760 ? 420 : 640, H = 310, left = 28, right = 118, width = W - left - right;
+    const s = svg(W, H);
+    txt(s, left, 20, distribution.feature, { anchor: "start", fs: 15, bold: true });
+    for (const [x, key, title] of [[28, "source", "Familiar"], [160, "target", "Incoming"]]) {
+      s.appendChild(el("rect", { x, y: 34, width: 14, height: 10, fill: css(key === "source" ? "--cls-0" : "--cls-1") }));
+      txt(s, x + 22, 44, title, { fs: 13, anchor: "start" });
+    }
+    distribution.groups.forEach((group, i) => {
+      const top = 72 + i * 110;
+      txt(s, left, top + 6, group, { fs: 14, anchor: "start", bold: true });
+      for (const [j, key] of ["source", "target"].entries()) {
+        const y = top + 21 + j * 29, count = distribution.counts[key][i], n = data[key].length, share = count / n;
+        s.appendChild(el("rect", { x: left, y, width, height: 17, fill: css("--panel-sunk") }));
+        s.appendChild(el("rect", { x: left, y, width: width * share, height: 17, fill: css(key === "source" ? "--cls-0" : "--cls-1") }));
+        txt(s, left + width + 8, y + 13, `${count}/${n} (${pct(share)})`, { fs: 13, anchor: "start" });
+      }
+    });
+    for (const value of [0, 0.5, 1]) txt(s, left + width * value, 280, pct(value), { fs: 12 });
+    txt(s, left + width / 2, 303, "Share of reviews", { fs: 13 });
+    $("#fig-distribution").replaceChildren(s);
+  }
+  function draw() {
+    const data = TEACHING.distributions.scenarios[scenario], head = refit ? fitReviewHead(data.target) : TEACHING.distributions.baseline_head;
+    $("#reviews-source").innerHTML = data.source.map(r => reviewRow(r, false, head)).join("");
+    $("#reviews-target").innerHTML = data.target.map(r => reviewRow(r, true, head)).join("");
+    $("#distribution-no-errors").hidden = opened;
+    $("#distribution-no-errors").classList.toggle("sel", committed && guesses.size === 0);
+    $("#btn-distribution-reveal").disabled = opened;
+    $("#btn-distribution-reveal").textContent = opened ? "Predictions and labels open" : "Open predictions and labels";
+    $("#distribution-next").hidden = !opened;
+    $("#distribution-head-details").hidden = scenario === "style";
+    $("#distribution-out").innerHTML = opened ? stat(accTxt(reviewAccuracy(data.source, head)), "accuracy on familiar reviews") + stat(accTxt(reviewAccuracy(data.target, head)), "accuracy on incoming reviews") : "";
+    $("#distribution-note").innerHTML = opened ? TXT("distribution-" + scenario, { correct: data.target.filter(r => reviewPrediction(r) === r.label).length, n: data.target.length }) : TXT("distribution-first");
+    const wrong = data.wrong_ids;
+    $("#distribution-bet-result").textContent = opened ? !committed ? "No prediction recorded" : guesses.size === wrong.length && wrong.every(id => guesses.has(id)) ? "You identified the errors" : "Compare your picks with the Wrong rows" : committed ? `${guesses.size} expected errors marked` : "";
+    $("#btn-distribution-head").textContent = refit ? "Restore the old head" : "Refit head on incoming labels";
+    $("#distribution-head-note").innerHTML = opened && refit ? TXT("distribution-head", { target: accTxt(reviewAccuracy(data.target, head)), source: accTxt(reviewAccuracy(data.source, head)) }) : "";
+    const pair = data.target.flatMap((a, i) => data.target.slice(i + 1).filter(b => a.cue === b.cue && a.label !== b.label).map(b => [a, b]))[0];
+    $("#distribution-collision").innerHTML = opened && scenario === "coverage" && pair ? `<p>${TXT("distribution-collision")}</p><div class="review-collision">${pair.map(r => `<div><span>${highlightedReview(r)}</span><span>Retained feature: ${r.cue > 0 ? "positive opinion word" : "negative opinion word"}</span><b>Expected: ${label(r.label)}</b></div>`).join("")}</div>` : "";
+    $$("#distribution-actions button").forEach(b => b.classList.toggle("sel", b.dataset.action === chosenAction));
+    $("#distribution-action-note").innerHTML = chosenAction ? chosenAction === correctAction[scenario] ? TXT("distribution-" + chosenAction) : TXT("distribution-action-miss", { reason: TXT("distribution-reason-" + scenario) }) : "";
+    $("#fig-distribution").dataset.state = `${scenario}:${opened}:${refit}`;
+    drawBars(data);
+  }
+  states("distribution-tabs", mode => {
+    if (scenario !== mode) { opened = false; refit = false; committed = false; chosenAction = null; guesses.clear(); $("#distribution-head-details").open = false; }
+    scenario = mode; draw();
+  });
+  $("#reviews-target").addEventListener("click", e => { const row = e.target.closest("[data-review]"); if (!row || opened) return; committed = true; guesses.has(row.dataset.review) ? guesses.delete(row.dataset.review) : guesses.add(row.dataset.review); draw(); });
+  $("#distribution-no-errors").addEventListener("click", () => { committed = true; guesses.clear(); draw(); });
+  $("#btn-distribution-reveal").addEventListener("click", () => {
+    const wrong = TEACHING.distributions.scenarios[scenario].wrong_ids;
+    if (!scored.has(scenario)) { tally(committed && guesses.size === wrong.length && wrong.every(id => guesses.has(id)), committed); scored.add(scenario); }
+    opened = true; draw();
+  });
+  $("#btn-distribution-head").addEventListener("click", () => { refit = !refit; draw(); });
+  $("#distribution-actions").addEventListener("click", e => { const button = e.target.closest("[data-action]"); if (!button) return; chosenAction = button.dataset.action; draw(); });
+})();
+states("checkpoint-tabs", mode => {
+  for (const part of ["context", "example", "first", "check", "next"]) $("#checkpoint-" + part).innerHTML = TXT("checkpoint-" + mode + "-" + part);
+  $("#checkpoint-detail").innerHTML = TXT("decision-" + mode);
+  $("#checkpoint-out details").open = false;
+});
+
+/* ====================================================== 01 опубликованные результаты */
 (function kumar() {
   const K = P.kumar; $("#kumar-src").textContent = "Kumar et al. (2022)";
-  const b1 = makeBet("#bet-kumar-id", ["fine-tuning", "the head alone"], K.id.FT > K.id.LP ? 0 : 1);
-  const b2 = makeBet("#bet-kumar-ood", ["fine-tuning", "the head alone"], K.ood.FT > K.ood.LP ? 0 : 1);
-  const cols = ["FT", "LP", "LP-FT"], names = { FT: "fine-tuning", LP: "probing", "LP-FT": "probing → fine-tuning" };
-  const row = (lab, r) => { const best = Math.max(...cols.map(c => r[c])); return `<tr><td>${lab}</td>${cols.map(c => `<td class="num">${r[c] === best ? "<b>" : ""}${r[c].toFixed(1)}%${r[c] === best ? "</b>" : ""}</td>`).join("")}</tr>`; };
+  const cols = ["FT", "LP", "LP-FT"], names = { FT: "full FT", LP: "head only", "LP-FT": "LP → FT" };
+  const row = (label, values) => `<tr><td>${label}</td>${cols.map(c => `<td class="num">${values[c].toFixed(1)}%</td>`).join("")}</tr>`;
   $("#kumar-table").innerHTML = `<thead><tr><th></th>${cols.map(c => `<th class="num">${names[c]}</th>`).join("")}</tr></thead><tbody>${row("ID test", K.id)}${row("OOD test", K.ood)}</tbody>`;
-  revealBets("btn-kumar-reveal", [b1, b2], () => { $("#kumar-note").innerHTML = TXT("kumar-note", { id_gap: (K.id.FT - K.id.LP).toFixed(1), ood_gap: (K.ood.LP - K.ood.FT).toFixed(1) }) + `<div class="small-note">${esc(K.src)}</div>`; });
+  $("#kumar-note").innerHTML = TXT("kumar-note", { id_gap: (K.id.FT - K.id.LP).toFixed(1), ood_gap: (K.ood.LP - K.ood.FT).toFixed(1) });
 })();
 
-/* ====================================================== 01 the toy: LP, FT, LP-FT in the page */
-const TOY = (() => {
-  const R = rng(3), gs = gaussian(R);
-  const mk = axis => Array.from({ length: 40 }, (_, i) => { const t = (i % 2 ? 1 : -1) * (0.3 + 1.2 * R()), e = 0.03 * gs(); return { x: axis === 0 ? [t, e] : [e, t], y: t > 0 ? 1 : 0 }; });
-  const ID = mk(0), OOD = mk(1); const sig = z => 1 / (1 + Math.exp(-z));
-  function train(p, steps, body) { p = { ...p }; const lr = 0.5, n = ID.length;
-    for (let s = 0; s < steps; s++) { let gv = 0, g1 = 0, g2 = 0;
-      for (const d of ID) { const z = p.b1 * d.x[0] + p.b2 * d.x[1], e = sig(p.v * z) - d.y; gv += e * z; g1 += e * p.v * d.x[0]; g2 += e * p.v * d.x[1]; }
-      p.v -= lr * gv / n; if (body) { p.b1 -= lr * g1 / n; p.b2 -= lr * g2 / n; } }
-    return p; }
-  const acc = (p, Dset) => Dset.filter(d => (p.v * (p.b1 * d.x[0] + p.b2 * d.x[1]) > 0) === (d.y === 1)).length / Dset.length;
-  const pre = { b1: 0.5, b2: 0.5, v: -1.0 }; const lp = train(pre, 300, false);
-  const S = { pre, lp, ft: train(pre, 300, true), lpft: train(lp, 300, true) };
-  return { ID, OOD, S, acc };
-})();
-(function toy() {
-  const NAMES = { pre: "pretrained, random head", lp: "LP", ft: "FT", lpft: "LP → FT" }; const seen = new Set();
-  const bet = makeBet("#bet-toy", ["they stay right", "some of them flip", "all of them flip"], (() => { const a = TOY.acc(TOY.S.ft, TOY.OOD); return a > 0.95 ? 0 : a < 0.05 ? 2 : 1; })());
-  let betDone = false;
-  function draw(mode) {
-    const host = $("#fig-toy"); host.innerHTML = ""; const W = 440, H = 440, c = W / 2, k = 125; const s = svg(W, H); s.style.maxWidth = "440px";
-    const X = v => c + v * k, Y = v => c - v * k;
-    s.appendChild(el("line", { x1: 20, x2: W - 20, y1: c, y2: c, stroke: css("--rule-strong") })); s.appendChild(el("line", { x1: c, x2: c, y1: 20, y2: H - 20, stroke: css("--rule-strong") }));
-    txt(s, 24, c + 22, "x₁ · training data", { anchor: "start", fs: 13 }); txt(s, c - 8, 34, "x₂ · OOD data", { anchor: "end", fs: 13 });
-    const line = (p, o) => { const nx = p.v * p.b1, ny = p.v * p.b2, L = 1.75; const tx = -ny, ty = nx, nn = Math.hypot(tx, ty) || 1; // boundary: n·x = 0
-      s.appendChild(el("line", { x1: X(L * tx / nn), y1: Y(L * ty / nn), x2: X(-L * tx / nn), y2: Y(-L * ty / nn), stroke: o.color, "stroke-width": o.sw || 2.4, "stroke-dasharray": o.dash ? "6 5" : "none" }));
-      const hn = Math.hypot(nx, ny) || 1; arrow(s, c, c, X(0.55 * nx / hn), Y(0.55 * ny / hn), { color: o.color, sw: o.sw || 2 });
-      if (o.label) txt(s, X(0.75 * nx / hn), Y(0.75 * ny / hn) + 4, o.label, { color: o.color, fs: 13, bold: true }); };
-    seen.forEach(m => { if (m !== mode) line(TOY.S[m], { color: css("--ink-3"), dash: true, sw: 1.4, label: NAMES[m] === NAMES.pre ? "" : NAMES[m] }); });
-    line(TOY.S[mode], { color: css("--cls-1"), label: mode === "pre" ? "head" : NAMES[mode] });
-    const p = TOY.S[mode]; const right = (d) => (p.v * (p.b1 * d.x[0] + p.b2 * d.x[1]) > 0) === (d.y === 1);
-    TOY.ID.forEach(d => { const cc = el("circle", { cx: X(d.x[0]), cy: Y(d.x[1]), r: 5.5, fill: css(d.y ? "--cls-2" : "--cls-0"), stroke: right(d) ? css("--panel") : css("--bad"), "stroke-width": right(d) ? 1 : 2.5 }); s.appendChild(cc); });
-    TOY.OOD.forEach(d => { const r = el("rect", { x: X(d.x[0]) - 5, y: Y(d.x[1]) - 5, width: 10, height: 10, fill: css(d.y ? "--cls-2" : "--cls-0"), stroke: right(d) ? css("--panel") : css("--bad"), "stroke-width": right(d) ? 1 : 2.5 }); s.appendChild(r); });
-    txt(s, 24, H - 26, "fill: the true label · red outline: wrong", { anchor: "start", fs: 12, color: css("--ink-3") }); txt(s, 24, H - 10, "arrow: the side the model calls positive", { anchor: "start", fs: 12, color: css("--ink-3") });
-    host.appendChild(s);
-    $("#toy-out").innerHTML = ["pre", "lp", "ft", "lpft"].filter(m => m === mode || seen.has(m)).map(m => { const q = TOY.S[m];
-      return `<div class="toy-row${m === mode ? " on" : ""}">${TXT("toy-result", { name: `<b>${esc(NAMES[m])}</b>`, id: accTxt(TOY.acc(q, TOY.ID)), ood: accTxt(TOY.acc(q, TOY.OOD)), b1: q.b1.toFixed(2), b2: q.b2.toFixed(2), v: q.v.toFixed(2) })}</div>`; }).join("");
-    $("#toy-status").textContent = mode === "pre" ? "pick a way to train" : `${NAMES[mode]} · 300 steps of gradient descent on the 40 training dots`;
-    seen.add(mode);
-    if (mode === "ft" && !betDone) { betDone = true; tally(bet.reveal(), bet.pick !== null); $("#toy-note").hidden = false; }
+/* ====================================================== 01 траектории градиента */
+function toyGradient(v, b) {
+  const penalty = TEACHING.landscape.penalty, residual = v * b - 1;
+  return [2 * residual * b + 2 * penalty * v, 2 * residual * v + 2 * penalty * b];
+}
+function toyPaths(initialHead) {
+  const L = TEACHING.landscape, paths = {};
+  for (const method of ["ft", "lpft"]) {
+    let v = initialHead, b = L.initial[1]; const path = [];
+    for (let step = 0; step <= L.steps; step++) {
+      const [gv, gb] = toyGradient(v, b), headOnly = method === "lpft" && step < L.warmup;
+      path.push({ v, b, gv, gb, head_only: headOnly, objective: (v * b - 1) ** 2 + L.penalty * (v * v + b * b), train: (v * b - 1) ** 2, ood: (v - 1) ** 2 });
+      v -= L.lr * gv; if (!headOnly) b -= L.lr * gb;
+    }
+    paths[method] = path;
   }
-  states("toy-btns", draw);
+  return paths;
+}
+const TOY = { paths: toyPaths(-1) };
+(function landscape() {
+  const L = TEACHING.landscape;
+  $("#toy-formula").innerHTML = `<math display="block"><mrow><mi>J</mi><mo>(</mo><mi>v</mi><mo>,</mo><mi>b</mi><mo>)</mo><mo>=</mo><msup><mrow><mo>(</mo><mi>v</mi><mi>b</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><mn>${L.penalty}</mn><mo>(</mo><msup><mi>v</mi><mn>2</mn></msup><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup><mo>)</mo></mrow></math>`;
+  let method = "ft", step = 0, revealed = false, timer = null;
+  const bet = makeBet("#bet-toy", ["yes", "no"], 1);
+  let scored = false;
+  const color = mode => css(mode === "ft" ? "--cls-0" : "--cls-2");
+  function drawLandscape() {
+    const host = $("#fig-landscape");
+    let s = host.querySelector("svg"); const fresh = !s;
+    if (fresh) s = svg(520, 440);
+    const left = 64, top = 25, width = 420, height = 350;
+    const X = v => left + (v + L.bound) / (2 * L.bound) * width;
+    const Y = b => top + (L.bound - b) / (2 * L.bound) * height;
+    if (fresh) {
+      s.appendChild(el("line", { x1: 64, x2: 90, y1: 12, y2: 12, stroke: color("ft"), "stroke-width": 2.5 }));
+      txt(s, 98, 16, "FT", { fs: 11, anchor: "start" });
+      s.appendChild(el("line", { x1: 162, x2: 188, y1: 12, y2: 12, stroke: color("lpft"), "stroke-width": 2.5, "stroke-dasharray": "6 3" }));
+      txt(s, 196, 16, "LP → FT", { fs: 11, anchor: "start" });
+      const shades = 32;
+      for (let i = 0; i < shades; i++) for (let j = 0; j < shades; j++) {
+        const v = -L.bound + (i + 0.5) * 2 * L.bound / shades, b = L.bound - (j + 0.5) * 2 * L.bound / shades;
+        const loss = (v * b - 1) ** 2 + L.penalty * (v * v + b * b);
+        s.appendChild(el("rect", { x: left + i * width / shades, y: top + j * height / shades, width: width / shades + 0.3, height: height / shades + 0.3, fill: TINT("--cls-1", Math.min(60, 8 + 13 * Math.log1p(loss))) }));
+      }
+      for (const contour of L.contours) for (const path of contour.paths) s.appendChild(el("polyline", { points: path.map(([v, b]) => `${X(v)},${Y(b)}`).join(" "), fill: "none", stroke: css("--ink-3"), "stroke-width": 0.8, opacity: 0.65 }));
+      s.appendChild(el("rect", { x: left, y: top, width, height, fill: "none", stroke: css("--rule-strong") }));
+      s.appendChild(el("line", { x1: X(0), x2: X(0), y1: top, y2: top + height, stroke: css("--rule-strong"), "stroke-dasharray": "3 5" }));
+      s.appendChild(el("line", { x1: left, x2: left + width, y1: Y(0), y2: Y(0), stroke: css("--rule-strong"), "stroke-dasharray": "3 5" }));
+      for (const value of [-2, -1, 0, 1, 2]) { txt(s, X(value), 394, value, { fs: 11 }); txt(s, left - 12, Y(value) + 4, value, { fs: 11, anchor: "end" }); }
+      txt(s, left + width / 2, 415, "head weight v →", { fs: 13 });
+      const label = txt(s, 18, 195, "body weight b →", { fs: 13 }); label.setAttribute("transform", "rotate(-90 18 195)");
+      for (const sign of [-1, 1]) {
+        const x = X(sign * L.minimum), y = Y(sign * L.minimum);
+        s.appendChild(el("circle", { cx: x, cy: y, r: 7, fill: "none", stroke: css("--ink"), "stroke-width": 2 }));
+        txt(s, x, y - 13, "minimum", { fs: 11, bold: true });
+      }
+    }
+    let layer = s.querySelector("g[data-paths]");
+    if (!layer) { layer = el("g", { "data-paths": "true" }); s.appendChild(layer); }
+    layer.replaceChildren();
+    for (const mode of ["ft", "lpft"]) {
+      const path = TOY.paths[mode].slice(0, step + 1);
+      layer.appendChild(el("polyline", { points: path.map(p => `${X(p.v)},${Y(p.b)}`).join(" "), fill: "none", stroke: color(mode), "stroke-width": mode === method ? 3 : 2, "stroke-dasharray": mode === "lpft" ? "6 3" : "none" }));
+      const p = path[path.length - 1]; layer.appendChild(el("circle", { cx: X(p.v), cy: Y(p.b), r: mode === method ? 6 : 4, fill: color(mode), stroke: css("--panel"), "stroke-width": 1.2 }));
+    }
+    const p = TOY.paths[method][step], dx = -p.gv, dy = p.head_only ? 0 : -p.gb, norm = Math.hypot(dx, dy);
+    if (norm > 1e-8) arrow(layer, X(p.v), Y(p.b), X(p.v) + dx / norm * 29, Y(p.b) - dy / norm * 29, { color: color(method), sw: 2.4 });
+    if (fresh) host.replaceChildren(s);
+  }
+  function drawPoints() {
+    const s = svg(420, 440), center = 205, k = 115, p = TOY.paths[method][step];
+    txt(s, 210, 25, "Inputs and current decision", { fs: 14, bold: true });
+    s.appendChild(el("line", { x1: 35, x2: 385, y1: center, y2: center, stroke: css("--rule-strong") }));
+    s.appendChild(el("line", { x1: center, x2: center, y1: 45, y2: 365, stroke: css("--rule-strong") }));
+    txt(s, 210, 395, "x₁ · training inputs →", { fs: 13 });
+    txt(s, 210, 419, "x₂ · OOD inputs ↑", { fs: 13 });
+    const nx = p.v * p.b, ny = p.v, norm = Math.hypot(nx, ny) || 1;
+    s.appendChild(el("line", { x1: center - ny / norm * 150, x2: center + ny / norm * 150, y1: center - nx / norm * 150, y2: center + nx / norm * 150, stroke: color(method), "stroke-width": 2 }));
+    arrow(s, center, center, center + nx / norm * 60, center - ny / norm * 60, { color: color(method), sw: 2.5 });
+    for (const axis of [0, 1]) for (const value of [-1, 1]) {
+      const x = axis === 0 ? value : 0, y = axis === 1 ? value : 0, correct = Math.sign(p.v * (p.b * x + y)) === Math.sign(value);
+      const attrs = { fill: css(value > 0 ? "--cls-2" : "--cls-0"), stroke: correct ? css("--panel") : css("--bad"), "stroke-width": correct ? 1 : 3 };
+      s.appendChild(axis === 0 ? el("circle", { ...attrs, cx: center + x * k, cy: center - y * k, r: 7 }) : el("rect", { ...attrs, x: center + x * k - 7, y: center - y * k - 7, width: 14, height: 14 }));
+    }
+    txt(s, 210, 52, "Fill = true sign; red outline = wrong sign", { fs: 11.5 });
+    $("#fig-toy").replaceChildren(s);
+  }
+  function draw() {
+    step = +$("#toy-step").value; $("#toy-step-v").textContent = `${step} / ${L.steps}`;
+    const p = TOY.paths[method][step];
+    $("#toy-status").textContent = p.head_only ? "LP · body frozen" : "FT · head and body train";
+    $("#toy-out").innerHTML = stat(p.objective.toFixed(4), "regularised training objective") + stat(p.train.toFixed(4), "training squared error") + stat(p.ood.toFixed(4), "OOD squared error");
+    $("#toy-out").dataset.method = method; $("#toy-out").dataset.step = step;
+    drawLandscape(); drawPoints();
+    for (const [field, title, host] of [["train", "Training squared error", "toy-train-chart"], ["ood", "OOD squared error", "toy-ood-chart"]]) {
+      lineChart($("#" + host), { W: 500, H: 240, fs: 12, L: 58, T: 18, series: ["ft", "lpft"].map(mode => ({ label: mode === "ft" ? "FT" : "LP → FT", x: TOY.paths[mode].slice(0, step + 1).map((_, i) => i), y: TOY.paths[mode].slice(0, step + 1).map(p => p[field]), color: color(mode), nodots: true, dash: mode === "lpft" })), xmin: 0, xmax: L.steps, ymin: 0, ymax: field === "ood" ? Math.max(...Object.values(TOY.paths).flatMap(path => path.map(p => p.ood))) * 1.12 : 2.5, xlabel: "Gradient steps · includes LP", ylabel: title, legendX: 355, legendY: field === "ood" ? 90 : 34, vlines: [{ x: L.warmup, label: "unfreeze" }] });
+    }
+    $("#toy-note").hidden = !revealed;
+  }
+  $("#toy-step").max = L.steps;
+  states("toy-btns", mode => { method = mode; draw(); });
+  $("#toy-step").addEventListener("input", draw);
+  $("#toy-sign").addEventListener("change", () => { TOY.paths = toyPaths(+$("#toy-sign").value); $("#toy-step").value = 0; draw(); });
+  $("#btn-toy-reveal").addEventListener("click", () => { revealed = true; if (!scored) { tally(bet.reveal(), bet.pick !== null); scored = true; } $("#toy-step").value = L.steps; draw(); });
+  $("#toy-play").addEventListener("click", () => {
+    if (timer) { clearInterval(timer); timer = null; $("#toy-play").textContent = "Play steps"; return; }
+    if (step >= L.steps) $("#toy-step").value = 0;
+    revealed = true; draw(); $("#toy-play").textContent = "Pause";
+    timer = setInterval(() => { $("#toy-step").value = Math.min(L.steps, +$("#toy-step").value + 4); draw(); if (+$("#toy-step").value === L.steps) { clearInterval(timer); timer = null; $("#toy-play").textContent = "Play steps"; } }, 90);
+  });
+  REDRAW.push(draw);
+})();
+
+/* ====================================================== 07 сценарный бюджет */
+function budgetChoice(family, source, index, target) {
+  const B = TEACHING.budget, curves = B.curves[family][source];
+  const cost = method => family === "gpt" && method === "head" ? 0 : B.cost[method] * (method === "baseline" ? 1 : B.sizes[index] / B.sizes[0]);
+  const candidates = Object.keys(curves).filter(method => curves[method][index] >= target).sort((a, b) => cost(a) - cost(b));
+  return candidates[0] || "none";
+}
+(function budgetLab() {
+  const B = TEACHING.budget;
+  let open = false, pick = null;
+  const targetSelect = $("#budget-target"); targetSelect.innerHTML = B.targets.map(t => `<option value="${t}"${t === B.target ? " selected" : ""}>${accTxt(t)}</option>`).join("");
+  const names = family => ({ baseline: "Keep model", head: family === "bert" ? "Train head" : "Prompt + examples", lora: "LoRA", ft: "Full FT", none: "None reaches the target" });
+  function draw() {
+    const family = $("#budget-family").value, source = $("#budget-source").value, index = +$("#budget-n").value, target = +targetSelect.value;
+    const curves = B.curves[family][source], labels = names(family), selected = budgetChoice(family, source, index, target);
+    $("#budget-n-v").textContent = num(B.sizes[index]); $("#budget-context").innerHTML = TXT("practice-" + source);
+    $("#budget-pick [data-m=head]").textContent = labels.head;
+    $$("#budget-pick button").forEach(b => { b.classList.toggle("pick", b.dataset.m === pick); b.classList.toggle("right", open && b.dataset.m === selected); b.classList.toggle("wrong", open && b.dataset.m === pick && pick !== selected); });
+    $("#budget-results").hidden = !open;
+    if (!open) return;
+    $("#budget-legend").innerHTML = Object.keys(curves).map((method, i) => `<span><i style="border-color:${css(["--ink-3", "--cls-3", "--cls-2", "--cls-0"][i])};border-top-style:${method === "baseline" ? "dashed" : "solid"}"></i>${labels[method]}</span>`).join("");
+    lineChart($("#budget-chart"), { W: innerWidth < 760 ? 420 : 850, H: 330, fs: 13, xlog: true, xticks: B.sizes, series: Object.keys(curves).map((method, i) => ({ x: B.sizes, y: curves[method], color: css(["--ink-3", "--cls-3", "--cls-2", "--cls-0"][i]), dash: method === "baseline" })), ymin: 0.5, ymax: 1.0, ylabel: "Target-use accuracy · synthetic", xlabel: "Labelled training examples · log scale", legendX: innerWidth < 760 ? 240 : 500, vlines: [{ x: B.sizes[index], label: "your budget" }], hlines: [{ y: target, label: "quality target" }] });
+    const cost = method => family === "gpt" && method === "head" ? 0 : B.cost[method] * (method === "baseline" ? 1 : B.sizes[index] / B.sizes[0]);
+    $("#budget-table").innerHTML = '<thead><tr><th>Candidate</th><th class="num">Accuracy</th><th class="num">Cost units</th><th>Requirement</th></tr></thead><tbody>' + Object.keys(curves).map(method => `<tr class="${method === selected ? "hl" : ""}"><td>${labels[method]}</td><td class="num">${accTxt(curves[method][index])}</td><td class="num">${cost(method)}</td><td>${curves[method][index] >= target ? "meets target" : "below target"}</td></tr>`).join("") + '</tbody>';
+    $("#budget-verdict").innerHTML = (pick ? `<p>${pick === selected ? "Your choice meets the decision rule." : "Compare your choice with the requirement and cost."}</p>` : "") + (selected === "none" ? TXT("practice-none") : TXT("practice-result", { method: labels[selected] }));
+    $("#budget-verdict").dataset.choice = selected;
+  }
+  for (const id of ["budget-family", "budget-source", "budget-target", "budget-n"]) $("#" + id).addEventListener(id === "budget-n" ? "input" : "change", () => { open = false; pick = null; draw(); });
+  $("#budget-pick").addEventListener("click", e => { const b = e.target.closest("button[data-m]"); if (!b) return; pick = b.dataset.m; draw(); });
+  $("#btn-budget-reveal").addEventListener("click", () => { open = true; draw(); });
+  REDRAW.push(draw); draw();
+})();
+
+/* ====================================================== 08 авторские рецепты */
+(function authorRecipes() {
+  const T = TEACHING.authors.tbank, S = TEACHING.authors.saiga;
+  $("#cases-tbank").innerHTML = TXT("cases-tbank", { name: T.name, base: T.base, tokens: num(T.midtraining_tokens), examples: num(T.sft_examples), experts: T.experts, date: T.article_date });
+  $("#cases-saiga").innerHTML = TXT("cases-saiga", { name: S.name, base: S.base });
+  const link = (url, name) => `<a href="${esc(url)}" target="_blank" rel="noopener">${name}</a>`;
+  $("#cases-tbank-links").innerHTML = link(T.card, "Model card") + " · " + link(T.article, "Training article by the authors");
+  $("#cases-saiga-links").innerHTML = link(S.card, "Model card") + " · " + link(S.sft_config, "SFT configuration") + " · " + link(S.preference_config, "Preference-training configuration");
+  const bet = makeBet("#bet-cases", ["repeat more simple examples", "evaluate and cover multi-step cases", "unfreeze every weight immediately"], 1);
+  revealBets("btn-cases-reveal", [bet]);
 })();
 
 /* ====================================================== 02 prompt tuning */
@@ -543,9 +747,9 @@ const sumB = o => o.weights + o.grads + o.optimizer;
       s.appendChild(el("line", { x1: X(a - e), x2: X(a + e), y1: y, y2: y, stroke: css("--cls-1"), "stroke-width": 8, opacity: .35 }));
       s.appendChild(el("circle", { cx: X(a), cy: y, r: 6, fill: css("--cls-1") })); txt(s, X(a + e) + 10, y + 5, accTxt(a), { anchor: "start", fs: 13.5, bold: true, color: css("--ink") }); });
     host.appendChild(s);
-    const C = D.synthetic.curves; lineChart($("#curves-chart"), { W: 900, H: 280, series: keys.map((k, i) => ({ label: label(k), x: C.steps, y: C[k], color: css(["--ink-2", "--ink-3", "--cls-1", "--cls-0", "--cls-2"][i]), dash: k === "lp" })), xlabel: "training step", ylabel: "validation accuracy", ymin: 0.45, ymax: 1.0, legendX: 560 }); }
+    const C = D.synthetic.curves; lineChart($("#curves-chart"), { W: 900, H: 280, series: keys.map((k, i) => ({ label: label(k), x: k === "lpft" ? [...C.steps, ...C.steps.slice(1).map(s => s + M.steps)] : C.steps, y: k === "lpft" ? [...C.lp, ...C[k].slice(1)] : C[k], color: css(["--ink-2", "--ink-3", "--cls-1", "--cls-0", "--cls-2"][i]), dash: k === "lp" })), xlabel: "total training steps · includes LP", ylabel: "validation accuracy", ymin: 0.45, ymax: 1.0, legendX: 560 }); }
   revealBets("btn-board-reveal", [bet], () => { tally(pick.reveal(), $$("#board-pick button i").length > 0);
-    $("#curves-head").innerHTML = `<span class="illus">illustrative</span> the curves between step 0 and step 1 000: the notebook kept them as plots only. The endpoints are measured.`;
+    $("#curves-head").innerHTML = `<span class="illus">illustrative</span> intermediate curves are synthetic; stage endpoints are recorded. LP→FT includes the earlier LP stage in its horizontal budget.`;
     draw(); REDRAW.push(draw);
     $("#board-note").innerHTML = TXT("board-note", { n, se: (100 * se(RUN.ft.acc)).toFixed(1), lora_pct: (100 * RUN.lora.trainable / RUN.ft.trainable).toFixed(2) + "%" }); });
   const T = P.gpt3; $("#gpt3-src").textContent = "Hu et al. (2021), Table 4";

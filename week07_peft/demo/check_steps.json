@@ -1,44 +1,458 @@
 {
   "steps": [
-    {"name": "sections", "expr": "return ['hero','probe','prompt','adapters','lora','map','bill','end'].map(id=>id+':'+(document.getElementById(id)?document.getElementById(id).getBoundingClientRect().height|0:'MISSING')).join(' ')"},
-    {"name": "filled", "expr": "return ['hero-note','kumar-table','fig-toy','toy-out','fig-prompt','fig-adapter','latency-table','fig-lora','code-lora','code-peft','where-table','sort-pick','fig-map','map-out','bet-speed-q','fit-pick','store-out','board-pick','gpt3-table','score'].map(id=>{const n=document.getElementById(id);return id+':'+(n?n.innerHTML.length:'MISSING')}).filter(x=>/MISSING|:0$/.test(x)).join(' ') || 'all filled'"},
-    {"name": "checks", "expr": "return ['code-check','map-check'].map(id=>id+' = '+(document.getElementById(id)||{textContent:'MISSING'}).textContent.trim()).join(' | ')"},
-    {"name": "map modes", "expr": "const out=[]; for (const m of ['ft','lp','bitfit','adapter','pt','lora']) { document.querySelector('#map-btns [data-m='+m+']').click(); out.push(m+': '+document.querySelector('#map-out .stat .v').textContent+' / '+document.getElementById('map-check').textContent.trim()); } return out.join(' | ')"},
-    {"name": "toy", "expr": "const out=[]; for (const m of ['lp','ft','lpft']) { document.querySelector('#toy-btns [data-m='+m+']').click(); out.push(document.querySelector('#toy-out .toy-row.on').textContent.trim()); } return out.join(' | ')"},
-    {"name": "reveal all", "expr": "const ids=['btn-kumar-reveal','btn-prompt-reveal','btn-latency-reveal','btn-init-reveal','btn-rank-reveal','btn-where-reveal','btn-r-reveal','btn-sort-reveal','btn-speed-reveal','btn-fit-reveal','btn-board-reveal']; const out=[]; for (const id of ids) { const b=document.getElementById(id); if(!b){out.push(id+':MISSING');continue;} b.click(); out.push(id+':'+b.textContent); } return out.join(' ')"},
-    {"name": "notes visible", "expr": "return ['kumar-note','toy-note','prompt-note','latency-note','init-note','rank-note','where-note','r-note','speed-note','fit-note','board-note','store-note'].map(id=>{const n=document.getElementById(id);return id+':'+(n?(n.hidden?'hidden':n.textContent.trim().length):'MISSING')}).join(' ')"},
-    {"name": "notes text", "expr": "return ['kumar-note','prompt-note','latency-note','rank-note','speed-note','fit-note','board-note','store-note'].map(id=>document.getElementById(id).textContent.trim().slice(0,160)).join(' || ')"},
-    {"name": "states", "expr": "for (const m of ['train','merge','init']) document.querySelector('#lora-btns [data-m='+m+']').click(); document.querySelector('#prompt-init [data-m=random]').click(); document.querySelector('#prompt-init [data-m=text]').click(); const r=document.getElementById('rank-r'); r.value=1; r.dispatchEvent(new Event('input')); r.value=4; r.dispatchEvent(new Event('input')); const n=document.getElementById('mem-n'); n.value=3; n.dispatchEvent(new Event('input')); n.value=4; n.dispatchEvent(new Event('input')); return 'ok · score: '+document.getElementById('score').textContent"},
-    {"name": "svg text clipping", "expr": "const bad=[]; document.querySelectorAll('svg').forEach((s,si)=>{ const vb=s.viewBox.baseVal; if(!vb||!vb.width) return; s.querySelectorAll('text').forEach(t=>{ if(t.getAttribute('transform')) return; let b; try{b=t.getBBox();}catch(e){return;} if(b.width===0) return; if(b.x<-1||b.y<-1||b.x+b.width>vb.width+1||b.y+b.height>vb.height+1) bad.push((s.closest('[id]')||{id:'svg'+si}).id+': \"'+t.textContent.slice(0,30)+'\" '+Math.round(b.x)+','+Math.round(b.y)+' '+Math.round(b.width)+'x'+Math.round(b.height)+' in '+vb.width+'x'+vb.height); }); }); return bad.length? bad.slice(0,25).join(' | ') : 'no clipped text'"},
-    {"name": "svg text overlaps", "expr": "const bad=[]; document.querySelectorAll('svg').forEach((s,si)=>{ const ts=Array.from(s.querySelectorAll('text')).filter(t=>!t.getAttribute('transform')&&t.textContent.trim()); const bs=ts.map(t=>{try{return t.getBBox();}catch(e){return null;}}); for(let i=0;i<ts.length;i++) for(let j=i+1;j<ts.length;j++){ const a=bs[i],b=bs[j]; if(!a||!b||!a.width||!b.width) continue; const ox=Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x), oy=Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y); if(ox>3&&oy>3) bad.push((s.closest('[id]')||{id:'svg'+si}).id+': \"'+ts[i].textContent.slice(0,22)+'\" x \"'+ts[j].textContent.slice(0,22)+'\"'); } }); return bad.length? bad.slice(0,25).join(' | ') : 'no overlaps'"},
-    {"name": "perf", "expr": "return performance.getEntriesByType('mark').map(m=>m.name+'@'+Math.round(m.startTime)).join(' ') || Math.round(performance.now())+' ms'"}
+    {
+      "name": "sections",
+      "expr": "return ['hero','decision','probe','prompt','adapters','lora','map','bill','practice','cases','end'].map(id=>id+':'+(document.getElementById(id)?document.getElementById(id).getBoundingClientRect().height|0:'MISSING')).join(' ')"
+    },
+    {
+      "name": "filled",
+      "expr": "return ['reviews-source','reviews-target','fig-distribution','hero-note','kumar-table','fig-toy','toy-out','fig-prompt','fig-adapter','latency-table','fig-lora','code-lora','code-peft','where-table','sort-pick','fig-map','map-out','bet-speed-q','fit-pick','store-out','board-pick','gpt3-table','score'].map(id=>{const n=document.getElementById(id);return id+':'+(n?n.innerHTML.length:'MISSING')}).filter(x=>/MISSING|:0$/.test(x)).join(' ') || 'all filled'"
+    },
+    {
+      "name": "checks",
+      "expr": "return ['code-check','map-check'].map(id=>id+' = '+(document.getElementById(id)||{textContent:'MISSING'}).textContent.trim()).join(' | ')"
+    },
+    {
+      "name": "map modes",
+      "expr": "const out=[]; for (const m of ['ft','lp','bitfit','adapter','pt','lora']) { document.querySelector('#map-btns [data-m='+m+']').click(); out.push(m+': '+document.querySelector('#map-out .stat .v').textContent+' / '+document.getElementById('map-check').textContent.trim()); } return out.join(' | ')"
+    },
+    {
+      "name": "toy",
+      "expr": "let worst=0; for (const sign of [-1,1]) { const actual=toyPaths(sign), reference=sign<0?TEACHING.landscape.paths:TEACHING.landscape.positive_paths; for (const mode of ['ft','lpft']) for (let i=0;i<actual[mode].length;i++) for (const key of ['v','b','gv','gb','objective','train','ood']) worst=Math.max(worst,Math.abs(actual[mode][i][key]-reference[mode][i][key])); } if(worst>1e-9)throw Error('Python mismatch '+worst); const paths=toyPaths(-1); if(paths.ft.at(-1).ood<3||paths.lpft.at(-1).ood>0.02)throw Error('missing OOD contrast'); if(toyPaths(1).ft.at(-1).ood>0.02)throw Error('positive-head counterexample'); document.getElementById('btn-toy-reveal').click(); return 'Python trajectories max delta '+worst+'; both signs and OOD contrast checked';"
+    },
+    {
+      "name": "distribution scenarios",
+      "expr": "const out=[];for(const mode of ['style','labels','coverage']){document.querySelector('#distribution-tabs [data-m='+mode+']').click();const d=TEACHING.distributions.scenarios[mode];if(document.querySelector('#reviews-target .review-answer')||document.getElementById('distribution-out').textContent.trim())throw Error('answer leakage');if(d.wrong_ids.length){for(const id of d.wrong_ids)document.querySelector('#reviews-target [data-review=\"'+id+'\"]').click();}else document.getElementById('distribution-no-errors').click();document.getElementById('btn-distribution-reveal').click();if(document.querySelectorAll('#reviews-target .review-wrong').length!==d.wrong_ids.length)throw Error('wrong row errors');if(!document.getElementById('distribution-bet-result').textContent.includes('identified'))throw Error('error-picking bet failed');if(Math.abs(reviewAccuracy(d.target)-d.baseline)>1e-9)throw Error('Python baseline mismatch');const head=fitReviewHead(d.target);for(const key of ['-1','0','1'])if(head[key]!==d.head[key])throw Error('Python fitted head mismatch');const counts=[0,0];for(const r of d.target){const words=(r.text.match(/\\b\\w+\\b/g)||[]).length;if(words!==r.words)throw Error('word count mismatch');const bin=mode==='coverage'?+(/\\bnot\\b/i.test(r.text)):+(words>TEACHING.distributions.short_limit);counts[bin]++;}if(JSON.stringify(counts)!==JSON.stringify(d.distribution.counts.target))throw Error('distribution counts mismatch');if(mode!=='style'){document.getElementById('distribution-head-details').open=true;document.getElementById('btn-distribution-head').click();if(Math.abs(reviewAccuracy(d.target,head)-d.head_target)>1e-9||Math.abs(reviewAccuracy(d.source,head)-d.head_source)>1e-9)throw Error('refit accuracy mismatch');if(mode==='coverage'&&!document.getElementById('distribution-collision').textContent.includes('Not a good film'))throw Error('missing collision examples');document.getElementById('btn-distribution-head').click();}const action={style:'keep',labels:'policy',coverage:'data'}[mode];document.querySelector('#distribution-actions [data-action='+action+']').click();if(document.getElementById('distribution-action-note').textContent.length<60)throw Error('missing next step');redrawAll();if(!document.querySelector('#reviews-target .review-answer'))throw Error('theme reset answers');out.push(mode+': '+d.wrong_ids.length+' errors; Python references and head checked');}return out.join(' | ');"
+    },
+    {
+      "name": "checkpoint tabs",
+      "expr": "for(const mode of ['bert','classifier','instruct','base']){document.querySelector('#checkpoint-tabs [data-m='+mode+']').click();if(document.getElementById('checkpoint-out').textContent.length<100)throw Error(mode+' missing');}return 'all four checkpoint explanations filled';"
+    },
+    {
+      "name": "budget decision boundaries",
+      "expr": "const checks=[['gpt','same',0,.85,'baseline'],['gpt','same',0,.9,'head'],['bert','same',1,.85,'lora'],['bert','new',3,.9,'ft'],['bert','uncovered',3,.85,'none']]; for(const [f,s,n,t,want] of checks){if(budgetChoice(f,s,n,t)!==want)throw Error('wrong choice '+[f,s,n,t]);} for(const [f,s,n,t] of checks){for(const [id,value] of [['budget-family',f],['budget-source',s],['budget-n',n],['budget-target',t]]){const el=document.getElementById(id);el.value=value;el.dispatchEvent(new Event(id==='budget-n'?'input':'change'));} if(!document.getElementById('budget-results').hidden)throw Error('result leaked after changing scenario');document.querySelector('#budget-pick [data-m=none]').click();document.getElementById('btn-budget-reveal').click();if(!document.getElementById('budget-verdict').textContent.trim())throw Error('empty recommendation');} return checks.length+' decision boundaries and reveal/reset flows passed';"
+    },
+    {
+      "name": "toy controls",
+      "expr": "for(const sign of ['1','-1']){const input=document.getElementById('toy-sign');input.value=sign;input.dispatchEvent(new Event('change'));for(const mode of ['ft','lpft']){document.querySelector('#toy-btns [data-m='+mode+']').click();for(const n of [0,TEACHING.landscape.warmup-1,TEACHING.landscape.warmup,TEACHING.landscape.steps]){const st=document.getElementById('toy-step');st.value=n;st.dispatchEvent(new Event('input'));if(!document.querySelector('#fig-landscape svg'))throw Error('empty landscape');}}}const b=document.getElementById('toy-play');b.click();b.click();if(document.getElementById('toy-out').dataset.step!==document.getElementById('toy-step').value)throw Error('play desynchronised step');document.getElementById('btn-toy-reveal').click();return 'signs, methods, unfreezing boundary, play/pause passed';"
+    },
+    {
+      "name": "author recipes",
+      "expr": "if(!document.getElementById('cases-tbank').textContent.includes('Qwen3-32B'))throw Error('wrong base');if(!document.getElementById('cases-saiga').textContent.includes('Gemma'))throw Error('wrong Saiga');return 'T-pro 2.1 and Saiga/Gemma3; source links present';"
+    },
+    {
+      "name": "reveal all",
+      "expr": "const ids=['btn-budget-reveal','btn-cases-reveal','btn-prompt-reveal','btn-latency-reveal','btn-init-reveal','btn-rank-reveal','btn-where-reveal','btn-r-reveal','btn-sort-reveal','btn-speed-reveal','btn-fit-reveal','btn-board-reveal']; const out=[]; for (const id of ids) { const b=document.getElementById(id); if(!b){out.push(id+':MISSING');continue;} b.click(); out.push(id+':'+b.textContent); } return out.join(' ')"
+    },
+    {
+      "name": "notes visible",
+      "expr": "return ['distribution-note','budget-verdict','toy-note','prompt-note','latency-note','init-note','rank-note','where-note','r-note','speed-note','fit-note','board-note','store-note'].map(id=>{const n=document.getElementById(id);return id+':'+(n?(n.hidden?'hidden':n.textContent.trim().length):'MISSING')}).join(' ')"
+    },
+    {
+      "name": "notes text",
+      "expr": "return ['distribution-note','prompt-note','latency-note','rank-note','speed-note','fit-note','board-note','store-note'].map(id=>document.getElementById(id).textContent.trim().slice(0,160)).join(' || ')"
+    },
+    {
+      "name": "states",
+      "expr": "for (const m of ['train','merge','init']) document.querySelector('#lora-btns [data-m='+m+']').click(); document.querySelector('#prompt-init [data-m=random]').click(); document.querySelector('#prompt-init [data-m=text]').click(); const r=document.getElementById('rank-r'); r.value=1; r.dispatchEvent(new Event('input')); r.value=4; r.dispatchEvent(new Event('input')); const n=document.getElementById('mem-n'); n.value=3; n.dispatchEvent(new Event('input')); n.value=4; n.dispatchEvent(new Event('input')); return 'ok · score: '+document.getElementById('score').textContent"
+    },
+    {
+      "name": "open source evidence",
+      "expr": "document.querySelector('#probe details').open=true; return 'Kumar evidence visible';"
+    },
+    {
+      "name": "svg text clipping",
+      "expr": "const bad=[]; document.querySelectorAll('svg').forEach((s,si)=>{ const vb=s.viewBox.baseVal; if(!vb||!vb.width) return; s.querySelectorAll('text').forEach(t=>{ if(t.getAttribute('transform')) return; let b; try{b=t.getBBox();}catch(e){return;} if(b.width===0) return; if(b.x<-1||b.y<-1||b.x+b.width>vb.width+1||b.y+b.height>vb.height+1) bad.push((s.closest('[id]')||{id:'svg'+si}).id+': \"'+t.textContent.slice(0,30)+'\" '+Math.round(b.x)+','+Math.round(b.y)+' '+Math.round(b.width)+'x'+Math.round(b.height)+' in '+vb.width+'x'+vb.height); }); }); return bad.length? bad.slice(0,25).join(' | ') : 'no clipped text'"
+    },
+    {
+      "name": "svg text overlaps",
+      "expr": "const bad=[]; document.querySelectorAll('svg').forEach((s,si)=>{ const ts=Array.from(s.querySelectorAll('text')).filter(t=>!t.getAttribute('transform')&&t.textContent.trim()); const bs=ts.map(t=>{try{return t.getBBox();}catch(e){return null;}}); for(let i=0;i<ts.length;i++) for(let j=i+1;j<ts.length;j++){ const a=bs[i],b=bs[j]; if(!a||!b||!a.width||!b.width) continue; const ox=Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x), oy=Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y); if(ox>3&&oy>3) bad.push((s.closest('[id]')||{id:'svg'+si}).id+': \"'+ts[i].textContent.slice(0,22)+'\" x \"'+ts[j].textContent.slice(0,22)+'\"'); } }); return bad.length? bad.slice(0,25).join(' | ') : 'no overlaps'"
+    },
+    {
+      "name": "perf",
+      "expr": "return performance.getEntriesByType('mark').map(m=>m.name+'@'+Math.round(m.startTime)).join(' ') || Math.round(performance.now())+' ms'"
+    },
+    {
+      "name": "mobile geometry",
+      "expr": "const targets=['#decision','#probe','#practice','#cases'];const bad=[];for(const sel of targets){const n=document.querySelector(sel);if(!n)bad.push(sel);}if(bad.length)throw Error(bad.join(','));return 'new sections present; mobile snapshots use a narrow viewport and redraw';"
+    }
   ],
   "screens": [
-    {"sel": "#hero", "file": "00_hero.png", "dy": -20},
-    {"sel": "#kumar-out", "file": "01_kumar.png", "dy": -260},
-    {"sel": "#fig-toy", "file": "01_toy.png", "dy": -160},
-    {"sel": "#fig-prompt", "file": "02_prompt.png", "dy": -200},
-    {"sel": "#prompt-out", "file": "02_prompt_out.png", "dy": -220},
-    {"sel": "#fig-adapter", "file": "03_adapter.png", "dy": -80},
-    {"sel": "#latency-out", "file": "03_latency.png", "dy": -200},
-    {"sel": "#fig-lora", "file": "04_lora.png", "dy": -80},
-    {"sel": "#init-chart", "file": "04_init.png", "dy": -200},
-    {"sel": "#fig-rank", "file": "04_rank.png", "dy": -260},
-    {"sel": "#code-lora", "file": "04_code.png", "dy": -60},
-    {"sel": "#where-out", "file": "04_where.png", "dy": -220},
-    {"sel": "#r-out", "file": "04_r.png", "dy": -200},
-    {"sel": "#sort-pick", "file": "05_sort.png", "dy": -160},
-    {"sel": "#fig-map", "file": "05_map.png", "dy": -160},
-    {"sel": "#speed-out", "file": "06_speed.png", "dy": -200},
-    {"sel": "#mem-chart", "file": "06_mem.png", "dy": -320},
-    {"sel": "#store-out", "file": "06_store.png", "dy": -120},
-    {"sel": "#board-chart", "file": "07_board.png", "dy": -300},
-    {"sel": "#curves-chart", "file": "07_curves.png", "dy": -100},
-    {"sel": "#gpt3-table", "file": "07_gpt3.png", "dy": -100}
+    {
+      "sel": "#reviews-panel",
+      "file": "reviews_style_before.png",
+      "dy": -15,
+      "width": 1400,
+      "height": 1000,
+      "expr": "document.documentElement.setAttribute('data-theme','light');document.querySelector('#distribution-tabs [data-m=style]').click();"
+    },
+    {
+      "sel": "#reviews-source",
+      "file": "reviews_style_answers.png",
+      "dy": -65,
+      "width": 1400,
+      "height": 1000,
+      "expr": "document.getElementById('btn-distribution-reveal').click();"
+    },
+    {
+      "sel": "#fig-distribution",
+      "file": "reviews_style_bars.png",
+      "dy": -80,
+      "width": 1400,
+      "height": 1000
+    },
+    {
+      "sel": "#reviews-panel",
+      "file": "reviews_coverage_before.png",
+      "dy": -15,
+      "width": 1400,
+      "height": 1000,
+      "expr": "document.documentElement.setAttribute('data-theme','light');document.querySelector('#distribution-tabs [data-m=coverage]').click();"
+    },
+    {
+      "sel": "#reviews-source",
+      "file": "reviews_coverage_answers.png",
+      "dy": -65,
+      "width": 1400,
+      "height": 1000,
+      "expr": "document.getElementById('btn-distribution-reveal').click();"
+    },
+    {
+      "sel": "#fig-distribution",
+      "file": "reviews_coverage_bars.png",
+      "dy": -80,
+      "width": 1400,
+      "height": 1000
+    },
+    {
+      "sel": "#reviews-panel",
+      "file": "reviews_labels_before.png",
+      "dy": -15,
+      "width": 1400,
+      "height": 1000,
+      "expr": "document.documentElement.setAttribute('data-theme','light');document.querySelector('#distribution-tabs [data-m=labels]').click();"
+    },
+    {
+      "sel": "#reviews-source",
+      "file": "reviews_labels_answers.png",
+      "dy": -65,
+      "width": 1400,
+      "height": 1000,
+      "expr": "document.getElementById('btn-distribution-reveal').click();"
+    },
+    {
+      "sel": "#fig-distribution",
+      "file": "reviews_labels_bars.png",
+      "dy": -80,
+      "width": 1400,
+      "height": 1000
+    },
+    {
+      "sel": "#reviews-target",
+      "file": "reviews_mobile_answers.png",
+      "dy": -50,
+      "width": 390,
+      "height": 1000,
+      "expr": "document.querySelector('#distribution-tabs [data-m=coverage]').click();document.getElementById('btn-distribution-reveal').click();redrawAll();"
+    },
+    {
+      "sel": "#fig-distribution",
+      "file": "reviews_mobile_bars.png",
+      "dy": -45,
+      "width": 390,
+      "height": 1000,
+      "expr": "redrawAll();"
+    },
+    {
+      "sel": "#reviews-target",
+      "file": "reviews_dark_answers.png",
+      "dy": -50,
+      "width": 1400,
+      "height": 1000,
+      "expr": "document.documentElement.setAttribute('data-theme','dark');redrawAll();"
+    },
+    {
+      "sel": "#fig-distribution",
+      "file": "reviews_dark_bars.png",
+      "dy": -45,
+      "width": 1400,
+      "height": 1000
+    },
+    {
+      "sel": "#distribution-head-details",
+      "file": "reviews_head.png",
+      "dy": -80,
+      "width": 1400,
+      "height": 1000,
+      "expr": "document.documentElement.setAttribute('data-theme','light');document.getElementById('distribution-head-details').open=true;document.getElementById('btn-distribution-head').click();redrawAll();"
+    },
+    {
+      "sel": "#probe",
+      "file": "01_intro.png"
+    },
+    {
+      "sel": "#fig-landscape",
+      "file": "01_landscape.png",
+      "dy": -130
+    },
+    {
+      "sel": "#toy-train-chart",
+      "file": "01_errors.png",
+      "dy": -100
+    },
+    {
+      "sel": "#practice",
+      "file": "07_practice.png"
+    },
+    {
+      "sel": "#budget-chart",
+      "file": "07_budget.png",
+      "dy": -130,
+      "expr": "for(const [id,v] of [['budget-family','bert'],['budget-source','new'],['budget-n','2']]){const n=document.getElementById(id);n.value=v;n.dispatchEvent(new Event(id==='budget-n'?'input':'change'));}document.getElementById('btn-budget-reveal').click();"
+    },
+    {
+      "sel": "#cases",
+      "file": "08_cases.png"
+    },
+    {
+      "sel": "#hero",
+      "file": "00_hero.png",
+      "dy": -20
+    },
+    {
+      "sel": "#kumar-out",
+      "file": "01_kumar.png",
+      "dy": -260
+    },
+    {
+      "sel": "#fig-toy",
+      "file": "01_toy.png",
+      "dy": -160
+    },
+    {
+      "sel": "#fig-prompt",
+      "file": "02_prompt.png",
+      "dy": -200
+    },
+    {
+      "sel": "#prompt-out",
+      "file": "02_prompt_out.png",
+      "dy": -220
+    },
+    {
+      "sel": "#fig-adapter",
+      "file": "03_adapter.png",
+      "dy": -80
+    },
+    {
+      "sel": "#latency-out",
+      "file": "03_latency.png",
+      "dy": -200
+    },
+    {
+      "sel": "#fig-lora",
+      "file": "04_lora.png",
+      "dy": -80
+    },
+    {
+      "sel": "#init-chart",
+      "file": "04_init.png",
+      "dy": -200
+    },
+    {
+      "sel": "#fig-rank",
+      "file": "04_rank.png",
+      "dy": -260
+    },
+    {
+      "sel": "#code-lora",
+      "file": "04_code.png",
+      "dy": -60
+    },
+    {
+      "sel": "#where-out",
+      "file": "04_where.png",
+      "dy": -220
+    },
+    {
+      "sel": "#r-out",
+      "file": "04_r.png",
+      "dy": -200
+    },
+    {
+      "sel": "#sort-pick",
+      "file": "05_sort.png",
+      "dy": -160
+    },
+    {
+      "sel": "#fig-map",
+      "file": "05_map.png",
+      "dy": -160
+    },
+    {
+      "sel": "#speed-out",
+      "file": "06_speed.png",
+      "dy": -200
+    },
+    {
+      "sel": "#mem-chart",
+      "file": "06_mem.png",
+      "dy": -320
+    },
+    {
+      "sel": "#store-out",
+      "file": "06_store.png",
+      "dy": -120
+    },
+    {
+      "sel": "#board-chart",
+      "file": "07_board.png",
+      "dy": -300
+    },
+    {
+      "sel": "#curves-chart",
+      "file": "07_curves.png",
+      "dy": -100
+    },
+    {
+      "sel": "#gpt3-table",
+      "file": "07_gpt3.png",
+      "dy": -100
+    },
+    {
+      "sel": "#fig-landscape",
+      "file": "dark_landscape.png",
+      "dy": -80,
+      "expr": "document.documentElement.setAttribute('data-theme','dark');redrawAll();"
+    },
+    {
+      "sel": "#budget-chart",
+      "file": "dark_budget.png",
+      "dy": -80,
+      "expr": "document.documentElement.setAttribute('data-theme','dark');redrawAll();"
+    },
+    {
+      "sel": "#cases",
+      "file": "dark_cases.png",
+      "dy": -80,
+      "expr": "document.documentElement.setAttribute('data-theme','dark');redrawAll();"
+    },
+    {
+      "sel": "#fig-landscape",
+      "file": "mobile_landscape.png",
+      "dy": -80,
+      "expr": "document.documentElement.setAttribute('data-theme','light');redrawAll();",
+      "width": 390,
+      "height": 1000
+    },
+    {
+      "sel": "#budget-chart",
+      "file": "mobile_budget.png",
+      "dy": -80,
+      "expr": "document.documentElement.setAttribute('data-theme','light');redrawAll();",
+      "width": 390,
+      "height": 1000
+    },
+    {
+      "sel": "#cases",
+      "file": "mobile_cases.png",
+      "dy": -80,
+      "expr": "document.documentElement.setAttribute('data-theme','light');redrawAll();",
+      "width": 390,
+      "height": 1000
+    },
+    {
+      "sel": "#fig-landscape",
+      "file": "final_light_landscape.png",
+      "width": 1400,
+      "height": 1000,
+      "dy": -130,
+      "expr": "document.documentElement.setAttribute('data-theme','light');redrawAll();document.getElementById('btn-toy-reveal').click();"
+    },
+    {
+      "sel": ".checkpoint-panel",
+      "file": "checkpoint_bert.png",
+      "dy": -15,
+      "width": 1400,
+      "height": 1000,
+      "expr": "document.documentElement.setAttribute('data-theme','light');document.querySelector('#checkpoint-tabs [data-m=bert]').click();"
+    },
+    {
+      "sel": ".checkpoint-panel",
+      "file": "checkpoint_classifier.png",
+      "dy": -15,
+      "width": 1400,
+      "height": 1000,
+      "expr": "document.documentElement.setAttribute('data-theme','light');document.querySelector('#checkpoint-tabs [data-m=classifier]').click();"
+    },
+    {
+      "sel": ".checkpoint-panel",
+      "file": "checkpoint_instruct.png",
+      "dy": -15,
+      "width": 1400,
+      "height": 1000,
+      "expr": "document.documentElement.setAttribute('data-theme','light');document.querySelector('#checkpoint-tabs [data-m=instruct]').click();"
+    },
+    {
+      "sel": ".checkpoint-panel",
+      "file": "checkpoint_base.png",
+      "dy": -15,
+      "width": 1400,
+      "height": 1000,
+      "expr": "document.documentElement.setAttribute('data-theme','light');document.querySelector('#checkpoint-tabs [data-m=base]').click();"
+    },
+    {
+      "sel": ".checkpoint-panel",
+      "file": "checkpoint_dark.png",
+      "dy": -15,
+      "width": 1400,
+      "height": 1000,
+      "expr": "document.documentElement.setAttribute('data-theme','dark');document.querySelector('#checkpoint-tabs [data-m=instruct]').click();"
+    },
+    {
+      "sel": ".checkpoint-panel",
+      "file": "checkpoint_mobile.png",
+      "dy": -15,
+      "width": 390,
+      "height": 1400,
+      "expr": "document.documentElement.setAttribute('data-theme','light');redrawAll();"
+    },
+    {
+      "sel": ".checkpoint-panel",
+      "file": "checkpoint_board.png",
+      "dy": -15,
+      "width": 1400,
+      "height": 1000,
+      "expr": "document.querySelector('#checkpoint-tabs [data-m=bert]').click();document.getElementById('btn-present').click();"
+    }
   ],
   "figures": [
-    {"sel": "#fig-lora svg", "file": "lora.png", "expr": "document.querySelector('#lora-btns [data-m=init]').click()"},
-    {"sel": "#fig-prompt svg", "file": "prompt_tuning.png"},
-    {"sel": "#fig-toy svg", "file": "lpft.png", "expr": "for (const m of ['lp','ft','lpft']) document.querySelector('#toy-btns [data-m='+m+']').click()"}
+    {
+      "sel": "#fig-lora svg",
+      "file": "lora.png",
+      "expr": "document.querySelector('#lora-btns [data-m=init]').click()"
+    },
+    {
+      "sel": "#fig-prompt svg",
+      "file": "prompt_tuning.png"
+    },
+    {
+      "sel": "#fig-landscape svg",
+      "file": "lpft.png",
+      "expr": "document.querySelector('#toy-btns [data-m=lpft]').click();document.getElementById('btn-toy-reveal').click()"
+    },
+    {
+      "sel": "#toy-train-chart svg",
+      "file": "lpft_train.png"
+    },
+    {
+      "sel": "#toy-ood-chart svg",
+      "file": "lpft_ood.png"
+    },
+    {
+      "sel": "#fig-distribution svg",
+      "file": "distributions.png",
+      "expr": "document.querySelector('#distribution-tabs [data-m=style]').click();document.querySelector('#distribution-tabs [data-m=coverage]').click();document.getElementById('btn-distribution-reveal').click();"
+    }
   ]
 }

@@ -7,3 +7,56 @@
 .toy-row { font-size: 15px; line-height: 1.45; color: var(--ink-2); padding: 6px 10px; border-left: 3px solid var(--rule); }
 .toy-row.on { border-left-color: var(--cls-1); color: var(--ink); }
 @media (max-width: 760px) { .toy-grid, .toy-grid.wide { grid-template-columns: minmax(0, 1fr); } }
+.teaching-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.teaching-grid > div { min-width: 0; }
+.teaching-figure { max-width: 820px; margin: 14px auto; }
+#fig-landscape, #fig-toy { max-width: 540px; width: 100%; margin: auto; }
+.lab-controls { display: grid; grid-template-columns: 1fr 1.4fr 0.7fr; gap: 14px; margin: 14px 0; }
+.lab-controls label { display: grid; gap: 6px; font-size: 14px; }
+.lab-controls select, #toy-sign { width: 100%; min-width: 0; padding: 8px; color: var(--ink); background: var(--panel); border: 1px solid var(--rule-strong); border-radius: 5px; font: inherit; }
+#toy-sign { width: auto; max-width: 100%; }
+#budget-chart { max-width: 850px; margin: 16px auto; }
+#budget-verdict { margin-top: 16px; }
+#toy-status { font-size: 13px; }
+#toy-formula math { font-size: clamp(14px, 2vw, 23px); }
+.teaching-legend { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-top: 16px; font-size: 14px; }
+.teaching-legend span { display: inline-flex; align-items: center; gap: 8px; }
+.teaching-legend i { display: inline-block; width: 24px; border-top: 3px solid; }
+.review-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin: 18px 0; }
+.review-columns h3 { margin: 0 0 12px; font-size: 21px; }
+.review-row { display: block; width: 100%; padding: 12px; margin: 0 0 8px; text-align: left; color: var(--ink); background: var(--panel-sunk); border: 1px solid var(--rule); border-radius: 5px; font: inherit; }
+.review-row.guessed { border: 2px dashed var(--cls-3); padding: 11px; }
+.review-text { display: block; font-size: 17px; line-height: 1.4; }
+.review-cue { background: color-mix(in srgb, var(--cls-3) 16%, transparent); border-bottom: 2px solid var(--cls-3); }
+.review-negation { font-weight: 700; text-decoration: underline; }
+.review-known, .review-guess { display: block; margin-top: 8px; font-size: 13px; color: var(--ink-2); }
+.review-answer { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 13px; }
+.review-wrong { border-left: 4px solid var(--bad); }
+.review-error { color: var(--bad); }
+.review-correct { color: var(--ink); }
+#distribution-bet-result { font-size: 14px; }
+#distribution-action-note, #distribution-head-note { margin-top: 12px; }
+.review-collision { display: grid; gap: 8px; }
+.review-collision > div { display: grid; gap: 6px; padding: 12px; border: 1px solid var(--rule-strong); border-radius: 5px; font-size: 15px; }
+.checkpoint-panel { border-left: 4px solid var(--cls-3); }
+.checkpoint-panel .panel-head h3 { margin: 0; font-family: var(--display); font-size: 25px; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.checkpoint-label { display: block; font-family: var(--display); font-weight: 600; font-size: 15px; color: var(--ink-2); }
+.checkpoint-context { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 18px 0 12px; font-size: 18px; }
+.checkpoint-example { padding: 14px 18px; background: var(--panel-sunk); border-left: 3px solid var(--cls-1); font-size: 23px; line-height: 1.35; }
+.checkpoint-example .checkpoint-label { margin-bottom: 5px; }
+.checkpoint-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; list-style: none; padding: 0; margin: 18px 0; counter-reset: checkpoint; }
+.checkpoint-steps > li { counter-increment: checkpoint; padding: 16px; background: var(--panel-sunk); border-top: 3px solid var(--cls-3); }
+.checkpoint-steps > li::before { content: counter(checkpoint); display: block; margin-bottom: 7px; font-family: var(--display); font-size: 28px; font-weight: 700; color: var(--ink); }
+.checkpoint-steps p { font-size: 17px; line-height: 1.4; margin: 9px 0 0; }
+.checkpoint-steps p:first-child { font-family: var(--display); font-size: 21px; line-height: 1.2; }
+@media (max-width: 760px) {
+  .teaching-grid, .lab-controls { grid-template-columns: minmax(0, 1fr); }
+  #toy-out.est { flex-wrap: wrap; }
+  #budget-pick button { font-size: 13px; }
+  #budget-table th, #budget-table td { padding: 8px 5px; font-size: 13px; letter-spacing: 0; }
+  #budget-table th:last-child, #budget-table td:last-child { display: none; }
+  .review-columns { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .checkpoint-steps { grid-template-columns: minmax(0, 1fr); }
+  .checkpoint-panel .panel-head h3 { font-size: 22px; }
+  .checkpoint-example { font-size: 20px; }
+}
