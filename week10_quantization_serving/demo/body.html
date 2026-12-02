@@ -1,0 +1,246 @@
+<div class="tooltip" id="tip"></div>
+<div class="shell">
+<aside class="rail">
+  <div><div class="rail-mark">NLP @ HSE DSBA · autumn 2026</div><div class="rail-eq">Seminar 10<br>From checkpoint to service</div></div>
+  <nav id="nav"></nav>
+  <div class="rail-foot"><div class="rail-btns"><button id="btn-present">Present</button><button id="btn-theme">Theme</button></div><p>Requests · templates · cache · configuration · quantization</p></div>
+</aside>
+<main><div class="wrap">
+
+<section id="hero">
+  <p class="eyebrow">Author: Daria Andreeva</p>
+  <h1>From checkpoint<br>to service</h1>
+  <p class="lede">{{inline:lede}}</p>
+  <div class="prose">{{text:hero-p1}}{{text:walk-howto}}</div>
+  <div class="status-note">{{text:data-status}}</div>
+</section>
+
+<section id="requests">
+  <p class="eyebrow">Block 01 · requests</p><h2>Several users, one loaded model</h2>
+  <div class="prose">{{text:requests-p1}}</div>
+  <div class="panel" data-guide="requests" id="walk-requests">
+    <div class="panel-head">Follow the request <span class="badge">Scheduling simulation · conditional steps</span></div>
+    <div class="panel-body">
+      <div id="request-setup" class="request-setup">
+        <article class="setup-card">{{text:request-setup-deployment}}</article>
+        <article class="setup-card">{{text:request-setup-capacity}}</article>
+        <article class="setup-card">{{text:request-setup-queue}}</article>
+        <article class="setup-card">{{text:request-setup-state}}</article>
+      </div>
+      <div class="controls">
+        <label>Active slots<select id="q-capacity"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></label>
+        <label>Arrival spacing<select id="q-spacing"><option value="1">Burst</option><option value="2">Spread out</option><option value="3">Slow arrivals</option></select></label>
+        <label>User<select id="q-user"><option>Alex</option><option>Bo</option><option>Chris</option><option>Dee</option></select></label>
+        <button id="q-add">Send another request</button>
+      </div>
+      <div class="btnrow"><button id="q-play">Play</button><button id="q-step">One step</button><button id="q-reset">Reset</button><label class="grow">Step <output id="q-clock"></output><input id="q-time" type="range" min="0" max="20" value="0"></label></div>
+      <div id="request-figure" class="figure"></div>
+      <div id="q-stats" class="metrics" aria-live="polite"></div>
+      <div id="q-cards" class="request-cards"></div>
+      <div class="pair">
+        <div><h3>Selected request</h3><label class="check-label"><input id="q-history" type="checkbox" checked> Include this user's conversation history</label><pre id="request-wire" class="code-block"></pre></div>
+        <div><h3>Stream received by the client</h3><div id="request-stream" class="stream" aria-live="polite"></div><p class="small-note">Scripted responses illustrate streaming. No model runs in this simulation.</p></div>
+      </div>
+    </div>
+    <div class="panel-note">{{text:requests-note}}</div>
+  </div>
+</section>
+
+<section id="templates">
+  <p class="eyebrow">Block 02 · conversation format</p><h2>Read, compare, write a template</h2>
+  <div class="prose">{{text:templates-p1}}</div>
+  <div class="panel template-panel" id="template-anatomy">
+    <div class="panel-head">1 · What is what in Jinja? <span class="badge">Qwen 3 · text-only core</span></div>
+    <div class="panel-body">
+      <div class="small-note">{{text:templates-anatomy-action}}</div>
+      <div id="jinja-legend" class="legend"><button data-jinja="loop">Loop</button><button data-jinja="boundary">Boundary</button><button data-jinja="role">Role</button><button data-jinja="content">Content</button><button data-jinja="ending">Ending</button><button data-jinja="prefix">Assistant prefix</button><button data-jinja="thinking">Thinking condition</button></div>
+      <div class="pair"><div><h3>Template source</h3><pre id="jinja-source" class="code-block jinja-source"></pre></div><div><h3>The rendered history</h3><pre id="jinja-output" class="template-output"></pre></div></div>
+      <div id="jinja-explanation" class="feedback" aria-live="polite"></div>
+      <details class="more"><summary>One serialized message, in parts</summary><div id="template-parts" class="figure"></div></details>
+    </div>
+    <div class="panel-note">{{text:templates-syntax}}</div>
+  </div>
+  <div class="prose">{{text:templates-compare-intro}}</div>
+  <div class="panel template-panel" id="template-compare">
+    <div class="panel-head">2 · Compare checkpoint templates <span class="badge">Pinned sources · 2 December 2026</span></div>
+    <div class="panel-body">
+      <div id="current-messages" class="messages"></div>
+      <div class="small-note">{{text:templates-compare-settings}}</div>
+      <div class="pair">
+        <div><label>Left checkpoint<select id="current-left"><option value="qwen35">Qwen 3.5 · 2B</option><option value="ministral3">Ministral 3 · 14B Instruct</option><option value="smollm3">SmolLM3 · 3B</option></select></label><div id="current-left-note" class="small-note"></div><h3>User-message excerpt</h3><pre id="current-left-code" class="code-block comparison-code"></pre><h3>Rendered conversation</h3><pre id="current-left-output" class="template-output comparison-output"></pre><details class="more"><summary>Full source and snapshot</summary><div id="current-left-meta" class="small-note"></div><pre id="current-left-full" class="code-block"></pre></details></div>
+        <div><label>Right checkpoint<select id="current-right"><option value="ministral3">Ministral 3 · 14B Instruct</option><option value="qwen35">Qwen 3.5 · 2B</option><option value="smollm3">SmolLM3 · 3B</option></select></label><div id="current-right-note" class="small-note"></div><h3>User-message excerpt</h3><pre id="current-right-code" class="code-block comparison-code"></pre><h3>Rendered conversation</h3><pre id="current-right-output" class="template-output comparison-output"></pre><details class="more"><summary>Full source and snapshot</summary><div id="current-right-meta" class="small-note"></div><pre id="current-right-full" class="code-block"></pre></details></div>
+      </div>
+    </div>
+    <div class="panel-note">{{text:templates-compare-question}}</div>
+  </div>
+  <div class="prose">{{text:templates-principle}}</div>
+  <div class="panel template-panel" id="template-branches">
+    <div class="panel-head">3 · Why does a template need if / else?</div>
+    <div class="panel-body">
+      <div class="small-note">{{text:templates-branch-action}}</div>
+      <div id="branch-roles" class="btnrow"><button data-branch="0">system</button><button data-branch="1" class="on">user</button><button data-branch="2">assistant</button><button data-branch="3">Unsupported role</button></div>
+      <div class="pair"><div><h3>The text-only role branches</h3><pre id="branch-source" class="code-block jinja-source"></pre></div><div><h3>Current message in the loop</h3><pre id="branch-input" class="code-block"></pre><div id="branch-path" class="feedback"></div><h3>Text emitted by this iteration</h3><pre id="branch-output" class="template-output"></pre></div></div>
+    </div>
+    <div class="panel-note">{{text:templates-branch-note}}</div>
+  </div>
+  <div class="prose">{{text:templates-task}}</div>
+  <div class="panel template-panel" id="template-write">
+    <div class="panel-head">4 · Write and test your own template <span class="badge">Real Jinja rendering</span></div>
+    <div class="panel-body">
+      <div class="controls"><label>Checkpoint to match<select id="t-family"><option value="qwen25">Qwen 2.5</option><option value="qwen3" selected>Qwen 3</option><option value="llama">Llama 3.2</option><option value="mistral">Mistral Instruct v0.1</option></select></label><label>Test conversation<select id="t-case"><option value="single">One user message</option><option value="history" selected>A follow-up</option><option value="system">System and history</option></select></label></div>
+      <div class="btnrow"><label class="check-label"><input id="t-generation" type="checkbox" checked> Open assistant reply</label><label class="check-label" id="t-thinking-label"><input id="t-thinking" type="checkbox"> Qwen 3 thinking enabled</label></div>
+      <div id="template-messages" class="messages"></div>
+      <div class="pair"><div><label for="template-editor">Your Jinja template</label><textarea id="template-editor" rows="11" spellcheck="false"></textarea></div><div><h3>Your rendered output</h3><pre id="template-edited-output" class="template-output"></pre></div></div>
+      <div class="btnrow"><button id="t-render" class="primary">Render</button><button id="t-check">Check all conversations and modes</button><button id="t-exercise">Start from a skeleton</button><button id="t-restore">Load checkpoint solution</button></div>
+      <div id="template-check" class="feedback" aria-live="polite"></div>
+      <details class="more"><summary>Full checkpoint template and source</summary><div id="template-source-info" class="small-note"></div><pre id="template-original" class="code-block"></pre></details>
+      <details class="more" id="template-mismatch"><summary>What if the template changes or belongs to another family?</summary>
+        <div class="prose">{{text:templates-change}}</div>
+        <label>Compare this earlier checkpoint format with<select id="t-compare"><option value="qwen25">Qwen 2.5</option><option value="llama">Llama 3.2</option><option value="qwen3">Qwen 3</option><option value="mistral">Mistral Instruct v0.1</option></select></label>
+        <div id="template-legend" class="legend"><button data-part="boundary">Message boundaries</button><button data-part="role">Role</button><button data-part="content">Content</button><button data-part="ending">Message ending</button></div>
+        <div class="pair"><div><h3 id="template-source-title">Source format</h3><pre id="template-source-output" class="template-output"></pre></div><div><h3 id="template-compare-title">Comparison format</h3><pre id="template-compare-output" class="template-output"></pre></div></div>
+        <div class="btnrow"><button id="t-drop-ending">Remove endings from my template</button></div>
+        <label>Keep the target tokenizer fixed<select id="t-target"><option value="qwen25">Qwen 2.5</option><option value="llama">Llama 3.2</option><option value="qwen3" selected>Qwen 3</option></select></label>
+        <div id="template-token-stats" class="metrics"></div><div id="template-token-ids" class="token-list"></div>
+        <div class="btnrow"><button id="t-outcome">Show an illustrative continuation</button></div><div id="template-outcome" hidden class="status-note"></div>
+        <div class="small-note">{{text:templates-outcome-note}}</div>
+      </details>
+    </div>
+    <div class="panel-note">{{text:templates-note}}</div>
+  </div>
+</section>
+
+<section id="batching">
+  <p class="eyebrow">Block 03 · scheduling and reuse</p><h2>Who joins the batch?</h2>
+  <div class="prose">{{text:batching-p1}}</div>
+  <div class="panel" data-guide="batching" id="walk-batching">
+    <div class="panel-head">Compare the same request arrivals</div>
+    <div class="panel-body">
+      <div id="batch-modes" class="btnrow"><button data-mode="sequential">Sequential</button><button data-mode="static">Static batch</button><button data-mode="continuous" class="on">Continuous batch</button></div>
+      <label>Active slots<select id="batch-capacity"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></label>
+      <div class="bet">{{text:batching-bet}}<label>My choice<select id="batch-bet"><option value="">Choose a policy</option><option value="sequential">Sequential</option><option value="static">Static</option><option value="continuous">Continuous</option></select></label><button id="batch-reveal">Reveal schedules</button></div>
+      <div id="batch-results" hidden><div id="batch-timeline" class="figure"></div><label>Inspect batch at step <output id="batch-clock"></output><input id="batch-time" type="range" min="0" max="20" value="0"></label><div id="batch-active" class="messages"></div><div id="batch-stats" class="metrics"></div><div id="batch-comparison"></div></div>
+      <div id="batch-mixed-explanation"><div class="prose">{{text:batching-mixed}}</div><details class="more"><summary>How does one forward pass mix both phases?</summary><div class="prose">{{text:batching-mixed-detail}}</div></details></div>
+      <div class="small-note" id="batch-guide">{{text:batching-guide}}</div>
+    </div>
+    <div class="panel-note">{{text:batching-note}}</div>
+  </div>
+  <h3>Several histories can share early blocks</h3>
+  <div class="prose">{{text:cache-p1}}</div>
+  <div class="panel" data-guide="cache" id="walk-cache">
+    <div class="panel-head">An automatic prefix-cache lookup <span class="badge">Actual token IDs · simplified LRU</span></div>
+    <div class="panel-body">
+      <div class="controls"><label>Next request<select id="cache-case"><option value="a0">Alex · first request</option><option value="b0">Bo · first request</option><option value="a1">Alex · follow-up</option><option value="b1">Bo · follow-up</option><option value="aedit">Alex · changed first question</option><option value="system">Alex · changed system prompt</option></select></label><label>Cache capacity per replica · blocks<select id="cache-capacity"><option>4</option><option>8</option><option>12</option><option selected>20</option></select></label></div>
+      <div class="controls"><label>Server replicas<select id="cache-replicas"><option selected>1</option><option>2</option></select></label><label>Route requests<select id="cache-routing"><option value="sticky">Keep each user on one replica</option><option value="roundrobin">Round robin</option></select></label></div>
+      <div id="cache-replica-map" class="messages"></div>
+      <div id="cache-messages" class="messages"></div>
+      <details class="more"><summary>Template automatically selected by the server</summary><pre id="cache-rendered" class="template-output"></pre></details>
+      <div class="bet">{{text:cache-bet}}<label>Predicted reusable blocks<input id="cache-bet" type="number" min="0" value="0"></label><div class="btnrow"><button id="cache-send" class="primary">Send and reveal lookup</button><button id="cache-sequence">Next in A, B, A…</button><button id="cache-reset">Empty cache</button></div></div>
+      <div id="cache-feedback" class="feedback" aria-live="polite"></div><div id="cache-stats" class="metrics"></div>
+      <div class="legend"><span class="key hit">Reused block</span><span class="key fresh">New block</span><span class="key partial">Partial block · not reusable yet</span></div>
+      <div id="prefix-cache" class="figure"></div><div id="cache-memory" class="cache-memory"></div><div id="cache-log" class="small-note" aria-live="polite"></div>
+    </div>
+    <div class="panel-note">{{text:cache-note}}</div>
+  </div>
+</section>
+
+<section id="configuration">
+  <p class="eyebrow">Block 04 · configuration</p><h2>Which file controls this?</h2>
+  <div class="prose">{{text:config-p1}}</div>
+  <div class="panel" data-guide="configuration" id="walk-configuration">
+    <div class="panel-head">Inspect Qwen 2.5 · 0.5B <span class="badge">Checkpoint fields · calculated cache size</span></div>
+    <div class="panel-body">
+      <div id="config-inspector">
+        <div id="config-files" class="btnrow" aria-label="Configuration sources"><button data-file="architecture" class="on">config.json</button><button data-file="tokenizer">Tokenizer / template</button><button data-file="generation">generation_config.json</button><button data-file="server">vLLM launch</button><button data-file="ollama">Ollama Modelfile</button></div>
+        <div id="config-provenance" class="config-provenance" aria-live="polite"><div id="config-origin"></div><div id="config-purpose"></div></div>
+        <div class="config-workspace">
+          <div class="config-document"><div class="small-note" id="config-read-hint">{{text:config-read-hint}}</div><pre id="config-code" class="code-block" tabindex="0" aria-label="Full configuration document"></pre></div>
+          <div class="config-reading">
+            <div id="config-explanation" class="feedback" aria-live="polite"></div>
+            <details class="more" id="config-model-detail"><summary>Model and KV shapes</summary><div id="model-config" class="figure"></div></details>
+            <div id="config-budget"><div id="config-stats" class="metrics"></div><div id="config-fit" class="feedback" aria-live="polite"></div></div>
+            <details class="more" id="config-budget-controls"><summary>Change the example's limits</summary>
+              <div class="controls"><label>Runtime context limit<select id="config-context"><option>1024</option><option selected>4096</option><option>8192</option><option>32768</option></select></label><label>Output limit<select id="config-output"><option selected>128</option><option>512</option><option>1024</option></select></label><label>Active requests<select id="config-active"><option>1</option><option selected>4</option><option>8</option></select></label></div>
+              <label>Input tokens <output id="config-input-label"></output><input id="config-input" type="range" min="128" max="32768" step="128" value="1024"></label>
+              <div class="task-box">{{text:config-task}}</div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="panel-note">{{text:config-note}}</div>
+  </div>
+</section>
+
+<section id="tools">
+  <p class="eyebrow">Block 05 · application</p><h2>The program needs an answer it can use</h2>
+  <div class="prose">{{text:tools-p1}}</div>
+  <div class="panel" data-guide="tools" id="walk-tools">
+    <div class="panel-head">Where is my order? <span class="badge">Authored model output · real local parsing</span></div>
+    <div class="panel-body">
+      <div class="controls"><label>Order ID<select id="tool-order"><option>12345</option><option>54321</option><option>00000</option></select></label><label>Response format<select id="tool-mode"><option value="text">Plain text</option><option value="json">JSON fields</option><option value="tool" selected>Tool call</option></select></label></div>
+      <div id="tool-user" class="messages"></div><label for="tool-raw">Raw model output · editable example</label><textarea id="tool-raw" rows="5" spellcheck="false"></textarea>
+      <div class="btnrow"><button id="tool-parse">Parse and validate</button><button id="tool-execute" disabled>Execute in the application</button><button id="tool-reset">Reset example</button></div>
+      <div id="tool-feedback" class="feedback" aria-live="polite"></div><div id="tool-steps" class="tool-steps"></div>
+      <details class="more"><summary>Function schema and local database</summary><pre id="tool-schema" class="code-block"></pre></details>
+    </div>
+    <div class="panel-note">{{text:tools-note}}</div>
+  </div>
+</section>
+
+<section id="quantization">
+  <p class="eyebrow">Block 06 · storage and arithmetic</p><h2>What disappears when we keep fewer bits?</h2>
+  <div class="prose">{{text:quant-p1}}</div>
+  <div class="panel" data-guide="scalar" id="walk-scalar">
+    <div class="panel-head">One number, a finite set of codes <span class="badge">Exact affine quantization</span></div>
+    <div class="panel-body">
+      <div class="controls"><label>Bits<select id="quant-bits"><option>8</option><option selected>4</option><option>3</option><option>2</option></select></label><label>Calibration range<select id="quant-range"><option value="1">−1 … 1</option><option value="4">−4 … 4</option><option value="8" selected>−8 … 8</option></select></label></div>
+      <label>Original number x <output id="quant-x-label"></output><input id="quant-x" type="range" min="-10" max="10" step="0.01" value="0.33"></label>
+      <div id="scalar-lesson">
+        <div id="quantization-axis" class="figure"></div>
+        <div id="quant-stats" class="scalar-settings"></div>
+        <div class="scalar-formulas" id="quant-formula"><math display="block"><mrow class="fx" data-f="round"><mi>q</mi><mo>=</mo><mi>clip</mi><mo>(</mo><mi>round</mi><mo>(</mo><mi>x</mi><mo>/</mo><mi>s</mi><mo>)</mo><mo>+</mo><mi>z</mi><mo>,</mo><msub><mi>q</mi><mi>min</mi></msub><mo>,</mo><msub><mi>q</mi><mi>max</mi></msub><mo>)</mo></mrow></math><math display="block"><mrow class="fx" data-f="restore"><mover><mi>x</mi><mo>^</mo></mover><mo>=</mo><mi>s</mi><mo>(</mo><mi>q</mi><mo>−</mo><mi>z</mi><mo>)</mo></mrow></math></div>
+        <div id="quant-operation" class="feedback" aria-live="polite"></div>
+        <details class="more" id="quant-details"><summary>Scale, zero point and the numerical calculation</summary>
+          <div class="prose">{{text:quant-scale-detail}}</div>
+          <div id="quant-scale-formula"><math><mi>s</mi><mo>=</mo><mfrac><mrow><mi>b</mi><mo>−</mo><mi>a</mi></mrow><mrow><msup><mn>2</mn><mi>k</mi></msup><mo>−</mo><mn>1</mn></mrow></mfrac></math><math><mi>z</mi><mo>=</mo><mi>round</mi><mo>(</mo><mo>−</mo><mi>a</mi><mo>/</mo><mi>s</mi><mo>)</mo></math></div>
+          <div id="quant-calculation" class="scalar-calculation"></div>
+        </details>
+      </div>
+    </div><div class="panel-note">{{text:quant-axis-note}}</div>
+  </div>
+  <h3>The outlier sets the scale</h3><div class="prose">{{text:quant-matrix-p1}}</div>
+  <div class="panel" data-guide="matrix" id="walk-matrix">
+    <div class="panel-head">Weights and the layer output</div>
+    <div class="panel-body">
+      <div class="controls"><label>Bits<select id="matrix-bits"><option>8</option><option selected>4</option><option>3</option><option>2</option></select></label><label>Share a scale<select id="quant-group"><option value="tensor">Whole tensor</option><option value="channel">Output channel</option><option value="group" selected>Groups of four</option></select></label><label class="check-label"><input id="quant-clip" type="checkbox"> Clip the calibration range to [−1, 1]</label><label>Outlier weight <input id="quant-outlier" type="range" min="1" max="12" value="8" step="0.5"></label></div>
+      <div class="pair"><div><h3>Original W</h3><div id="quant-original" class="figure"></div></div><div><h3>Reconstructed Ŵ</h3><div id="quantization-matrix" class="figure"></div></div></div>
+      <div class="small-note">Blue: positive weight. Purple: negative weight. Intensity: absolute magnitude. Border colors identify groups that share a scale.</div>
+      <div id="quant-cell" class="feedback"></div><div id="quant-matrix-stats" class="metrics"></div><div id="quant-output"></div>
+      <div id="quant-error-chart" class="figure"></div>
+      <details class="more"><summary>Scales, zero points and notebook implementation</summary><pre id="quant-groups" class="code-block"></pre><pre id="quant-code" class="code-block"></pre></details>
+    </div><div class="panel-note">{{text:quant-matrix-note}}</div>
+  </div>
+</section>
+
+<section id="tradeoffs">
+  <p class="eyebrow">Block 06 · choose a configuration</p><h2>Quality, speed, occupied memory</h2>
+  <div class="status-note estimated">{{text:estimate-warning}}</div>
+  <div class="prose">{{text:tradeoffs-p1}}</div>
+  <div class="panel" data-guide="tradeoffs" id="walk-tradeoffs">
+    <div class="panel-head">One workload, three weight formats <span class="badge estimate-badge">Estimated · no benchmark run</span></div>
+    <div class="panel-body">
+      <div class="bet">{{text:tradeoffs-bet}}<div class="controls"><label>Memory budget · GiB<select id="trade-memory"><option>8</option><option selected>12</option><option>16</option></select></label><label>Minimum quality · %<select id="trade-quality"><option>80</option><option selected>85</option><option>86</option></select></label><label>My configuration<select id="trade-choice"><option value="">Choose before revealing</option><option>FP16</option><option>INT8</option><option>INT4</option></select></label></div><button id="trade-reveal" class="primary">Reveal estimated curves</button></div>
+      <div id="trade-results" hidden><div id="trade-verdict" class="feedback" aria-live="polite"></div><div class="charts"><div id="trade-quality-chart" class="figure"></div><div id="trade-speed-chart" class="figure"></div><div id="trade-memory-chart" class="figure"></div></div><div id="quantization-tradeoffs" class="figure"></div><div id="trade-table"></div><div id="trade-selected" class="metrics"></div></div>
+      <div id="trade-conditions" class="small-note"></div>
+    </div><div class="panel-note">{{text:tradeoffs-note}}</div>
+  </div>
+</section>
+
+<section id="end">
+  <p class="eyebrow">Design it</p><h2>Choose the service configuration</h2>
+  <div class="prose">{{text:end-task}}</div>
+  <label for="design-answer">Task / model and template / limits / scheduling and cache / compression / validation</label><textarea id="design-answer" rows="5" placeholder="Write the configuration and the evidence you would require."></textarea>
+  <h3>References</h3><div class="prose footnote">{{text:end-refs}}</div>
+</section>
+</div></main></div>

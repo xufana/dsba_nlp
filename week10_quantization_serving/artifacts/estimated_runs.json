@@ -1,0 +1,13 @@
+{
+  "status": "estimated",
+  "authorisation": "User explicitly requested estimated numbers without running models, 2026-12-02.",
+  "conditions": "Illustrative 7B decoder; one T4-class 16 GiB GPU; 1 active request; 512 input and 128 output tokens; FP16 KV-cache; weight-only compression. No benchmark or task evaluation was run.",
+  "quality_definition": "Hypothetical exact-match accuracy for field extraction from support requests. These percentages are estimates, not observations.",
+  "speed_definition": "Estimated output tokens per second after the first token, for the stated workload. Kernel choice is part of the estimate.",
+  "memory_definition": "Estimated occupied GPU memory, including weights, KV-cache and runtime expenses. This is not checkpoint file size or an allocator reservation limit.",
+  "runs": [
+    {"label": "FP16", "bits": 16, "compression": 1, "quality_pct": 86, "tokens_per_second": 31, "weights_gib": 13.1, "kv_gib": 0.5, "runtime_gib": 0.6, "method": "FP16 kernels"},
+    {"label": "INT8", "bits": 8, "compression": 2, "quality_pct": 85.5, "tokens_per_second": 27, "weights_gib": 7.0, "kv_gib": 0.5, "runtime_gib": 0.8, "method": "Illustrative weight-only INT8 kernel"},
+    {"label": "INT4", "bits": 4, "compression": 4, "quality_pct": 83, "tokens_per_second": 44, "weights_gib": 4.0, "kv_gib": 0.5, "runtime_gib": 0.8, "method": "Illustrative groupwise INT4 kernel"}
+  ]
+}
