@@ -11,7 +11,11 @@ import demo_text
 import quiz_text
 
 ROOT = Path(__file__).resolve().parent.parent
-WEEKS = ("week01_text_representations", "week02_language_modelling", "week03_attention_transformer", "week05_bert", "week06_gpt", "week07_peft_alignment", "week08_practice")
+WEEKS = (
+    "week01_text_representations", "week02_language_modelling", "week03_attention_transformer",
+    "week05_bert", "week06_gpt", "week07_peft_alignment", "week08_practice",
+    "week09_information_retrieval", "week10_rag",
+)
 
 
 def code_panel(source):
@@ -60,6 +64,8 @@ def build(week):
         js.append('ru_labels.js')
     if week in ("week05_bert", "week06_gpt"):
         js.append('transformer.js')
+    if week in ("week09_information_retrieval", "week10_rag"):
+        js.append("ir_figures.js")
     body += '\n<script>\n' + '\n'.join((ROOT / 'demo_base' / f).read_text() for f in js)
     body += '\n' + (src / 'lesson.js').read_text() + '\n</script>'
     head = build_demo.make_head((src / "head.html").read_text(), str(ROOT / "demo_base/add.css"))

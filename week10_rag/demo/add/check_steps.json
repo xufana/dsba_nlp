@@ -1,0 +1,45 @@
+{
+  "steps": [
+    {
+      "name": "translation and render",
+      "expr": "const figs=[...document.querySelectorAll('[data-fig]')]; if(document.documentElement.lang !== 'ru' || figs.length !== 2 || figs.some(f=>!f.querySelector('svg')) || document.querySelectorAll('.qz').length !== 2 || document.querySelector('main').innerText.match(/\\{[a-z][a-z0-9_]*\\}/g)) throw Error('RAG page incomplete'); return 'two charts and two questions'"
+    },
+    {
+      "name": "reference data",
+      "expr": "const d=JSON.parse(document.getElementById('add-data').textContent); const gap=Math.min(...d.top1_golden)-Math.max(...d.top1_noanswer); if(gap.toFixed(3) !== QUIZ.values.gap || gap <= 0) throw Error('invalid gap'); return 'gap '+QUIZ.values.gap"
+    },
+    {
+      "name": "svg text clipping",
+      "expr": "const bad=[]; document.querySelectorAll('svg').forEach((s,si)=>{ const vb=s.viewBox.baseVal; if(!vb||!vb.width) return; s.querySelectorAll('text').forEach(t=>{ if(t.getAttribute('transform')) return; let b; try{b=t.getBBox();}catch(e){return;} if(b.width===0) return; if(b.x<-1||b.y<-1||b.x+b.width>vb.width+1||b.y+b.height>vb.height+1) bad.push((s.closest('[id]')||{id:'svg'+si}).id+': \"'+t.textContent.slice(0,30)+'\" '+Math.round(b.x)+','+Math.round(b.y)+' '+Math.round(b.width)+'x'+Math.round(b.height)+' in '+vb.width+'x'+vb.height); }); }); if (bad.length) throw Error(bad.slice(0,25).join(' | ')); return 'no clipped text'"
+    },
+    {
+      "name": "answer both",
+      "expr": "const choices = {'q-blame':'o2', 'q-threshold':'o1'}; document.querySelectorAll('.qz').forEach(q => q.querySelector('[data-k=\"'+choices[q.dataset.q]+'\"]').click()); const p=document.getElementById('quiz-progress').textContent; if(p !== 'отвечено 2 / 2' || [...document.querySelectorAll('.qz-verdict')].some(v=>v.textContent !== 'верно')) throw Error(p); return p"
+    },
+    {
+      "name": "reset answers",
+      "expr": "const reset=document.querySelector('#btn-reset'); reset.click(); reset.click(); const progress=document.querySelector('#quiz-progress').textContent; if(progress !== 'отвечено 0 / 2' || document.querySelector('.qz.done')) throw Error(progress); return progress"
+    }
+  ],
+  "screens": [
+    {
+      "sel": "#hero",
+      "file": "light_hero.png"
+    },
+    {
+      "sel": "#rag",
+      "file": "light_rag.png"
+    },
+    {
+      "sel": ".panel:has([data-fig=strip])",
+      "file": "dark_threshold.png",
+      "expr": "document.documentElement.dataset.theme = 'dark'"
+    },
+    {
+      "sel": "#rag",
+      "file": "mobile_rag.png",
+      "width": 390,
+      "expr": "document.documentElement.dataset.theme = 'light'"
+    }
+  ]
+}

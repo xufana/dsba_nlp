@@ -1,0 +1,272 @@
+<div class="shell">
+<aside class="rail">
+  <div>
+    <div class="rail-mark">NLP · ADD-2026</div>
+    <div class="rail-eq">Занятие 9<br>Информационный поиск</div>
+  </div>
+  <nav id="nav"></nav>
+  <div class="rail-btns">
+    <button id="btn-reset" title="Очистить ответы на этой странице">Сбросить ответы</button>
+    <button id="btn-theme" title="Светлая / тёмная">Тема</button>
+  </div>
+  <div class="quiz-progress" id="quiz-progress"></div>
+  <div class="rail-foot">
+    <a class="back" href="https://xufana.github.io/dsba_nlp/week09/">Семинар autumn-2026</a>
+    <div style="margin-top:10px">{{inline:rail-note}}</div>
+  </div>
+</aside>
+
+<main>
+<div class="wrap">
+
+<section id="hero">
+  <p class="eyebrow">Автор — Дарья Андреева</p>
+  <h1>Информационный поиск</h1>
+  <p class="lede">{{inline:lede}}</p>
+  <div class="prose">{{text:intro-p1}}</div>
+</section>
+
+<section id="task">
+  <p class="eyebrow">Блок 00 · задача</p>
+  <h2>Запрос к коллекции</h2>
+  <div class="prose slide">{{text:s-task}}</div>
+  <div class="panel">
+    <div class="panel-head"><span>Классификация и поиск</span><span>метка и порядок документов</span></div>
+    <div class="panel-body"><div data-fig="task"></div></div>
+    <div class="panel-note">{{inline:task-caption}}</div>
+  </div>
+  <details class="more"><summary>Подробнее</summary><div class="prose">{{text:task-p1}}{{text:task-more}}</div></details>
+  <div class="prose slide">{{text:s-why}}</div>
+  <div class="panel">
+    <div class="panel-head"><span>Вопрос и пост с ответом</span><span>совпадения по словам</span></div>
+    <div class="panel-body"><div data-fig="mismatch"></div></div>
+    <div class="panel-note">{{inline:mismatch-caption}}</div>
+  </div>
+  <details class="more"><summary>Подробнее</summary><div class="prose">{{text:task-p1b}}{{text:mismatch-more}}{{text:task-vocab}}</div></details>
+  {{quiz:q-is-ir}}
+  <div class="prose slide">{{text:s-nothing}}</div>
+  <div class="panel">
+    <div class="panel-head"><span>Выдача для вопроса без ответа</span><span>«Как сварить борщ?» по постам канала</span></div>
+    <div class="panel-body"><div data-fig="noanswer"></div></div>
+    <div class="panel-note">{{inline:noanswer-caption}}</div>
+  </div>
+  <details class="more"><summary>Подробнее</summary><div class="prose">{{text:task-p2}}{{text:noanswer-more}}</div></details>
+</section>
+
+<section id="eval">
+  <p class="eyebrow">Блок 01 · оценка выдачи</p>
+  <h2>Релевантность и метрики</h2>
+  <div class="prose slide">{{text:s-rel}}</div>
+  <div class="panel">
+    <div class="panel-head"><span>Пул для разметки</span><span>размечают объединение выдач</span></div>
+    <div class="panel-body"><div data-fig="pool"></div></div>
+    <div class="panel-note">{{inline:pool-caption}}</div>
+  </div>
+  <details class="more"><summary>Подробнее</summary><div class="prose">{{text:eval-pool}}{{text:pool-more}}</div></details>
+  <div class="prose slide">{{text:s-gold}}</div>
+  <details class="more"><summary>Подробнее</summary><div class="prose">{{text:eval-gold}}</div></details>
+  <div class="prose slide">{{text:s-metrics}}</div>
+  <div class="panel">
+    <div class="panel-head"><span>Метрики ранжирования</span><span>одна выдача, десять метрик</span></div>
+    <div class="panel-body"><div data-fig="metrics"></div>
+      <div class="mt-desc prose" data-m="p" hidden>{{text:mt-p}}</div>
+      <div class="mt-desc prose" data-m="rprec" hidden>{{text:mt-rprec}}</div>
+      <div class="mt-desc prose" data-m="recall" hidden>{{text:mt-recall}}</div>
+      <div class="mt-desc prose" data-m="hit" hidden>{{text:mt-hit}}</div>
+      <div class="mt-desc prose" data-m="f1" hidden>{{text:mt-f1}}</div>
+      <div class="mt-desc prose" data-m="rr" hidden>{{text:mt-rr}}</div>
+      <div class="mt-desc prose" data-m="ap" hidden>{{text:mt-ap}}</div>
+      <div class="mt-desc prose" data-m="ndcg" hidden>{{text:mt-ndcg}}</div>
+      <div class="mt-desc prose" data-m="err" hidden>{{text:mt-err}}</div>
+      <div class="mt-desc prose" data-m="bpref" hidden>{{text:mt-bpref}}</div></div>
+    <div class="panel-note">{{inline:metrics-caption}}</div>
+  </div>
+  {{quiz:q-metrics}}
+  <div class="prose slide">{{text:s-reader}}</div>
+  <details class="more"><summary>Подробнее</summary><div class="prose">{{text:eval-p4}}</div></details>
+  {{quiz:q-which-metric}}
+  <div class="prose slide">{{text:s-trap1}}</div>
+  {{quiz:q-pk-cap}}
+  <div class="prose slide">{{text:s-trap2}}</div>
+  {{quiz:q-recall-k}}
+  <div class="prose slide">{{text:s-trap3}}</div>
+  {{quiz:q-mrr-drop}}
+</section>
+
+<section id="lexical">
+  <p class="eyebrow">Блок 02 · лексический поиск</p>
+  <h2>Обратный индекс и BM25</h2>
+  <div class="prose slide">{{text:s-index}}</div>
+  <div class="panel">
+    <div class="panel-head"><span>Обратный индекс</span><span>терм → документы с этим термом</span></div>
+    <div class="panel-body"><div data-fig="invidx"></div></div>
+    <div class="panel-note">{{inline:invidx-caption}}</div>
+  </div>
+  <details class="more"><summary>Подробнее</summary><div class="prose">{{text:lex-p1}}</div></details>
+  <div class="prose slide">{{text:s-bm25}}</div>
+  <div class="formula"><span class="fn">BM25 · Robertson et al. (1994)</span>
+    <math display="block"><mrow><mtext>score</mtext><mo stretchy="false">(</mo><mi>q</mi><mo>,</mo><mi>d</mi><mo stretchy="false">)</mo><mo>=</mo><munder><mo>∑</mo><mrow><mi>t</mi><mo>∈</mo><mi>q</mi></mrow></munder><mrow class="c-idf"><mtext>idf</mtext><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow><mo>·</mo><mfrac><mrow><mtext>tf</mtext><mo stretchy="false">(</mo><mi>t</mi><mo>,</mo><mi>d</mi><mo stretchy="false">)</mo><mo>·</mo><mrow class="c-k1"><mo stretchy="false">(</mo><msub><mi>k</mi><mn>1</mn></msub><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></mrow><mrow><mtext>tf</mtext><mo stretchy="false">(</mo><mi>t</mi><mo>,</mo><mi>d</mi><mo stretchy="false">)</mo><mo>+</mo><mrow class="c-k1"><msub><mi>k</mi><mn>1</mn></msub><mo>·</mo></mrow><mrow class="c-b"><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>b</mi><mo>+</mo><mi>b</mi><mo>·</mo><mo>|</mo><mi>d</mi><mo>|</mo><mo>/</mo><mtext>avgdl</mtext><mo stretchy="false">)</mo></mrow></mrow></mfrac></mrow></math>
+  </div>
+  <div class="prose slide">{{text:s-bm25parts}}</div>
+  <div class="panel">
+    <div class="panel-head"><span>Вклад одного терма</span><span>частота и насыщение</span></div>
+    <div class="panel-body"><div data-fig="bm25"></div></div>
+    <div class="panel-note">{{inline:bm25-caption}}</div>
+  </div>
+  <details class="more"><summary>Подробнее</summary><div class="prose">{{text:lex-p2}}{{text:lex-p3}}</div></details>
+  {{quiz:q-bm25}}
+  <div class="prose slide">{{text:s-lexwhat}}</div>
+  <details class="more"><summary>Подробнее</summary><div class="prose">{{text:lex-p4}}</div></details>
+  {{quiz:q-lexical}}
+  <div class="prose slide">{{text:s-expand}}</div>
+  <details class="more"><summary>Подробнее</summary><div class="prose">{{text:lex-expand}}</div></details>
+</section>
+
+<section id="dense">
+  <p class="eyebrow">Блок 03 · векторы</p>
+  <h2>Биэнкодеры и векторные индексы</h2>
+  <div class="prose slide">{{text:s-lanes}}</div>
+  <div class="panel">
+    <div class="panel-head"><span>До запроса и на запросе</span><span>индекс строится заранее</span></div>
+    <div class="panel-body"><div data-fig="lanes"></div></div>
+    <div class="panel-note">{{inline:lanes-caption}}</div>
+  </div>
+  <details class="more"><summary>Подробнее</summary><div class="prose">{{text:dense-lead}}</div></details>
+  <div class="prose slide">{{text:s-bienc}}</div>
+  <div class="panel">
+    <div class="panel-head"><span>Биэнкодер</span><span>по вектору на текст → скалярное произведение</span></div>
+    <div class="panel-body"><div data-fig="bienc"></div></div>
+    <div class="panel-note">{{inline:bienc-caption}}</div>
+  </div>
+  <details class="more"><summary>Подробнее</summary><div class="prose">{{text:dense-p1}}</div></details>
+  <div class="prose slide">{{text:s-train}}</div>
+  <div class="formula"><span class="fn">InfoNCE с отрицательными примерами из батча · s — сходство, τ — температура</span>
+    <math display="block"><mrow><mi>ℒ</mi><mo>=</mo><mo>−</mo><mfrac><mn>1</mn><mi>B</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>B</mi></munderover><mi>log</mi><mfrac><mrow><mi>exp</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">(</mo><msub><mi>q</mi><mi>i</mi></msub><mo>,</mo><msub><mi>p</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo>/</mo><mi>τ</mi><mo stretchy="false">)</mo></mrow><mrow><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>B</mi></munderover><mi>exp</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">(</mo><msub><mi>q</mi><mi>i</mi></msub><mo>,</mo><msub><mi>p</mi><mi>j</mi></msub><mo stretchy="false">)</mo><mo>/</mo><mi>τ</mi><mo stretchy="false">)</mo></mrow></mfrac></mrow></math>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><span>Отрицательные примеры из батча</span><span>одно умножение матриц, B × B оценок</span></div>
+    <div class="panel-body"><div data-fig="inbatch"></div></div>
+    <div class="panel-note">{{inline:inbatch-caption}}</div>
+  </div>
+  <details class="more"><summary>Подробнее</summary><div class="prose">{{text:dense-p2}}{{text:dense-p3}}</div></details>
+  {{quiz:q-inbatch}}
+  <div class="prose slide">{{text:s-neg}}</div>
+  <div class="panel">
+    <div class="panel-head"><span>Подбор отрицательных примеров</span><span>от простых к трудным</span></div>
+    <div class="panel-body"><div data-fig="negs"></div></div>
+    <div class="panel-note">{{inline:negs-caption}}</div>
+  </div>
+  <div class="prose">{{text:neg-table}}</div>
+  <details class="more"><summary>Подробнее</summary><div class="prose">{{text:dense-neg}}</div></details>
+  <div class="prose slide">{{text:s-asym}}</div>
+  <details class="more"><summary>Подробнее</summary><div class="prose">{{text:dense-p4}}</div></details>
+  {{quiz:q-asym}}
+  <div class="panel">
+    <div class="panel-head"><span>Префиксы</span><span>как меняются векторы документов</span></div>
+    <div class="panel-body"><div data-fig="prefix"></div></div>
+    <div class="panel-note">{{inline:prefix-caption}}</div>
+  </div>
+</section>
+
+<section id="ann">
+  <p class="eyebrow">Блок 04 · масштаб</p>
+  <h2>Приближённый поиск соседей</h2>
+  <div class="prose slide">{{text:s-ann}}</div>
+  <div class="prose">{{text:ann-asym}}</div>
+  <details class="more"><summary>Подробнее</summary><div class="prose">{{text:ann-p1}}</div></details>
+  <div class="prose slide">{{text:s-hnsw}}</div>
+  <div class="panel">
+    <div class="panel-head"><span>HNSW</span><span>жадный поиск по слоям</span></div>
+    <div class="panel-body"><div data-fig="hnsw"></div></div>
+    <div class="panel-note">{{inline:hnsw-caption}}</div>
+  </div>
+  <details class="more"><summary>Подробнее</summary><div class="prose">{{text:ann-hnsw}}</div></details>
+  <div class="prose slide">{{text:s-ivf}}</div>
+  <div class="panel">
+    <div class="panel-head"><span>IVF</span><span>поиск в ближайших ячейках</span></div>
+    <div class="panel-body"><div data-fig="ivf"></div></div>
+    <div class="panel-note">{{inline:ivf-caption}}</div>
+  </div>
+  <details class="more"><summary>Подробнее</summary><div class="prose">{{text:ann-ivf}}</div></details>
+  <div class="prose slide">{{text:s-ivfreal}}</div>
+  <div class="panel">
+    <div class="panel-head"><span>IVF на векторах gonzo_ML</span><span>полнота по точной десятке</span></div>
+    <div class="panel-body"><div data-fig="ivfreal"></div></div>
+    <div class="panel-note">{{inline:ivfreal-caption}}</div>
+  </div>
+  <details class="more"><summary>Подробнее</summary><div class="prose">{{text:ivf-real}}</div></details>
+  <div class="prose slide">{{text:s-pq}}</div>
+  <div class="panel">
+    <div class="panel-head"><span>Квантование произведением</span><span>4 КБ → m байт</span></div>
+    <div class="panel-body"><div data-fig="pq"></div></div>
+    <div class="panel-note">{{inline:pq-caption}}</div>
+  </div>
+  <details class="more"><summary>Подробнее</summary><div class="prose">{{text:ann-pq}}</div></details>
+  {{quiz:q-ann}}
+  <div class="prose slide">{{text:s-filter}}</div>
+  <details class="more"><summary>Подробнее</summary><div class="prose">{{text:ann-p2}}</div></details>
+  {{quiz:q-filter}}
+  <div class="panel">
+    <div class="panel-head"><span>Фильтры</span><span>после поиска и во время него</span></div>
+    <div class="panel-body"><div data-fig="postf"></div></div>
+    <div class="panel-note">{{inline:postf-caption}}</div>
+  </div>
+</section>
+
+<section id="hybrid">
+  <p class="eyebrow">Блок 05 · объединение</p>
+  <h2>Гибридный поиск и RRF</h2>
+  <div class="prose slide">{{text:s-hyb}}</div>
+  <div class="formula"><span class="fn">Объединение по обратным рангам · Cormack et al. (2009)</span>
+    <math display="block"><mrow><mtext>RRF</mtext><mo stretchy="false">(</mo><mi>d</mi><mo stretchy="false">)</mo><mo>=</mo><munder><mo>∑</mo><mrow><mi>m</mi><mo>∈</mo><mtext>системы</mtext></mrow></munder><mfrac><msub><mi>w</mi><mi>m</mi></msub><mrow><mi>c</mi><mo>+</mo><msub><mtext>rank</mtext><mi>m</mi></msub><mo stretchy="false">(</mo><mi>d</mi><mo stretchy="false">)</mo></mrow></mfrac></mrow></math>
+  </div>
+  <details class="more"><summary>Подробнее</summary><div class="prose">{{text:hyb-p1}}</div></details>
+  <div class="prose slide">{{text:s-c}}</div>
+  <div class="panel">
+    <div class="panel-head"><span>Вес позиции</span><span>1 / (c + r), относительно первой позиции</span></div>
+    <div class="panel-body"><div data-fig="rrfw"></div></div>
+    <div class="panel-note">{{inline:rrfw-caption}}</div>
+  </div>
+  <details class="more"><summary>Подробнее</summary><div class="prose">{{text:hyb-p2}}</div></details>
+  {{quiz:q-rrf}}
+</section>
+
+<section id="rerank">
+  <p class="eyebrow">Блок 06 · второй этап</p>
+  <h2>Кросс-энкодеры, ColBERT и каскады</h2>
+  <div class="prose slide">{{text:s-inter}}</div>
+  <div class="formula"><span class="fn">MaxSim в ColBERT · E<sub>q</sub>, E<sub>d</sub> — векторы токенов</span>
+    <math display="block"><mrow><mtext>score</mtext><mo stretchy="false">(</mo><mi>q</mi><mo>,</mo><mi>d</mi><mo stretchy="false">)</mo><mo>=</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mi>q</mi></mrow></munder><munder><mi>max</mi><mrow><mi>j</mi><mo>∈</mo><mi>d</mi></mrow></munder><mspace width="0.2em"/><msub><mi>E</mi><msub><mi>q</mi><mi>i</mi></msub></msub><mo>·</mo><msub><mi>E</mi><msub><mi>d</mi><mi>j</mi></msub></msub></mrow></math>
+  </div>
+  <div class="prose">{{text:rr-table}}</div>
+  <details class="more"><summary>Подробнее</summary><div class="prose">{{text:rr-p1}}</div></details>
+  {{quiz:q-enc}}
+  <div class="prose slide">{{text:s-slow}}</div>
+  <details class="more"><summary>Подробнее</summary><div class="prose">{{text:rr-slow}}</div></details>
+  <div class="prose slide">{{text:s-rerank}}</div>
+  <details class="more"><summary>Подробнее</summary><div class="prose">{{text:rr-task}}</div></details>
+  <div class="panel">
+    <div class="panel-head"><span>Каскад на gonzo_ML</span><span>MRR и его потолок на разных глубинах</span></div>
+    <div class="panel-body"><div data-fig="cascade"></div></div>
+    <div class="panel-note">{{inline:cascade-caption}}</div>
+  </div>
+  <div class="prose slide">{{text:s-cascade}}</div>
+  <details class="more"><summary>Подробнее</summary><div class="prose">{{text:rr-p2}}</div></details>
+  {{quiz:q-cascade}}
+</section>
+
+<section id="design">
+  <p class="eyebrow">Блок 07 · проектирование</p>
+  <h2>Спроектируйте поиск</h2>
+  {{quiz:q-design}}
+</section>
+
+<section id="sources">
+  <p class="eyebrow">Блок 08 · источники</p>
+  <h2>Источники</h2>
+  <div class="prose footnote">{{text:sources}}</div>
+</section>
+
+</div>
+</main>
+</div>

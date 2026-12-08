@@ -15,6 +15,8 @@
 * [Занятие 6 — GPT и развитие генеративных моделей](week06_gpt/demo/week06_add.html): следующий токен, обучение, KV-cache, GQA, FlashAttention и MoE.
 * [Занятие 7 — PEFT и обучение по награде](week07_peft_alignment/demo/week07_add.html): linear probing, fine-tuning, LoRA, SFT, PPO, DPO, GRPO и RLVR.
 * [Занятие 8 — практика BERT, GPT и LoRA](week08_practice/week08_practice.ipynb): классификация, zero-shot, NER, QA, стадии OLMo и сохранение адаптеров; [интерактивы](week08_practice/demo/week08_add.html).
+* [Занятие 9 — информационный поиск](week09_information_retrieval/demo/week09_add.html) · релевантность и метрики, BM25, векторный и гибридный поиск, переранжирование.
+* [Занятие 10 — RAG](week10_rag/demo/week10_add.html) · поиск фрагментов для языковой модели, достаточность контекста и оценка ответа.
 
 [Ноутбуки и полные семинары](https://github.com/xufana/dsba_nlp/tree/autumn-2026) находятся в `autumn-2026`. Ноутбук занятия 4 находится в ADD-2026; ссылки на полный курс ведут в autumn-2026.
 
@@ -25,6 +27,8 @@
 В `artifacts/demo_data.json` лежат используемые измерения из соответствующих артефактов `autumn-2026`, коммит `b0ae710`: таблица классификации, сравнение декодирования и примеры генерации. Код опытов и исходные данные доступны в той ветке. Учебные расчёты выполняются в браузере.
 
 В занятиях 5–6 исходный коммит записан в поле `source` артефакта. Их `export_demo_data.py` сохраняют эталоны PyTorch для численных проверок браузерных вычислений. Материал о форматах запросов и сохранённые генерации GPT-2 для следующего ноутбука находятся в `week06_gpt/parked/`.
+
+Исходник занятий 9–10 — `week09_rag/demo/lecture/` в `autumn-2026` (`e24968d`). Данные и эталоны для расчётов взяты из `week09_rag/artifacts/lecture_data.json` той же версии.
 
 Общие стили и механика вопросов — в `demo_base/`; сборка и проверка — в `scripts/`. `build_demo.py` и `build_site.py` предоставляют общие функции сборки и шаблон сайта.
 
@@ -41,6 +45,8 @@ node scripts/check_demo.js week05_bert week05_bert/demo/week05_add.html week05_b
 node scripts/check_demo.js week06_gpt week06_gpt/demo/week06_add.html week06_gpt/demo/add/check_steps.json
 node scripts/check_demo.js week07_peft_alignment week07_peft_alignment/demo/week07_add.html week07_peft_alignment/demo/add/check_steps.json
 node scripts/check_demo.js week08_practice week08_practice/demo/week08_add.html week08_practice/demo/add/check_steps.json
+node scripts/check_demo.js week09_information_retrieval week09_information_retrieval/demo/week09_add.html week09_information_retrieval/demo/add/check_steps.json
+node scripts/check_demo.js week10_rag week10_rag/demo/week10_add.html week10_rag/demo/add/check_steps.json
 .venv/bin/python scripts/check_add_practice.py
 ```
 

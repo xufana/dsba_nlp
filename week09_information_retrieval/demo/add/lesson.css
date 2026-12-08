@@ -1,0 +1,67 @@
+.lec-sliders { display: flex; gap: 24px; flex-wrap: wrap; font-family: var(--mono); font-size: 13.5px; color: var(--ink-2); margin-bottom: 8px; }
+.lec-sliders label { display: flex; gap: 8px; align-items: center; }
+.lec-sliders b { color: var(--ink); font-weight: 500; min-width: 2.6em; display: inline-block; }
+
+/* Цвета составляющих BM25 */
+.c-idf, math .c-idf { color: var(--cls-2); }
+.c-k1, math .c-k1 { color: var(--cls-0); }
+.c-b, math .c-b { color: var(--cls-1); }
+.formula math .c-idf *, .formula math .c-k1 *, .formula math .c-b * { color: inherit; }
+.lec-sliders label.c-k1 b, .lec-sliders label.c-b b { color: inherit; }
+
+/* Таблицы стоимости и свойств методов */
+table.asym { font-size: 15px; margin: 12px 0 18px; }
+table.asym td, table.asym th { padding: 6px 8px; vertical-align: top; }
+table.asym th { white-space: normal; }
+table.asym td:first-child { white-space: nowrap; color: var(--ink-2); }
+
+/* Схемы с элементами управления */
+.fig-ctl { display: flex; gap: 10px 18px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; font-family: var(--mono); font-size: 13px; color: var(--ink-2); }
+.fig-ctl button { font-family: var(--mono); font-size: 13px; }
+.fig-ctl button.sel { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+.fig-ctl .lec-sliders { margin-bottom: 0; }
+.fig-stat { font-family: var(--mono); font-size: 13px; color: var(--ink-2); margin-top: 8px; line-height: 1.5; min-height: 1.5em; }
+.fig-svg svg { cursor: default; }
+[data-fig="ivf"] .fig-svg svg { max-width: 460px; cursor: crosshair; }
+
+/* Тезисы на экране и раскрываемые объяснения */
+.prose.slide { font-size: 21px; line-height: 1.45; margin: 18px 0 12px; }
+.prose.slide p { margin: 0 0 8px; }
+.prose.slide ul { margin: 4px 0 8px; padding-left: 1.2em; }
+.prose.slide li { margin: 3px 0; }
+details.more { margin: 2px 0 18px; }
+details.more > summary { cursor: pointer; list-style: none; display: inline-flex; gap: 8px; align-items: baseline; font-family: var(--mono); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); padding: 2px 0; }
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary::before { content: "+"; }
+details.more[open] > summary::before { content: "−"; }
+details.more > .prose { margin-top: 8px; padding-left: 14px; border-left: 2px solid var(--rule); font-size: 17px; color: var(--ink-2); }
+
+/* Вкладки метрик одной выдачи */
+.mt-rank { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+.mt-rank button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; background: var(--panel); }
+.mt-rank .n { font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
+.mt-rank .gr { font-family: var(--mono); font-size: 17px; font-weight: 600; }
+.mt-rank button.g1 { background: color-mix(in srgb, var(--good) 16%, var(--panel)); border-color: var(--good); }
+.mt-rank button.g2 { background: color-mix(in srgb, var(--good) 40%, var(--panel)); border-color: var(--good); }
+.mt-rank button.gu { border-style: dashed; color: var(--ink-3); }
+.mt-rank button.out { opacity: .4; }
+.mt-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 10px; }
+.mt-tabs button { font-family: var(--mono); font-size: 13.5px; }
+.mt-tabs button.sel { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+.mt-live { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; padding: 8px 0 4px; border-top: 1px solid var(--rule); }
+.mt-live .v { font-family: var(--display); font-weight: 700; font-size: 24px; }
+.mt-live .t { font-family: var(--mono); font-size: 13px; color: var(--ink-2); }
+.mt-live .s { font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+.mt-desc { margin-top: 10px; font-size: 17px; }
+.mt-desc [data-fig] { margin-top: 10px; }
+.lec-sliders label span { white-space: nowrap; }
+
+@media (max-width: 650px) {
+  #hero h1 { font-size: clamp(26px, 9vw, 40px); overflow-wrap: anywhere; }
+  table.asym { display: block; overflow-x: auto; }
+  [data-fig] { overflow-x: auto; }
+  [data-fig] svg { min-width: 540px; }
+  [data-fig="ivf"] svg { min-width: 0; }
+  .lec-sliders label { flex-wrap: wrap; }
+  .lec-sliders label span { white-space: normal; }
+}

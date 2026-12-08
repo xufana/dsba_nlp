@@ -26,7 +26,13 @@ def add_cards(out):
     cards = []
     sources = sorted(ROOT.glob("week[0-9][0-9]_*/demo/week*_add.html"))
     numbers = sorted({src.name[4:6] for src in sources} | ({"04"} if (ROOT / "week04_practice/week04_practice.ipynb").exists() else set()))
-    seminar_sources = {"week05_bert": ("04", "week04_pretraining_transfer"), "week06_gpt": ("05", "week05_decoder_only"), "week07_peft_alignment": ("07", "week07_peft")}
+    seminar_sources = {
+        "week05_bert": ("04", "week04_pretraining_transfer"),
+        "week06_gpt": ("05", "week05_decoder_only"),
+        "week07_peft_alignment": ("07", "week07_peft"),
+        "week09_information_retrieval": ("09", "week09_rag"),
+        "week10_rag": ("09", "week09_rag"),
+    }
     for src in sources:
         num = src.name[4:6]
         week = src.parent.parent.name
