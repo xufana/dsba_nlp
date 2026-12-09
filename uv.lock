@@ -19,6 +19,8 @@ members = [
     "nlp-dsba-week07",
     "nlp-dsba-week08",
     "nlp-dsba-week09",
+    "nlp-dsba-week10",
+    "nlp-dsba-week11",
 ]
 
 [[package]]
@@ -2105,6 +2107,55 @@ requires-dist = [
     { name = "torch", specifier = ">=2.2" },
     { name = "transformers", extras = ["torch"], specifier = ">=5.0" },
 ]
+
+[[package]]
+name = "nlp-dsba-week10"
+version = "0.1.0"
+source = { virtual = "week10_quantization_serving" }
+dependencies = [
+    { name = "httpx" },
+    { name = "ipykernel" },
+    { name = "jinja2" },
+    { name = "nbformat" },
+    { name = "numpy" },
+    { name = "tokenizers" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "httpx", specifier = ">=0.27" },
+    { name = "ipykernel", specifier = ">=6.29" },
+    { name = "jinja2", specifier = ">=3.1" },
+    { name = "nbformat", specifier = ">=5.10" },
+    { name = "numpy", specifier = ">=1.26" },
+    { name = "tokenizers", specifier = ">=0.20" },
+]
+
+[[package]]
+name = "nlp-dsba-week11"
+version = "0.1.0"
+source = { virtual = "week11_structured_outputs" }
+dependencies = [
+    { name = "jsonschema" },
+    { name = "openai" },
+    { name = "pydantic" },
+]
+
+[package.optional-dependencies]
+local = [
+    { name = "torch" },
+    { name = "transformers", extra = ["torch"] },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "jsonschema", specifier = ">=4" },
+    { name = "openai", specifier = ">=3.28,<4" },
+    { name = "pydantic", specifier = ">=2.14,<3" },
+    { name = "torch", marker = "extra == 'local'", specifier = ">=2.2" },
+    { name = "transformers", extras = ["torch"], marker = "extra == 'local'", specifier = ">=5.0" },
+]
+provides-extras = ["local"]
 
 [[package]]
 name = "nltk"

@@ -1,0 +1,82 @@
+{
+  "context_budget": {
+    "tokenizer": "GPT-2",
+    "tokenizer_revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+    "limit": 256,
+    "reserve": 64,
+    "snapshots": [
+      {
+        "step": 1,
+        "note": "The request and tool definitions have just entered the window.",
+        "versions": {
+          "keep": {
+            "text": "System: Use shop records and respect the customer's requested channel.\nCurrent date: 2026-10-09.\nTools: get_order(order_id), get_return_policy(item).\n\nUser: Can I return the unopened kettle from order 1042? Email only.",
+            "tokens": 62
+          },
+          "clear": {
+            "text": "System: Use shop records and respect the customer's requested channel.\nCurrent date: 2026-10-09.\nTools: get_order(order_id), get_return_policy(item).\n\nUser: Can I return the unopened kettle from order 1042? Email only.",
+            "tokens": 62
+          },
+          "compact": {
+            "text": "System: Use shop records and respect the customer's requested channel.\nCurrent date: 2026-10-09.\nTools: get_order(order_id), get_return_policy(item).\n\nTask: Check eligibility for the unopened kettle from order 1042.\nUser constraint: Email only.\nOpen: Verify delivery date and read the policy.",
+            "tokens": 77
+          }
+        }
+      },
+      {
+        "step": 5,
+        "note": "The order lookup has returned the delivery date.",
+        "versions": {
+          "keep": {
+            "text": "System: Use shop records and respect the customer's requested channel.\nCurrent date: 2026-10-09.\nTools: get_order(order_id), get_return_policy(item).\n\nUser: Can I return the unopened kettle from order 1042? Email only.\n\nOrder 1042: kettle, delivered 2026-10-06. Lookup verified on 2026-10-09.",
+            "tokens": 89
+          },
+          "clear": {
+            "text": "System: Use shop records and respect the customer's requested channel.\nCurrent date: 2026-10-09.\nTools: get_order(order_id), get_return_policy(item).\n\nUser: Can I return the unopened kettle from order 1042? Email only.\n\nOrder 1042: kettle, delivered 2026-10-06. Lookup verified on 2026-10-09.",
+            "tokens": 89
+          },
+          "compact": {
+            "text": "System: Use shop records and respect the customer's requested channel.\nCurrent date: 2026-10-09.\nTools: get_order(order_id), get_return_policy(item).\n\nTask: Check eligibility for the unopened kettle from order 1042.\nUser constraint: Email only.\nVerified delivery: 2026-10-06 (get_order).\nOpen: Read the policy.",
+            "tokens": 89
+          }
+        }
+      },
+      {
+        "step": 20,
+        "note": "The window still holds a full order export after its useful fields were copied.",
+        "versions": {
+          "keep": {
+            "text": "System: Use shop records and respect the customer's requested channel.\nCurrent date: 2026-10-09.\nTools: get_order(order_id), get_return_policy(item).\n\nUser: Can I return the unopened kettle from order 1042? Email only.\n\nOrder 1042: kettle, delivered 2026-10-06. Lookup verified on 2026-10-09.\n\nreturns/kettles: unopened kettles can be returned within 30 days of delivery.\n\nEarlier tool result: full order export, archived after the delivery date was verified.\nReceipt columns: quantity, item, unit price, VAT, discount code, payment method, line total.\nOther lines: paper filters, cleaning brush, coffee cups, kitchen timer, dish towel, tea strainer.\nShipment events: label created, sorted at depot, out for delivery, first attempt, delivered.\nExtra fields: payment reference, carrier tracking history, warehouse location, packaging codes,\nstock batch, storefront category, next-day delivery surcharge and marketing campaign.",
+            "tokens": 232
+          },
+          "clear": {
+            "text": "System: Use shop records and respect the customer's requested channel.\nCurrent date: 2026-10-09.\nTools: get_order(order_id), get_return_policy(item).\n\nUser: Can I return the unopened kettle from order 1042? Email only.\n\nOrder 1042: kettle, delivered 2026-10-06. Lookup verified on 2026-10-09.\n\nreturns/kettles: unopened kettles can be returned within 30 days of delivery.",
+            "tokens": 112
+          },
+          "compact": {
+            "text": "System: Use shop records and respect the customer's requested channel.\nCurrent date: 2026-10-09.\nTools: get_order(order_id), get_return_policy(item).\n\nTask: Check eligibility for the unopened kettle from order 1042.\nUser constraint: Email only.\nVerified delivery: 2026-10-06 (get_order).\nPolicy: 30 days after delivery for unopened kettles (returns/kettles).\nOpen: Answer the eligibility question.",
+            "tokens": 111
+          }
+        }
+      },
+      {
+        "step": 40,
+        "note": "The current dialogue has grown and the next call needs room for an answer.",
+        "versions": {
+          "keep": {
+            "text": "System: Use shop records and respect the customer's requested channel.\nCurrent date: 2026-10-09.\nTools: get_order(order_id), get_return_policy(item).\n\nUser: Can I return the unopened kettle from order 1042? Email only.\n\nOrder 1042: kettle, delivered 2026-10-06. Lookup verified on 2026-10-09.\n\nreturns/kettles: unopened kettles can be returned within 30 days of delivery.\n\nAgent: The delivery lookup timed out earlier, then succeeded on retry. I have the date and the policy.\nCustomer: Yes, the box is sealed. There is also a tea strainer on the receipt. That is a separate item.\nAgent: Do you want me to open a return for the kettle, or are you checking whether it qualifies?\nCustomer: I only want to check eligibility. Please wait for my confirmation before creating anything.\nAgent: I can use the order record for the delivery date and the shop's rule for the return window.\nCustomer: Thanks. Just tell me whether the unopened kettle qualifies and reply by email only.\n\nEarlier tool result: full order export, archived after the delivery date was verified.\nReceipt columns: quantity, item, unit price, VAT, discount code, payment method, line total.\nOther lines: paper filters, cleaning brush, coffee cups, kitchen timer, dish towel, tea strainer.\nShipment events: label created, sorted at depot, out for delivery, first attempt, delivered.\nExtra fields: payment reference, carrier tracking history, warehouse location, packaging codes,\nstock batch, storefront category, next-day delivery surcharge and marketing campaign.",
+            "tokens": 369
+          },
+          "clear": {
+            "text": "System: Use shop records and respect the customer's requested channel.\nCurrent date: 2026-10-09.\nTools: get_order(order_id), get_return_policy(item).\n\nUser: Can I return the unopened kettle from order 1042? Email only.\n\nOrder 1042: kettle, delivered 2026-10-06. Lookup verified on 2026-10-09.\n\nreturns/kettles: unopened kettles can be returned within 30 days of delivery.\n\nAgent: The delivery lookup timed out earlier, then succeeded on retry. I have the date and the policy.\nCustomer: Yes, the box is sealed. There is also a tea strainer on the receipt. That is a separate item.\nAgent: Do you want me to open a return for the kettle, or are you checking whether it qualifies?\nCustomer: I only want to check eligibility. Please wait for my confirmation before creating anything.\nAgent: I can use the order record for the delivery date and the shop's rule for the return window.\nCustomer: Thanks. Just tell me whether the unopened kettle qualifies and reply by email only.",
+            "tokens": 249
+          },
+          "compact": {
+            "text": "System: Use shop records and respect the customer's requested channel.\nCurrent date: 2026-10-09.\nTools: get_order(order_id), get_return_policy(item).\n\nTask: Check eligibility for the unopened kettle from order 1042.\nUser constraint: Email only.\nVerified delivery: 2026-10-06 (get_order).\nPolicy: 30 days after delivery for unopened kettles (returns/kettles).\nUser decision: Check eligibility only. Wait for confirmation before starting a return.\nOpen: Answer the eligibility question.",
+            "tokens": 127
+          }
+        }
+      }
+    ]
+  }
+}

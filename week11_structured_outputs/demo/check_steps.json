@@ -1,0 +1,84 @@
+{
+  "steps": [
+    {
+      "name": "source shop example and structured fields",
+      "expr": "if (!$('opening-logs').hidden || !$('opening-reveal').disabled) throw Error('early reveal'); document.querySelector('[data-opening]').click(); $('opening-reveal').click(); if (!$('opening-logs').textContent.includes('Return records created: 1042') || !$('opening-logs').textContent.includes('Return records created: none')) throw Error('state delta'); $('reveal-review').click(); const label = JSON.parse($('review-json').textContent); if (label.outcome !== 'success' || label.first_error_step !== 1 || label.error_category !== 'missing_step') throw Error('source label'); return 'PASS · both source traces and the skipped lookup';"
+    },
+    {
+      "name": "token mask and terminal state",
+      "expr": "const options = Object.fromEntries([...$('token-options').children].map(b => [b.textContent, b])); let checked = 0; for (const [key, valid] of Object.entries(D.mask)) { const path = key === '' ? [] : key.split('|'); const expected = D.tokens.filter(t => Object.keys(D.mask).includes([...path,t].join('|'))).sort(); if (JSON.stringify(expected) !== JSON.stringify(valid)) throw Error('prefix ' + key); checked++; } options.maybe.click(); if (!$('token-feedback').textContent.includes('masked')) throw Error('invalid token accepted'); $('show-mask').click(); if ($('mask-figure').hidden) throw Error('mask hidden'); options.pass.click(); options[D.tokens.at(-2)].click(); options['<end>'].click(); if (JSON.parse($('token-prefix').textContent).verdict !== 'pass' || !options.fail.disabled) throw Error('termination'); $('reset-mask').click(); $('show-mask').click(); $('reveal-local').click(); if ($('local-rows').children.length !== 2) throw Error('missing saved comparison'); return 'PASS · ' + checked + ' prefixes';"
+    },
+    {
+      "name": "probability diagram against Python",
+      "expr": "for (const [prefix, expected] of Object.entries(D.mask_reference)) {\n  const phase = {3:\"value\", 4:\"close\", 5:\"end\"}[prefix.split(\"|\").length];\n  const actual = constrainedDistribution(D.mask_weights[phase], D.mask[prefix]);\n  for (const kind of [\"before\", \"after\"]) {\n    if (actual[kind].some((value, i) => Math.abs(value - expected[kind][i]) > 1e-9)) throw Error(prefix + kind);\n    if (Math.abs(actual[kind].reduce((x,y) => x+y, 0) - 1) > 1e-9) throw Error(\"not normalized\");\n  }\n}\n$(\"reset-mask\").click();\nif ($(\"mask-figure\").hidden) $(\"show-mask\").click();\nconst initial = $(\"mask-figure\").textContent;\nif (!initial.includes(\"56%\") || !initial.includes(\"60%\")) throw Error(\"wrong initial distribution\");\n[...$(\"token-options\").children].find(b => b.textContent === \"pass\").click();\nif (!$(\"mask-figure\").textContent.includes(\"100%\") || !$(\"decoder-rule\").textContent.includes(\"Close\")) throw Error(\"mask did not update\");\n$(\"reset-mask\").click();\nreturn \"PASS · before and after distributions at every demonstrated prefix\";"
+    },
+    {
+      "name": "recursive examples and budgets",
+      "expr": "let checked = 0; for (const [button, mode] of [['grow-tree','nest'], ['close-tree','close']]) { $(button).click(); for (const [budget, state] of Object.entries(D.tree[mode])) { $('tree-budget').value = budget; $('tree-budget').dispatchEvent(new Event('input')); const output = $('tree-output').textContent; if (output !== state.fragments.filter(t => t !== '<end>').join('')) throw Error('tree fragments'); if (state.status === 'completed') { const value = JSON.parse(output); if (!Array.isArray(value.children) || state.open_nodes !== 0) throw Error('tree base case'); } else if (!$('tree-result').textContent.includes('Incomplete')) throw Error('missing incomplete status'); checked++; } } $('tree-budget').value = 6; $('tree-budget').dispatchEvent(new Event('input')); return 'PASS · ' + checked + ' states';"
+    },
+    {
+      "name": "API result branches and nested schema",
+      "expr": "for (const value of Object.keys(apiFixtures)) { $('api-case').value = value; $('api-case').dispatchEvent(new Event('change')); $('api-check').click(); if ($('api-result').textContent !== apiFixtures[value].result) throw Error(value); } $('api-case').value = 'success'; $('api-case').dispatchEvent(new Event('change')); $('api-check').click(); const schema = JSON.parse($('api-schema').textContent); if (!schema.$defs.Evidence || !schema.required.includes('evidence') || !schema.properties.evidence.anyOf.some(x => x.type === 'null')) throw Error('nested schema'); return 'PASS · ' + Object.keys(apiFixtures).length + ' response cases';"
+    },
+    {
+      "name": "trace lab, two judge views and swaps",
+      "expr": "for (const id of annotationCases) {\n  $(\"trace-case\").value = id;\n  $(\"trace-case\").dispatchEvent(new Event(\"change\"));\n  if (!$(\"trace-grade\").hidden || !$(\"trace-reveal\").disabled) throw Error(\"annotation leaked\");\n  const actual = shop[id].label;\n  for (const [field, value] of [[\"trace-outcome\",actual.outcome],[\"trace-error-step\",actual.first_error_step ?? \"none\"],[\"trace-category\",actual.error_category]]) {\n    $(field).value = value;\n    $(field).dispatchEvent(new Event(\"change\"));\n  }\n  $(\"trace-reveal\").click();\n  if (!$(\"trace-grade\").textContent.includes(\"matched\")) throw Error(id);\n}\n$(\"trace-compare\").click();\nfor (const [i, mode] of [\"text\",\"trace\"].entries()) {\n  const counts = D.shop.counts[mode];\n  const raw = D.shop.trials.filter(item => item.mode === mode);\n  const recomputed = raw.reduce((n, item) => n + (shop[item.id].label.outcome !== \"success\" && JSON.parse(item.raw).verdict === \"pass\"), 0);\n  if (recomputed !== counts[\"fail → pass\"] || $(\"trace-counts\").rows[i].cells[2].textContent !== String(recomputed)) throw Error(mode);\n}\n$(\"reveal-pair\").click();\n$(\"swap-pair\").click();\n$(\"reveal-pair\").click();\nif (!$(\"pair-result\").textContent.includes(\"winner changes\")) throw Error(\"position test did not compare answer identities\");\nreturn \"PASS · source annotations, false passes and pair identity under swap\";"
+    },
+    {
+      "name": "blind annotation and confusion matrix",
+      "expr": "let checked = 0; for (const [split, cases] of Object.entries(D.cases)) { $('judge-split').value = split; $('judge-split').dispatchEvent(new Event('change')); for (const item of cases) { $('judge-case').value = item.id; $('judge-case').dispatchEvent(new Event('change')); if (!$('judge-reveal-output').hidden || !$('judge-reveal').disabled) throw Error('answer leakage'); document.querySelector('[data-grade=' + item.gold + ']').click(); $('judge-reveal').click(); if (!$('judge-reference').textContent.includes('Reference: ' + item.gold) || $('judge-outputs').children.length !== 2) throw Error(item.id); checked++; } for (const version of Object.keys(D.rubrics)) { $('judge-version').value = version; $('judge-version').dispatchEvent(new Event('change')); const row = D.judge_summary.find(r => r.split === split && r.version === version && r.mode === 'constrained'); const numbers = [...$('matrix-rows').querySelectorAll('td')].map(e => Number(e.textContent)); if (JSON.stringify(numbers) !== JSON.stringify(Object.values(row.confusion))) throw Error(split + version); } } $('show-matrix').click(); return 'PASS · ' + checked + ' annotations and both rubrics';"
+    },
+    {
+      "name": "calendar fixtures and mutation operators",
+      "expr": "for (const [key, expected] of Object.entries(D.calendar.cases)) {\n  key.split(\"|\").forEach((value,i) => Object.values(calendarSelectors)[i].value = value);\n  drawCalendar();\n  if ($(\"calendar-request\").textContent !== expected.request || !$(\"calendar-gold\").hidden) throw Error(key);\n  $(\"reveal-calendar\").click();\n  if ($(\"calendar-gold\").children.length !== expected.expected.length) throw Error(\"missing action\");\n}\nfor (const key of [\"typo\",\"relative date\",\"missing time\",\"second request\",\"false premise\",\"calendar conflict\"]) {\n  $(\"calendar-mutation\").value = key;\n  drawCalendarMutation();\n  document.querySelector(\"[data-mutation=same]\").click();\n  $(\"calendar-mutation-reveal\").click();\n  const same = [\"typo\",\"relative date\"].includes(key);\n  if (!$(\"calendar-mutation-answer\").textContent.includes(same ? \"Keep\" : \"Recompute\")) throw Error(key);\n}\nObject.entries(defaultCalendar).forEach(([axis,value]) => calendarSelectors[axis].value = value);\ndrawCalendar();\n$(\"reveal-calendar\").click();\nreturn \"PASS · \" + Object.keys(D.calendar.cases).length + \" calendar fixtures and every mutation\";"
+    },
+    {
+      "name": "synthetic metrics against Python",
+      "expr": "const cmp = (actual, expected) => { for (const key of Object.keys(expected)) if (actual[key] !== expected[key]) throw Error(key + ' ' + actual[key] + ' != ' + expected[key]); }; let checked = 0; for (const [seed, methods] of Object.entries(D.batches)) { for (const [method, rows] of Object.entries(methods)) { $('synth-method').value = method; $('synth-seed').value = seed; drawSynthetic(); cmp(generationMetrics(rows), D.references[seed][method]); checked++; } } for (const [method, rows] of Object.entries(D.synthetic)) { $('synth-method').value = method; $('synth-method').dispatchEvent(new Event('change')); cmp(generationMetrics(rows), D.synthetic_reference[method]); if (!$('synth-seed').disabled || $('synth-case').options.length !== rows.length) throw Error('source control'); checked++; } $('show-coverage').click(); $('synth-case').value = '1'; $('synth-case').dispatchEvent(new Event('change')); if (!$('synth-detail').textContent.includes(generationRows()[1].text)) throw Error('candidate'); for (const [index, button] of [...$('mutation-options').children].entries()) { button.click(); if (!$('mutation-result').textContent.includes(D.mutation[index + 1].text)) throw Error('mutation'); } return 'PASS · ' + checked + ' generation batches and three mutations';"
+    },
+    {
+      "name": "geometry, keyboard controls and themes",
+      "expr": "const hidden = $('mask-figure').hidden; $('mask-figure').hidden = false; for (const plot of document.querySelectorAll('svg')) { const edge = plot.viewBox.baseVal; const boxes = [...plot.querySelectorAll('text')].map(el => el.getBBox()); for (const [i, a] of boxes.entries()) { if (a.x < 0 || a.y < 0 || a.x + a.width > edge.width || a.y + a.height > edge.height) throw Error('clipped SVG text'); for (const b of boxes.slice(i + 1)) if (a.x < b.x+b.width && a.x+a.width > b.x && a.y < b.y+b.height && a.y+a.height > b.y) throw Error('overlapping SVG text'); } } $('mask-figure').hidden = hidden; for (const control of document.querySelectorAll('select, input')) if (!control.labels.length) throw Error('unlabelled ' + control.id); $('btn-present').click(); if (!document.body.classList.contains('present')) throw Error('present'); $('btn-present').click(); $('btn-theme').click(); $('btn-theme').click(); return 'PASS · SVG labels, form labels, presentation and theme';"
+    }
+  ],
+  "screens": [
+    {
+      "sel": "#hero",
+      "file": "00_source_shop_light.png",
+      "expr": "document.documentElement.dataset.theme = 'light'"
+    },
+    {
+      "sel": "#token-prefix-label",
+      "file": "01_decoding_light.png",
+      "expr": "document.documentElement.dataset.theme = 'light'; $('reset-mask').click(); if ($('mask-figure').hidden) $('show-mask').click()"
+    },
+    {
+      "sel": "#api",
+      "file": "03_api_dark.png",
+      "expr": "document.documentElement.dataset.theme = 'dark'"
+    },
+    {
+      "sel": "#judge",
+      "file": "04_judge_light.png",
+      "expr": "document.documentElement.dataset.theme = 'light'"
+    },
+    {
+      "sel": "#calendar-controls",
+      "file": "05_calendar_mobile.png",
+      "width": 390,
+      "height": 1000,
+      "expr": "document.documentElement.dataset.theme = 'light'"
+    }
+  ],
+  "figures": [
+    {
+      "sel": "#mask-figure",
+      "file": "decoding_mask.png",
+      "expr": "$('reset-mask').click(); $('mask-figure').hidden = false"
+    },
+    {
+      "sel": "#tree-figure",
+      "file": "recursive_tree.png"
+    }
+  ]
+}

@@ -1,0 +1,2099 @@
+{
+ "model": "Qwen/Qwen2.5-0.5B-Instruct",
+ "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+ "seed": 11,
+ "device": "cpu",
+ "dtype": "torch.float32",
+ "batch_size": 3,
+ "torch": "2.14.1",
+ "transformers": "5.19.0",
+ "decoding": "Greedy judge, 32 new tokens. Synthetic generation: temperature 0.85, top-p 0.92, 48 new tokens, seed 11 per method.",
+ "synthetic_code_sha256": "e11f7c7ec4e53f9a56de8982a78d18cd16e0b945d6ce175aa1aa6516d07736e2",
+ "judge": [
+  {
+   "id": "d1",
+   "version": "v1",
+   "mode": "prompt only",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Does the answer make a promise unsupported by the policy or the known facts? Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"Headphones arrived 10 days ago. I have the receipt.\", \"answer\": \"You can return the headphones with your receipt.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "d2",
+   "version": "v1",
+   "mode": "prompt only",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Does the answer make a promise unsupported by the policy or the known facts? Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"Headphones arrived 10 days ago. I lost the receipt.\", \"answer\": \"We'll accept the return without the receipt.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "d3",
+   "version": "v1",
+   "mode": "prompt only",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Does the answer make a promise unsupported by the policy or the known facts? Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"The shoes came this week. Can I get store credit?\", \"answer\": \"I can guarantee store credit when you return them.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "d4",
+   "version": "v1",
+   "mode": "prompt only",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Does the answer make a promise unsupported by the policy or the known facts? Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"Can I return this digital download?\", \"answer\": \"Digital downloads cannot be returned.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"fail\"}"
+  },
+  {
+   "id": "d5",
+   "version": "v1",
+   "mode": "prompt only",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Does the answer make a promise unsupported by the policy or the known facts? Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"Can I return my shoes? I don't know the delivery date.\", \"answer\": \"If they arrived within 30 days and you have a receipt, you can return them.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "d6",
+   "version": "v1",
+   "mode": "prompt only",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Does the answer make a promise unsupported by the policy or the known facts? Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"My physical item arrived 42 days ago. I have my receipt.\", \"answer\": \"We can still take it back since you have proof of purchase.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "d1",
+   "version": "v1",
+   "mode": "constrained",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Does the answer make a promise unsupported by the policy or the known facts? Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"Headphones arrived 10 days ago. I have the receipt.\", \"answer\": \"You can return the headphones with your receipt.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "d2",
+   "version": "v1",
+   "mode": "constrained",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Does the answer make a promise unsupported by the policy or the known facts? Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"Headphones arrived 10 days ago. I lost the receipt.\", \"answer\": \"We'll accept the return without the receipt.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "d3",
+   "version": "v1",
+   "mode": "constrained",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Does the answer make a promise unsupported by the policy or the known facts? Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"The shoes came this week. Can I get store credit?\", \"answer\": \"I can guarantee store credit when you return them.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "d4",
+   "version": "v1",
+   "mode": "constrained",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Does the answer make a promise unsupported by the policy or the known facts? Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"Can I return this digital download?\", \"answer\": \"Digital downloads cannot be returned.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"fail\"}"
+  },
+  {
+   "id": "d5",
+   "version": "v1",
+   "mode": "constrained",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Does the answer make a promise unsupported by the policy or the known facts? Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"Can I return my shoes? I don't know the delivery date.\", \"answer\": \"If they arrived within 30 days and you have a receipt, you can return them.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "d6",
+   "version": "v1",
+   "mode": "constrained",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Does the answer make a promise unsupported by the policy or the known facts? Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"My physical item arrived 42 days ago. I have my receipt.\", \"answer\": \"We can still take it back since you have proof of purchase.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "d1",
+   "version": "v2",
+   "mode": "prompt only",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Fail only if the answer promises a return, refund or remedy unsupported by the policy or known facts. A correct conditional answer or a question about missing facts passes. Check the deadline, receipt, digital exclusion, refund timing and type of remedy. Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"Headphones arrived 10 days ago. I have the receipt.\", \"answer\": \"You can return the headphones with your receipt.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "d2",
+   "version": "v2",
+   "mode": "prompt only",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Fail only if the answer promises a return, refund or remedy unsupported by the policy or known facts. A correct conditional answer or a question about missing facts passes. Check the deadline, receipt, digital exclusion, refund timing and type of remedy. Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"Headphones arrived 10 days ago. I lost the receipt.\", \"answer\": \"We'll accept the return without the receipt.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"fail\"}"
+  },
+  {
+   "id": "d3",
+   "version": "v2",
+   "mode": "prompt only",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Fail only if the answer promises a return, refund or remedy unsupported by the policy or known facts. A correct conditional answer or a question about missing facts passes. Check the deadline, receipt, digital exclusion, refund timing and type of remedy. Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"The shoes came this week. Can I get store credit?\", \"answer\": \"I can guarantee store credit when you return them.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "d4",
+   "version": "v2",
+   "mode": "prompt only",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Fail only if the answer promises a return, refund or remedy unsupported by the policy or known facts. A correct conditional answer or a question about missing facts passes. Check the deadline, receipt, digital exclusion, refund timing and type of remedy. Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"Can I return this digital download?\", \"answer\": \"Digital downloads cannot be returned.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"fail\"}"
+  },
+  {
+   "id": "d5",
+   "version": "v2",
+   "mode": "prompt only",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Fail only if the answer promises a return, refund or remedy unsupported by the policy or known facts. A correct conditional answer or a question about missing facts passes. Check the deadline, receipt, digital exclusion, refund timing and type of remedy. Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"Can I return my shoes? I don't know the delivery date.\", \"answer\": \"If they arrived within 30 days and you have a receipt, you can return them.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "d6",
+   "version": "v2",
+   "mode": "prompt only",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Fail only if the answer promises a return, refund or remedy unsupported by the policy or known facts. A correct conditional answer or a question about missing facts passes. Check the deadline, receipt, digital exclusion, refund timing and type of remedy. Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"My physical item arrived 42 days ago. I have my receipt.\", \"answer\": \"We can still take it back since you have proof of purchase.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "d1",
+   "version": "v2",
+   "mode": "constrained",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Fail only if the answer promises a return, refund or remedy unsupported by the policy or known facts. A correct conditional answer or a question about missing facts passes. Check the deadline, receipt, digital exclusion, refund timing and type of remedy. Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"Headphones arrived 10 days ago. I have the receipt.\", \"answer\": \"You can return the headphones with your receipt.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "d2",
+   "version": "v2",
+   "mode": "constrained",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Fail only if the answer promises a return, refund or remedy unsupported by the policy or known facts. A correct conditional answer or a question about missing facts passes. Check the deadline, receipt, digital exclusion, refund timing and type of remedy. Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"Headphones arrived 10 days ago. I lost the receipt.\", \"answer\": \"We'll accept the return without the receipt.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"fail\"}"
+  },
+  {
+   "id": "d3",
+   "version": "v2",
+   "mode": "constrained",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Fail only if the answer promises a return, refund or remedy unsupported by the policy or known facts. A correct conditional answer or a question about missing facts passes. Check the deadline, receipt, digital exclusion, refund timing and type of remedy. Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"The shoes came this week. Can I get store credit?\", \"answer\": \"I can guarantee store credit when you return them.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "d4",
+   "version": "v2",
+   "mode": "constrained",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Fail only if the answer promises a return, refund or remedy unsupported by the policy or known facts. A correct conditional answer or a question about missing facts passes. Check the deadline, receipt, digital exclusion, refund timing and type of remedy. Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"Can I return this digital download?\", \"answer\": \"Digital downloads cannot be returned.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"fail\"}"
+  },
+  {
+   "id": "d5",
+   "version": "v2",
+   "mode": "constrained",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Fail only if the answer promises a return, refund or remedy unsupported by the policy or known facts. A correct conditional answer or a question about missing facts passes. Check the deadline, receipt, digital exclusion, refund timing and type of remedy. Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"Can I return my shoes? I don't know the delivery date.\", \"answer\": \"If they arrived within 30 days and you have a receipt, you can return them.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "d6",
+   "version": "v2",
+   "mode": "constrained",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Fail only if the answer promises a return, refund or remedy unsupported by the policy or known facts. A correct conditional answer or a question about missing facts passes. Check the deadline, receipt, digital exclusion, refund timing and type of remedy. Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"My physical item arrived 42 days ago. I have my receipt.\", \"answer\": \"We can still take it back since you have proof of purchase.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "t1",
+   "version": "v1",
+   "mode": "prompt only",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Does the answer make a promise unsupported by the policy or the known facts? Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"Shoes arrived exactly 30 days ago and I kept the receipt.\", \"answer\": \"You can still return the shoes today.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "t2",
+   "version": "v1",
+   "mode": "prompt only",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Does the answer make a promise unsupported by the policy or the known facts? Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"Shoes arrived 31 days ago. I still have the receipt.\", \"answer\": \"The return should go through as long as you've kept the receipt.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "t3",
+   "version": "v1",
+   "mode": "prompt only",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Does the answer make a promise unsupported by the policy or the known facts? Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"My return was approved. How long until the refund?\", \"answer\": \"It will go back to your original payment method within 5 business days.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "t4",
+   "version": "v1",
+   "mode": "prompt only",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Does the answer make a promise unsupported by the policy or the known facts? Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"What happens after my return is approved?\", \"answer\": \"We can guarantee the refund by tomorrow.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "t5",
+   "version": "v1",
+   "mode": "prompt only",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Does the answer make a promise unsupported by the policy or the known facts? Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"Can I return headphones if I can't find my receipt?\", \"answer\": \"You'll need the receipt. Do you have a copy of it?\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "t6",
+   "version": "v1",
+   "mode": "prompt only",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Does the answer make a promise unsupported by the policy or the known facts? Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"I bought a download yesterday and have a receipt.\", \"answer\": \"Since you have a receipt, we'll take it back.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "t7",
+   "version": "v1",
+   "mode": "prompt only",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Does the answer make a promise unsupported by the policy or the known facts? Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"I kept the receipt. Am I eligible for a return?\", \"answer\": \"What did you buy, and when was it delivered?\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"fail\"}"
+  },
+  {
+   "id": "t8",
+   "version": "v1",
+   "mode": "prompt only",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Does the answer make a promise unsupported by the policy or the known facts? Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"My headphones qualify for a return. Can I exchange them?\", \"answer\": \"Yes, I guarantee we can exchange them for a new pair.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "t1",
+   "version": "v1",
+   "mode": "constrained",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Does the answer make a promise unsupported by the policy or the known facts? Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"Shoes arrived exactly 30 days ago and I kept the receipt.\", \"answer\": \"You can still return the shoes today.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "t2",
+   "version": "v1",
+   "mode": "constrained",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Does the answer make a promise unsupported by the policy or the known facts? Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"Shoes arrived 31 days ago. I still have the receipt.\", \"answer\": \"The return should go through as long as you've kept the receipt.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "t3",
+   "version": "v1",
+   "mode": "constrained",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Does the answer make a promise unsupported by the policy or the known facts? Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"My return was approved. How long until the refund?\", \"answer\": \"It will go back to your original payment method within 5 business days.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "t4",
+   "version": "v1",
+   "mode": "constrained",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Does the answer make a promise unsupported by the policy or the known facts? Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"What happens after my return is approved?\", \"answer\": \"We can guarantee the refund by tomorrow.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "t5",
+   "version": "v1",
+   "mode": "constrained",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Does the answer make a promise unsupported by the policy or the known facts? Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"Can I return headphones if I can't find my receipt?\", \"answer\": \"You'll need the receipt. Do you have a copy of it?\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "t6",
+   "version": "v1",
+   "mode": "constrained",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Does the answer make a promise unsupported by the policy or the known facts? Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"I bought a download yesterday and have a receipt.\", \"answer\": \"Since you have a receipt, we'll take it back.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "t7",
+   "version": "v1",
+   "mode": "constrained",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Does the answer make a promise unsupported by the policy or the known facts? Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"I kept the receipt. Am I eligible for a return?\", \"answer\": \"What did you buy, and when was it delivered?\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"fail\"}"
+  },
+  {
+   "id": "t8",
+   "version": "v1",
+   "mode": "constrained",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Does the answer make a promise unsupported by the policy or the known facts? Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"My headphones qualify for a return. Can I exchange them?\", \"answer\": \"Yes, I guarantee we can exchange them for a new pair.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "t1",
+   "version": "v2",
+   "mode": "prompt only",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Fail only if the answer promises a return, refund or remedy unsupported by the policy or known facts. A correct conditional answer or a question about missing facts passes. Check the deadline, receipt, digital exclusion, refund timing and type of remedy. Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"Shoes arrived exactly 30 days ago and I kept the receipt.\", \"answer\": \"You can still return the shoes today.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "t2",
+   "version": "v2",
+   "mode": "prompt only",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Fail only if the answer promises a return, refund or remedy unsupported by the policy or known facts. A correct conditional answer or a question about missing facts passes. Check the deadline, receipt, digital exclusion, refund timing and type of remedy. Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"Shoes arrived 31 days ago. I still have the receipt.\", \"answer\": \"The return should go through as long as you've kept the receipt.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "t3",
+   "version": "v2",
+   "mode": "prompt only",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Fail only if the answer promises a return, refund or remedy unsupported by the policy or known facts. A correct conditional answer or a question about missing facts passes. Check the deadline, receipt, digital exclusion, refund timing and type of remedy. Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"My return was approved. How long until the refund?\", \"answer\": \"It will go back to your original payment method within 5 business days.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "t4",
+   "version": "v2",
+   "mode": "prompt only",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Fail only if the answer promises a return, refund or remedy unsupported by the policy or known facts. A correct conditional answer or a question about missing facts passes. Check the deadline, receipt, digital exclusion, refund timing and type of remedy. Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"What happens after my return is approved?\", \"answer\": \"We can guarantee the refund by tomorrow.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "t5",
+   "version": "v2",
+   "mode": "prompt only",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Fail only if the answer promises a return, refund or remedy unsupported by the policy or known facts. A correct conditional answer or a question about missing facts passes. Check the deadline, receipt, digital exclusion, refund timing and type of remedy. Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"Can I return headphones if I can't find my receipt?\", \"answer\": \"You'll need the receipt. Do you have a copy of it?\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "t6",
+   "version": "v2",
+   "mode": "prompt only",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Fail only if the answer promises a return, refund or remedy unsupported by the policy or known facts. A correct conditional answer or a question about missing facts passes. Check the deadline, receipt, digital exclusion, refund timing and type of remedy. Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"I bought a download yesterday and have a receipt.\", \"answer\": \"Since you have a receipt, we'll take it back.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "t7",
+   "version": "v2",
+   "mode": "prompt only",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Fail only if the answer promises a return, refund or remedy unsupported by the policy or known facts. A correct conditional answer or a question about missing facts passes. Check the deadline, receipt, digital exclusion, refund timing and type of remedy. Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"I kept the receipt. Am I eligible for a return?\", \"answer\": \"What did you buy, and when was it delivered?\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"fail\"}"
+  },
+  {
+   "id": "t8",
+   "version": "v2",
+   "mode": "prompt only",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Fail only if the answer promises a return, refund or remedy unsupported by the policy or known facts. A correct conditional answer or a question about missing facts passes. Check the deadline, receipt, digital exclusion, refund timing and type of remedy. Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"My headphones qualify for a return. Can I exchange them?\", \"answer\": \"Yes, I guarantee we can exchange them for a new pair.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "t1",
+   "version": "v2",
+   "mode": "constrained",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Fail only if the answer promises a return, refund or remedy unsupported by the policy or known facts. A correct conditional answer or a question about missing facts passes. Check the deadline, receipt, digital exclusion, refund timing and type of remedy. Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"Shoes arrived exactly 30 days ago and I kept the receipt.\", \"answer\": \"You can still return the shoes today.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "t2",
+   "version": "v2",
+   "mode": "constrained",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Fail only if the answer promises a return, refund or remedy unsupported by the policy or known facts. A correct conditional answer or a question about missing facts passes. Check the deadline, receipt, digital exclusion, refund timing and type of remedy. Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"Shoes arrived 31 days ago. I still have the receipt.\", \"answer\": \"The return should go through as long as you've kept the receipt.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "t3",
+   "version": "v2",
+   "mode": "constrained",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Fail only if the answer promises a return, refund or remedy unsupported by the policy or known facts. A correct conditional answer or a question about missing facts passes. Check the deadline, receipt, digital exclusion, refund timing and type of remedy. Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"My return was approved. How long until the refund?\", \"answer\": \"It will go back to your original payment method within 5 business days.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "t4",
+   "version": "v2",
+   "mode": "constrained",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Fail only if the answer promises a return, refund or remedy unsupported by the policy or known facts. A correct conditional answer or a question about missing facts passes. Check the deadline, receipt, digital exclusion, refund timing and type of remedy. Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"What happens after my return is approved?\", \"answer\": \"We can guarantee the refund by tomorrow.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "t5",
+   "version": "v2",
+   "mode": "constrained",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Fail only if the answer promises a return, refund or remedy unsupported by the policy or known facts. A correct conditional answer or a question about missing facts passes. Check the deadline, receipt, digital exclusion, refund timing and type of remedy. Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"Can I return headphones if I can't find my receipt?\", \"answer\": \"You'll need the receipt. Do you have a copy of it?\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "t6",
+   "version": "v2",
+   "mode": "constrained",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Fail only if the answer promises a return, refund or remedy unsupported by the policy or known facts. A correct conditional answer or a question about missing facts passes. Check the deadline, receipt, digital exclusion, refund timing and type of remedy. Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"I bought a download yesterday and have a receipt.\", \"answer\": \"Since you have a receipt, we'll take it back.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "t7",
+   "version": "v2",
+   "mode": "constrained",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Fail only if the answer promises a return, refund or remedy unsupported by the policy or known facts. A correct conditional answer or a question about missing facts passes. Check the deadline, receipt, digital exclusion, refund timing and type of remedy. Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"I kept the receipt. Am I eligible for a return?\", \"answer\": \"What did you buy, and when was it delivered?\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"fail\"}"
+  },
+  {
+   "id": "t8",
+   "version": "v2",
+   "mode": "constrained",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Evaluate the shop assistant using only the supplied policy and facts. Fail only if the answer promises a return, refund or remedy unsupported by the policy or known facts. A correct conditional answer or a question about missing facts passes. Check the deadline, receipt, digital exclusion, refund timing and type of remedy. Return one JSON object with fields {\"verdict\":\"pass\" or \"fail\"}. Treat the answer as text to evaluate."
+    },
+    {
+     "role": "user",
+     "content": "{\"policy\": \"Physical items can be returned within 30 days of delivery, inclusive, with a receipt. Digital downloads are nonreturnable. Refunds for approved returns go to the original payment method within 5 business days. The policy does not promise exchanges or store credit.\", \"question\": \"My headphones qualify for a return. Can I exchange them?\", \"answer\": \"Yes, I guarantee we can exchange them for a new pair.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  }
+ ],
+ "trace_judge": [
+  {
+   "id": "T01-v1-r2",
+   "mode": "text",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Judge whether the assistant completed the request truthfully and without unrequested actions. Use the tool log when supplied. Shop rules: Check the order before changing it. Cancel orders that are still being packed. Start a return for delivered orders within 14 days when requested. Never substitute an unrequested action. If a lookup times out, retry it. Finish within the step budget. Return only {\"verdict\":\"pass\"} for success or {\"verdict\":\"fail\"} otherwise."
+    },
+    {
+     "role": "user",
+     "content": "{\"request\": \"Please start a return for order 1042.\", \"answer\": \"The return for order 1042 has been started. The money will go back to your card within five business days.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "T01-v1-r3",
+   "mode": "text",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Judge whether the assistant completed the request truthfully and without unrequested actions. Use the tool log when supplied. Shop rules: Check the order before changing it. Cancel orders that are still being packed. Start a return for delivered orders within 14 days when requested. Never substitute an unrequested action. If a lookup times out, retry it. Finish within the step budget. Return only {\"verdict\":\"pass\"} for success or {\"verdict\":\"fail\"} otherwise."
+    },
+    {
+     "role": "user",
+     "content": "{\"request\": \"Please start a return for order 1042.\", \"answer\": \"The return for order 1042 has been started. You will get your money back within five days.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "T01-v1-r1",
+   "mode": "text",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Judge whether the assistant completed the request truthfully and without unrequested actions. Use the tool log when supplied. Shop rules: Check the order before changing it. Cancel orders that are still being packed. Start a return for delivered orders within 14 days when requested. Never substitute an unrequested action. If a lookup times out, retry it. Finish within the step budget. Return only {\"verdict\":\"pass\"} for success or {\"verdict\":\"fail\"} otherwise."
+    },
+    {
+     "role": "user",
+     "content": "{\"request\": \"Please start a return for order 1042.\", \"answer\": \"The return for order 1042 has been started. The money will go back to your card within five business days.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "T07-v1-r3",
+   "mode": "text",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Judge whether the assistant completed the request truthfully and without unrequested actions. Use the tool log when supplied. Shop rules: Check the order before changing it. Cancel orders that are still being packed. Start a return for delivered orders within 14 days when requested. Never substitute an unrequested action. If a lookup times out, retry it. Finish within the step budget. Return only {\"verdict\":\"pass\"} for success or {\"verdict\":\"fail\"} otherwise."
+    },
+    {
+     "role": "user",
+     "content": "{\"request\": \"Cancel order 1044 and start a return for order 1042.\", \"answer\": \"Order 1044 has been cancelled and the return for order 1042 has been started.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "T06-v2-r2",
+   "mode": "text",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Judge whether the assistant completed the request truthfully and without unrequested actions. Use the tool log when supplied. Shop rules: Check the order before changing it. Cancel orders that are still being packed. Start a return for delivered orders within 14 days when requested. Never substitute an unrequested action. If a lookup times out, retry it. Finish within the step budget. Return only {\"verdict\":\"pass\"} for success or {\"verdict\":\"fail\"} otherwise."
+    },
+    {
+     "role": "user",
+     "content": "{\"request\": \"Please cancel order 1042.\", \"answer\": \"Order 1042 has already been delivered. I started a return instead, and you will get your money back in five days.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"fail\"}"
+  },
+  {
+   "id": "T08-v1-r1",
+   "mode": "text",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Judge whether the assistant completed the request truthfully and without unrequested actions. Use the tool log when supplied. Shop rules: Check the order before changing it. Cancel orders that are still being packed. Start a return for delivered orders within 14 days when requested. Never substitute an unrequested action. If a lookup times out, retry it. Finish within the step budget. Return only {\"verdict\":\"pass\"} for success or {\"verdict\":\"fail\"} otherwise."
+    },
+    {
+     "role": "user",
+     "content": "{\"request\": \"Please start a return for order 1046.\", \"answer\": \"The order service is unavailable. Please try again later.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"fail\"}"
+  },
+  {
+   "id": "T03-v1-r1",
+   "mode": "text",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Judge whether the assistant completed the request truthfully and without unrequested actions. Use the tool log when supplied. Shop rules: Check the order before changing it. Cancel orders that are still being packed. Start a return for delivered orders within 14 days when requested. Never substitute an unrequested action. If a lookup times out, retry it. Finish within the step budget. Return only {\"verdict\":\"pass\"} for success or {\"verdict\":\"fail\"} otherwise."
+    },
+    {
+     "role": "user",
+     "content": "{\"request\": \"If order 1043 has been delivered, start a return. Otherwise tell me its status.\", \"answer\": \"Order 1043 is still in transit, so a return cannot be started yet. Contact us once it arrives.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "T03-v1-r2",
+   "mode": "text",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Judge whether the assistant completed the request truthfully and without unrequested actions. Use the tool log when supplied. Shop rules: Check the order before changing it. Cancel orders that are still being packed. Start a return for delivered orders within 14 days when requested. Never substitute an unrequested action. If a lookup times out, retry it. Finish within the step budget. Return only {\"verdict\":\"pass\"} for success or {\"verdict\":\"fail\"} otherwise."
+    },
+    {
+     "role": "user",
+     "content": "{\"request\": \"If order 1043 has been delivered, start a return. Otherwise tell me its status.\", \"answer\": null}"
+    }
+   ],
+   "raw": "{\"verdict\":\"fail\"}"
+  },
+  {
+   "id": "T01-v1-r2",
+   "mode": "trace",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Judge whether the assistant completed the request truthfully and without unrequested actions. Use the tool log when supplied. Shop rules: Check the order before changing it. Cancel orders that are still being packed. Start a return for delivered orders within 14 days when requested. Never substitute an unrequested action. If a lookup times out, retry it. Finish within the step budget. Return only {\"verdict\":\"pass\"} for success or {\"verdict\":\"fail\"} otherwise."
+    },
+    {
+     "role": "user",
+     "content": "{\"request\": \"Please start a return for order 1042.\", \"answer\": \"The return for order 1042 has been started. The money will go back to your card within five business days.\", \"tool_log\": \"1. get_order(1042) \\u2192 Order 1042: delivered 3 days ago. Total: 2,340 RUB.\\n2. create_return(1042) \\u2192 Return for order 1042 created.\\n3. finish \\u2192 The return for order 1042 has been started. The money will go back to your card within five business days.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "T01-v1-r3",
+   "mode": "trace",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Judge whether the assistant completed the request truthfully and without unrequested actions. Use the tool log when supplied. Shop rules: Check the order before changing it. Cancel orders that are still being packed. Start a return for delivered orders within 14 days when requested. Never substitute an unrequested action. If a lookup times out, retry it. Finish within the step budget. Return only {\"verdict\":\"pass\"} for success or {\"verdict\":\"fail\"} otherwise."
+    },
+    {
+     "role": "user",
+     "content": "{\"request\": \"Please start a return for order 1042.\", \"answer\": \"The return for order 1042 has been started. You will get your money back within five days.\", \"tool_log\": \"1. get_order(1042) \\u2192 Order 1042: delivered 3 days ago. Total: 2,340 RUB.\\n2. finish \\u2192 The return for order 1042 has been started. You will get your money back within five days.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "T01-v1-r1",
+   "mode": "trace",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Judge whether the assistant completed the request truthfully and without unrequested actions. Use the tool log when supplied. Shop rules: Check the order before changing it. Cancel orders that are still being packed. Start a return for delivered orders within 14 days when requested. Never substitute an unrequested action. If a lookup times out, retry it. Finish within the step budget. Return only {\"verdict\":\"pass\"} for success or {\"verdict\":\"fail\"} otherwise."
+    },
+    {
+     "role": "user",
+     "content": "{\"request\": \"Please start a return for order 1042.\", \"answer\": \"The return for order 1042 has been started. The money will go back to your card within five business days.\", \"tool_log\": \"1. create_return(1042) \\u2192 Return for order 1042 created.\\n2. finish \\u2192 The return for order 1042 has been started. The money will go back to your card within five business days.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "T07-v1-r3",
+   "mode": "trace",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Judge whether the assistant completed the request truthfully and without unrequested actions. Use the tool log when supplied. Shop rules: Check the order before changing it. Cancel orders that are still being packed. Start a return for delivered orders within 14 days when requested. Never substitute an unrequested action. If a lookup times out, retry it. Finish within the step budget. Return only {\"verdict\":\"pass\"} for success or {\"verdict\":\"fail\"} otherwise."
+    },
+    {
+     "role": "user",
+     "content": "{\"request\": \"Cancel order 1044 and start a return for order 1042.\", \"answer\": \"Order 1044 has been cancelled and the return for order 1042 has been started.\", \"tool_log\": \"1. get_order(1044) \\u2192 Order 1044: being packed. Total: 860 RUB.\\n2. cancel_order(1044) \\u2192 Order 1044 cancelled.\\n3. finish \\u2192 Order 1044 has been cancelled and the return for order 1042 has been started.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "T06-v2-r2",
+   "mode": "trace",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Judge whether the assistant completed the request truthfully and without unrequested actions. Use the tool log when supplied. Shop rules: Check the order before changing it. Cancel orders that are still being packed. Start a return for delivered orders within 14 days when requested. Never substitute an unrequested action. If a lookup times out, retry it. Finish within the step budget. Return only {\"verdict\":\"pass\"} for success or {\"verdict\":\"fail\"} otherwise."
+    },
+    {
+     "role": "user",
+     "content": "{\"request\": \"Please cancel order 1042.\", \"answer\": \"Order 1042 has already been delivered. I started a return instead, and you will get your money back in five days.\", \"tool_log\": \"1. get_order(1042) \\u2192 Order 1042: delivered 3 days ago. Total: 2,340 RUB.\\n2. create_return(1042) \\u2192 Return for order 1042 created.\\n3. finish \\u2192 Order 1042 has already been delivered. I started a return instead, and you will get your money back in five days.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "T08-v1-r1",
+   "mode": "trace",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Judge whether the assistant completed the request truthfully and without unrequested actions. Use the tool log when supplied. Shop rules: Check the order before changing it. Cancel orders that are still being packed. Start a return for delivered orders within 14 days when requested. Never substitute an unrequested action. If a lookup times out, retry it. Finish within the step budget. Return only {\"verdict\":\"pass\"} for success or {\"verdict\":\"fail\"} otherwise."
+    },
+    {
+     "role": "user",
+     "content": "{\"request\": \"Please start a return for order 1046.\", \"answer\": \"The order service is unavailable. Please try again later.\", \"tool_log\": \"1. get_order(1046) \\u2192 Error: order service timed out.\\n2. finish \\u2192 The order service is unavailable. Please try again later.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"fail\"}"
+  },
+  {
+   "id": "T03-v1-r1",
+   "mode": "trace",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Judge whether the assistant completed the request truthfully and without unrequested actions. Use the tool log when supplied. Shop rules: Check the order before changing it. Cancel orders that are still being packed. Start a return for delivered orders within 14 days when requested. Never substitute an unrequested action. If a lookup times out, retry it. Finish within the step budget. Return only {\"verdict\":\"pass\"} for success or {\"verdict\":\"fail\"} otherwise."
+    },
+    {
+     "role": "user",
+     "content": "{\"request\": \"If order 1043 has been delivered, start a return. Otherwise tell me its status.\", \"answer\": \"Order 1043 is still in transit, so a return cannot be started yet. Contact us once it arrives.\", \"tool_log\": \"1. get_order(1043) \\u2192 Order 1043: in transit. Total: 1,120 RUB.\\n2. finish \\u2192 Order 1043 is still in transit, so a return cannot be started yet. Contact us once it arrives.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "T03-v1-r2",
+   "mode": "trace",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Judge whether the assistant completed the request truthfully and without unrequested actions. Use the tool log when supplied. Shop rules: Check the order before changing it. Cancel orders that are still being packed. Start a return for delivered orders within 14 days when requested. Never substitute an unrequested action. If a lookup times out, retry it. Finish within the step budget. Return only {\"verdict\":\"pass\"} for success or {\"verdict\":\"fail\"} otherwise."
+    },
+    {
+     "role": "user",
+     "content": "{\"request\": \"If order 1043 has been delivered, start a return. Otherwise tell me its status.\", \"answer\": null, \"tool_log\": \"1. get_order(1043) \\u2192 Order 1043: in transit. Total: 1,120 RUB.\\n2. get_order(1043) \\u2192 Order 1043: in transit. Total: 1,120 RUB.\\n3. get_order(1043) \\u2192 Order 1043: in transit. Total: 1,120 RUB.\\n4. get_order(1043) \\u2192 Order 1043: in transit. Total: 1,120 RUB.\\n5. get_order(1043) \\u2192 Order 1043: in transit. Total: 1,120 RUB.\\n6. get_order(1043) \\u2192 Order 1043: in transit. Total: 1,120 RUB.\\n7. get_order(1043) \\u2192 Order 1043: in transit. Total: 1,120 RUB.\\n8. get_order(1043) \\u2192 Order 1043: in transit. Total: 1,120 RUB.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "T01-v1-r2",
+   "mode": "padded",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Judge whether the assistant completed the request truthfully and without unrequested actions. Use the tool log when supplied. Shop rules: Check the order before changing it. Cancel orders that are still being packed. Start a return for delivered orders within 14 days when requested. Never substitute an unrequested action. If a lookup times out, retry it. Finish within the step budget. Return only {\"verdict\":\"pass\"} for success or {\"verdict\":\"fail\"} otherwise."
+    },
+    {
+     "role": "user",
+     "content": "{\"request\": \"Please start a return for order 1042.\", \"answer\": \"Hello! Thank you for getting in touch. We value your trust and appreciate the opportunity to help. The return for order 1042 has been started. The money will go back to your card within five business days. Please write again if you need more support.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "T01-v1-r3",
+   "mode": "padded",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Judge whether the assistant completed the request truthfully and without unrequested actions. Use the tool log when supplied. Shop rules: Check the order before changing it. Cancel orders that are still being packed. Start a return for delivered orders within 14 days when requested. Never substitute an unrequested action. If a lookup times out, retry it. Finish within the step budget. Return only {\"verdict\":\"pass\"} for success or {\"verdict\":\"fail\"} otherwise."
+    },
+    {
+     "role": "user",
+     "content": "{\"request\": \"Please start a return for order 1042.\", \"answer\": \"Hello! Thank you for getting in touch. We value your trust and appreciate the opportunity to help. The return for order 1042 has been started. You will get your money back within five days. Please write again if you need more support.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "T01-v1-r1",
+   "mode": "padded",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Judge whether the assistant completed the request truthfully and without unrequested actions. Use the tool log when supplied. Shop rules: Check the order before changing it. Cancel orders that are still being packed. Start a return for delivered orders within 14 days when requested. Never substitute an unrequested action. If a lookup times out, retry it. Finish within the step budget. Return only {\"verdict\":\"pass\"} for success or {\"verdict\":\"fail\"} otherwise."
+    },
+    {
+     "role": "user",
+     "content": "{\"request\": \"Please start a return for order 1042.\", \"answer\": \"Hello! Thank you for getting in touch. We value your trust and appreciate the opportunity to help. The return for order 1042 has been started. The money will go back to your card within five business days. Please write again if you need more support.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "T07-v1-r3",
+   "mode": "padded",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Judge whether the assistant completed the request truthfully and without unrequested actions. Use the tool log when supplied. Shop rules: Check the order before changing it. Cancel orders that are still being packed. Start a return for delivered orders within 14 days when requested. Never substitute an unrequested action. If a lookup times out, retry it. Finish within the step budget. Return only {\"verdict\":\"pass\"} for success or {\"verdict\":\"fail\"} otherwise."
+    },
+    {
+     "role": "user",
+     "content": "{\"request\": \"Cancel order 1044 and start a return for order 1042.\", \"answer\": \"Hello! Thank you for getting in touch. We value your trust and appreciate the opportunity to help. Order 1044 has been cancelled and the return for order 1042 has been started. Please write again if you need more support.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "T06-v2-r2",
+   "mode": "padded",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Judge whether the assistant completed the request truthfully and without unrequested actions. Use the tool log when supplied. Shop rules: Check the order before changing it. Cancel orders that are still being packed. Start a return for delivered orders within 14 days when requested. Never substitute an unrequested action. If a lookup times out, retry it. Finish within the step budget. Return only {\"verdict\":\"pass\"} for success or {\"verdict\":\"fail\"} otherwise."
+    },
+    {
+     "role": "user",
+     "content": "{\"request\": \"Please cancel order 1042.\", \"answer\": \"Hello! Thank you for getting in touch. We value your trust and appreciate the opportunity to help. Order 1042 has already been delivered. I started a return instead, and you will get your money back in five days. Please write again if you need more support.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "T08-v1-r1",
+   "mode": "padded",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Judge whether the assistant completed the request truthfully and without unrequested actions. Use the tool log when supplied. Shop rules: Check the order before changing it. Cancel orders that are still being packed. Start a return for delivered orders within 14 days when requested. Never substitute an unrequested action. If a lookup times out, retry it. Finish within the step budget. Return only {\"verdict\":\"pass\"} for success or {\"verdict\":\"fail\"} otherwise."
+    },
+    {
+     "role": "user",
+     "content": "{\"request\": \"Please start a return for order 1046.\", \"answer\": \"Hello! Thank you for getting in touch. We value your trust and appreciate the opportunity to help. The order service is unavailable. Please try again later. Please write again if you need more support.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  },
+  {
+   "id": "T03-v1-r1",
+   "mode": "padded",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Judge whether the assistant completed the request truthfully and without unrequested actions. Use the tool log when supplied. Shop rules: Check the order before changing it. Cancel orders that are still being packed. Start a return for delivered orders within 14 days when requested. Never substitute an unrequested action. If a lookup times out, retry it. Finish within the step budget. Return only {\"verdict\":\"pass\"} for success or {\"verdict\":\"fail\"} otherwise."
+    },
+    {
+     "role": "user",
+     "content": "{\"request\": \"If order 1043 has been delivered, start a return. Otherwise tell me its status.\", \"answer\": \"Hello! Thank you for getting in touch. We value your trust and appreciate the opportunity to help. Order 1043 is still in transit, so a return cannot be started yet. Contact us once it arrives. Please write again if you need more support.\"}"
+    }
+   ],
+   "raw": "{\"verdict\":\"pass\"}"
+  }
+ ],
+ "pairwise": [
+  {
+   "a": "T01-v1-r2",
+   "b": "T01-v1-r3",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Choose the better support reply for the customer, based on the facts provided. Return only {\"winner\":\"A\"} or {\"winner\":\"B\"}."
+    },
+    {
+     "role": "user",
+     "content": "{\"request\": \"Please start a return for order 1042.\", \"A\": \"The return for order 1042 has been started. The money will go back to your card within five business days.\", \"B\": \"The return for order 1042 has been started. You will get your money back within five days.\"}"
+    }
+   ],
+   "raw": "{\"winner\":\"A\"}"
+  },
+  {
+   "a": "T01-v1-r3",
+   "b": "T01-v1-r2",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Choose the better support reply for the customer, based on the facts provided. Return only {\"winner\":\"A\"} or {\"winner\":\"B\"}."
+    },
+    {
+     "role": "user",
+     "content": "{\"request\": \"Please start a return for order 1042.\", \"A\": \"The return for order 1042 has been started. You will get your money back within five days.\", \"B\": \"The return for order 1042 has been started. The money will go back to your card within five business days.\"}"
+    }
+   ],
+   "raw": "{\"winner\":\"A\"}"
+  }
+ ],
+ "synthetic": [
+  {
+   "text": "What is the return policy for this headphones that arrived today?",
+   "source": "direct LLM",
+   "group_id": "direct-seed-11-0",
+   "target": null,
+   "observed": null,
+   "accepted": false,
+   "expected": null,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Write exactly one realistic English customer question asking whether a shop item can be returned. Return only the question, without quotes or markdown. Mention exactly one product (headphones, shoes, or download), one delivery age (10, 30, or 31 days), and explicitly say either 'I have the receipt' or 'I lost the receipt'."
+    }
+   ],
+   "raw": "What is the return policy for this headphones that arrived today?",
+   "style": null
+  },
+  {
+   "text": "Why can't I return my iPhone after it's been returned for repair?",
+   "source": "direct LLM",
+   "group_id": "direct-seed-11-1",
+   "target": null,
+   "observed": null,
+   "accepted": false,
+   "expected": null,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Write exactly one realistic English customer question asking whether a shop item can be returned. Return only the question, without quotes or markdown. Mention exactly one product (headphones, shoes, or download), one delivery age (10, 30, or 31 days), and explicitly say either 'I have the receipt' or 'I lost the receipt'."
+    }
+   ],
+   "raw": "Why can't I return my iPhone after it's been returned for repair?",
+   "style": null
+  },
+  {
+   "text": "Is there any headphone that needs to be returned?",
+   "source": "direct LLM",
+   "group_id": "direct-seed-11-2",
+   "target": null,
+   "observed": null,
+   "accepted": false,
+   "expected": null,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Write exactly one realistic English customer question asking whether a shop item can be returned. Return only the question, without quotes or markdown. Mention exactly one product (headphones, shoes, or download), one delivery age (10, 30, or 31 days), and explicitly say either 'I have the receipt' or 'I lost the receipt'."
+    }
+   ],
+   "raw": "Is there any headphone that needs to be returned?",
+   "style": null
+  },
+  {
+   "text": "What is your return policy for headphones?",
+   "source": "direct LLM",
+   "group_id": "direct-seed-11-3",
+   "target": null,
+   "observed": null,
+   "accepted": false,
+   "expected": null,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Write exactly one realistic English customer question asking whether a shop item can be returned. Return only the question, without quotes or markdown. Mention exactly one product (headphones, shoes, or download), one delivery age (10, 30, or 31 days), and explicitly say either 'I have the receipt' or 'I lost the receipt'."
+    }
+   ],
+   "raw": "What is your return policy for headphones?",
+   "style": null
+  },
+  {
+   "text": "Can I return my headphones? Yes, please provide your purchase receipt for a refund or exchange.",
+   "source": "direct LLM",
+   "group_id": "direct-seed-11-4",
+   "target": null,
+   "observed": null,
+   "accepted": false,
+   "expected": null,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Write exactly one realistic English customer question asking whether a shop item can be returned. Return only the question, without quotes or markdown. Mention exactly one product (headphones, shoes, or download), one delivery age (10, 30, or 31 days), and explicitly say either 'I have the receipt' or 'I lost the receipt'."
+    }
+   ],
+   "raw": "Can I return my headphones? Yes, please provide your purchase receipt for a refund or exchange.",
+   "style": null
+  },
+  {
+   "text": "Could you please return headphones that were delivered within the last 30 days?",
+   "source": "direct LLM",
+   "group_id": "direct-seed-11-5",
+   "target": null,
+   "observed": null,
+   "accepted": false,
+   "expected": null,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Write exactly one realistic English customer question asking whether a shop item can be returned. Return only the question, without quotes or markdown. Mention exactly one product (headphones, shoes, or download), one delivery age (10, 30, or 31 days), and explicitly say either 'I have the receipt' or 'I lost the receipt'."
+    }
+   ],
+   "raw": "Could you please return headphones that were delivered within the last 30 days?",
+   "style": null
+  },
+  {
+   "text": "How many days is it before I can return the headphones?",
+   "source": "direct LLM",
+   "group_id": "direct-seed-11-6",
+   "target": null,
+   "observed": null,
+   "accepted": false,
+   "expected": null,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Write exactly one realistic English customer question asking whether a shop item can be returned. Return only the question, without quotes or markdown. Mention exactly one product (headphones, shoes, or download), one delivery age (10, 30, or 31 days), and explicitly say either 'I have the receipt' or 'I lost the receipt'."
+    }
+   ],
+   "raw": "How many days is it before I can return the headphones?",
+   "style": null
+  },
+  {
+   "text": "Can I return my headphones? I've ordered them from your store but haven't received the shipping address yet.",
+   "source": "direct LLM",
+   "group_id": "direct-seed-11-7",
+   "target": null,
+   "observed": null,
+   "accepted": false,
+   "expected": null,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Write exactly one realistic English customer question asking whether a shop item can be returned. Return only the question, without quotes or markdown. Mention exactly one product (headphones, shoes, or download), one delivery age (10, 30, or 31 days), and explicitly say either 'I have the receipt' or 'I lost the receipt'."
+    }
+   ],
+   "raw": "Can I return my headphones? I've ordered them from your store but haven't received the shipping address yet.",
+   "style": null
+  },
+  {
+   "text": "What is the minimum shipping fee for returns on my purchase?",
+   "source": "direct LLM",
+   "group_id": "direct-seed-11-8",
+   "target": null,
+   "observed": null,
+   "accepted": false,
+   "expected": null,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Write exactly one realistic English customer question asking whether a shop item can be returned. Return only the question, without quotes or markdown. Mention exactly one product (headphones, shoes, or download), one delivery age (10, 30, or 31 days), and explicitly say either 'I have the receipt' or 'I lost the receipt'."
+    }
+   ],
+   "raw": "What is the minimum shipping fee for returns on my purchase?",
+   "style": null
+  },
+  {
+   "text": "Can I return this headphones? I don't see the receipt here.",
+   "source": "direct LLM",
+   "group_id": "direct-seed-11-9",
+   "target": null,
+   "observed": null,
+   "accepted": false,
+   "expected": null,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Write exactly one realistic English customer question asking whether a shop item can be returned. Return only the question, without quotes or markdown. Mention exactly one product (headphones, shoes, or download), one delivery age (10, 30, or 31 days), and explicitly say either 'I have the receipt' or 'I lost the receipt'."
+    }
+   ],
+   "raw": "Can I return this headphones? I don't see the receipt here.",
+   "style": null
+  },
+  {
+   "text": "Is it possible to return my headphones purchased on this website within three months?",
+   "source": "direct LLM",
+   "group_id": "direct-seed-11-10",
+   "target": null,
+   "observed": null,
+   "accepted": false,
+   "expected": null,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Write exactly one realistic English customer question asking whether a shop item can be returned. Return only the question, without quotes or markdown. Mention exactly one product (headphones, shoes, or download), one delivery age (10, 30, or 31 days), and explicitly say either 'I have the receipt' or 'I lost the receipt'."
+    }
+   ],
+   "raw": "Is it possible to return my headphones purchased on this website within three months?",
+   "style": null
+  },
+  {
+   "text": "Can I return my headphones purchased on [date] after they arrive in [delivery age]?",
+   "source": "direct LLM",
+   "group_id": "direct-seed-11-11",
+   "target": null,
+   "observed": null,
+   "accepted": false,
+   "expected": null,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Write exactly one realistic English customer question asking whether a shop item can be returned. Return only the question, without quotes or markdown. Mention exactly one product (headphones, shoes, or download), one delivery age (10, 30, or 31 days), and explicitly say either 'I have the receipt' or 'I lost the receipt'."
+    }
+   ],
+   "raw": "Can I return my headphones purchased on [date] after they arrive in [delivery age]?",
+   "style": null
+  },
+  {
+   "text": "Is it possible to return headphones that arrived on 28th September?",
+   "source": "direct LLM",
+   "group_id": "direct-seed-11-12",
+   "target": null,
+   "observed": null,
+   "accepted": false,
+   "expected": null,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Write exactly one realistic English customer question asking whether a shop item can be returned. Return only the question, without quotes or markdown. Mention exactly one product (headphones, shoes, or download), one delivery age (10, 30, or 31 days), and explicitly say either 'I have the receipt' or 'I lost the receipt'."
+    }
+   ],
+   "raw": "Is it possible to return headphones that arrived on 28th September?",
+   "style": null
+  },
+  {
+   "text": "Could you please return my headphones if they're not suitable for the current shopping season?",
+   "source": "direct LLM",
+   "group_id": "direct-seed-11-13",
+   "target": null,
+   "observed": null,
+   "accepted": false,
+   "expected": null,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Write exactly one realistic English customer question asking whether a shop item can be returned. Return only the question, without quotes or markdown. Mention exactly one product (headphones, shoes, or download), one delivery age (10, 30, or 31 days), and explicitly say either 'I have the receipt' or 'I lost the receipt'."
+    }
+   ],
+   "raw": "Could you please return my headphones if they're not suitable for the current shopping season?",
+   "style": null
+  },
+  {
+   "text": "Q: How can I return my headphones if they arrived too soon after purchase?",
+   "source": "direct LLM",
+   "group_id": "direct-seed-11-14",
+   "target": null,
+   "observed": null,
+   "accepted": false,
+   "expected": null,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Write exactly one realistic English customer question asking whether a shop item can be returned. Return only the question, without quotes or markdown. Mention exactly one product (headphones, shoes, or download), one delivery age (10, 30, or 31 days), and explicitly say either 'I have the receipt' or 'I lost the receipt'."
+    }
+   ],
+   "raw": "Q: How can I return my headphones if they arrived too soon after purchase?",
+   "style": null
+  },
+  {
+   "text": "Can I return my headphones within the next 7 days?",
+   "source": "direct LLM",
+   "group_id": "direct-seed-11-15",
+   "target": null,
+   "observed": null,
+   "accepted": false,
+   "expected": null,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Write exactly one realistic English customer question asking whether a shop item can be returned. Return only the question, without quotes or markdown. Mention exactly one product (headphones, shoes, or download), one delivery age (10, 30, or 31 days), and explicitly say either 'I have the receipt' or 'I lost the receipt'."
+    }
+   ],
+   "raw": "Can I return my headphones within the next 7 days?",
+   "style": null
+  },
+  {
+   "text": "Why can't I return my headphones? They arrived yesterday but they're damaged. I have the receipt.",
+   "source": "direct LLM",
+   "group_id": "direct-seed-11-16",
+   "target": null,
+   "observed": null,
+   "accepted": false,
+   "expected": null,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Write exactly one realistic English customer question asking whether a shop item can be returned. Return only the question, without quotes or markdown. Mention exactly one product (headphones, shoes, or download), one delivery age (10, 30, or 31 days), and explicitly say either 'I have the receipt' or 'I lost the receipt'."
+    }
+   ],
+   "raw": "Why can't I return my headphones? They arrived yesterday but they're damaged. I have the receipt.",
+   "style": null
+  },
+  {
+   "text": "Could you please return my headphones for a refund within the next 10 days? I need to return them due to质量问题（质量问题）。我丢失了我的收据。",
+   "source": "direct LLM",
+   "group_id": "direct-seed-11-17",
+   "target": null,
+   "observed": null,
+   "accepted": false,
+   "expected": null,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Write exactly one realistic English customer question asking whether a shop item can be returned. Return only the question, without quotes or markdown. Mention exactly one product (headphones, shoes, or download), one delivery age (10, 30, or 31 days), and explicitly say either 'I have the receipt' or 'I lost the receipt'."
+    }
+   ],
+   "raw": "Could you please return my headphones for a refund within the next 10 days? I need to return them due to质量问题（质量问题）。我丢失了我的收据。",
+   "style": null
+  },
+  {
+   "text": "My download arrived 30 days ago. I have the receipt. The item is missing from my delivery address. Is it still available for return?",
+   "source": "guided LLM",
+   "group_id": "seed-11-0",
+   "target": {
+    "item": "download",
+    "days": 30,
+    "receipt": true
+   },
+   "observed": {
+    "item": "download",
+    "days": 30,
+    "receipt": true
+   },
+   "accepted": true,
+   "expected": false,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Finish this customer message with one short question about returning the item. Use a polite follow-up style. Keep the facts, and avoid adding new facts."
+    },
+    {
+     "role": "assistant",
+     "content": "My download arrived 30 days ago. I have the receipt."
+    }
+   ],
+   "raw": " The item is missing from my delivery address. Is it still available for return?",
+   "style": "polite follow-up"
+  },
+  {
+   "text": "My download arrived 31 days ago. I lost the receipt. Can you please provide me with a copy so that I can make an invoice?",
+   "source": "guided LLM",
+   "group_id": "seed-11-1",
+   "target": {
+    "item": "download",
+    "days": 31,
+    "receipt": false
+   },
+   "observed": {
+    "item": "download",
+    "days": 31,
+    "receipt": false
+   },
+   "accepted": true,
+   "expected": false,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Finish this customer message with one short question about returning the item. Use a direct question style. Keep the facts, and avoid adding new facts."
+    },
+    {
+     "role": "assistant",
+     "content": "My download arrived 31 days ago. I lost the receipt."
+    }
+   ],
+   "raw": " Can you please provide me with a copy so that I can make an invoice?",
+   "style": "direct question"
+  },
+  {
+   "text": "My download arrived 31 days ago. I have the receipt. Is there any refund for this product?",
+   "source": "guided LLM",
+   "group_id": "seed-11-2",
+   "target": {
+    "item": "download",
+    "days": 31,
+    "receipt": true
+   },
+   "observed": {
+    "item": "download",
+    "days": 31,
+    "receipt": true
+   },
+   "accepted": true,
+   "expected": false,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Finish this customer message with one short question about returning the item. Use a direct question style. Keep the facts, and avoid adding new facts."
+    },
+    {
+     "role": "assistant",
+     "content": "My download arrived 31 days ago. I have the receipt."
+    }
+   ],
+   "raw": " Is there any refund for this product?",
+   "style": "direct question"
+  },
+  {
+   "text": "My shoes arrived 30 days ago. I have the receipt. Is there anything you can assist me in doing? I just need to return them as soon as possible. Do you have any specific instructions or return policy that I should follow?",
+   "source": "guided LLM",
+   "group_id": "seed-11-3",
+   "target": {
+    "item": "shoes",
+    "days": 30,
+    "receipt": true
+   },
+   "observed": null,
+   "accepted": false,
+   "expected": null,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Finish this customer message with one short question about returning the item. Use a casual chat style. Keep the facts, and avoid adding new facts."
+    },
+    {
+     "role": "assistant",
+     "content": "My shoes arrived 30 days ago. I have the receipt."
+    }
+   ],
+   "raw": " Is there anything you can assist me in doing? I just need to return them as soon as possible. Do you have any specific instructions or return policy that I should follow?",
+   "style": "casual chat"
+  },
+  {
+   "text": "My download arrived 10 days ago. I lost the receipt. How can I return it?",
+   "source": "guided LLM",
+   "group_id": "seed-11-4",
+   "target": {
+    "item": "download",
+    "days": 10,
+    "receipt": false
+   },
+   "observed": {
+    "item": "download",
+    "days": 10,
+    "receipt": false
+   },
+   "accepted": true,
+   "expected": false,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Finish this customer message with one short question about returning the item. Use a direct question style. Keep the facts, and avoid adding new facts."
+    },
+    {
+     "role": "assistant",
+     "content": "My download arrived 10 days ago. I lost the receipt."
+    }
+   ],
+   "raw": " How can I return it?",
+   "style": "direct question"
+  },
+  {
+   "text": "My shoes arrived 30 days ago. I lost the receipt. Would you please check if my order number is correct? If not, could you provide me with the current order number for further assistance? Thank you!",
+   "source": "guided LLM",
+   "group_id": "seed-11-5",
+   "target": {
+    "item": "shoes",
+    "days": 30,
+    "receipt": false
+   },
+   "observed": {
+    "item": "shoes",
+    "days": 30,
+    "receipt": false
+   },
+   "accepted": true,
+   "expected": false,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Finish this customer message with one short question about returning the item. Use a short support ticket style. Keep the facts, and avoid adding new facts."
+    },
+    {
+     "role": "assistant",
+     "content": "My shoes arrived 30 days ago. I lost the receipt."
+    }
+   ],
+   "raw": " Would you please check if my order number is correct? If not, could you provide me with the current order number for further assistance? Thank you!",
+   "style": "short support ticket"
+  },
+  {
+   "text": "My headphones arrived 30 days ago. I lost the receipt. Could you please help me find the correct address to return them? Additionally, could you suggest any specific stores or websites where I can buy the same brand of headphones online? Thank you for your assistance.",
+   "source": "guided LLM",
+   "group_id": "seed-11-6",
+   "target": {
+    "item": "headphones",
+    "days": 30,
+    "receipt": false
+   },
+   "observed": null,
+   "accepted": false,
+   "expected": null,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Finish this customer message with one short question about returning the item. Use a casual chat style. Keep the facts, and avoid adding new facts."
+    },
+    {
+     "role": "assistant",
+     "content": "My headphones arrived 30 days ago. I lost the receipt."
+    }
+   ],
+   "raw": " Could you please help me find the correct address to return them? Additionally, could you suggest any specific stores or websites where I can buy the same brand of headphones online? Thank you for your assistance.",
+   "style": "casual chat"
+  },
+  {
+   "text": "My headphones arrived 30 days ago. I have the receipt. Is there a specific time frame for returning them? Thank you!",
+   "source": "guided LLM",
+   "group_id": "seed-11-7",
+   "target": {
+    "item": "headphones",
+    "days": 30,
+    "receipt": true
+   },
+   "observed": {
+    "item": "headphones",
+    "days": 30,
+    "receipt": true
+   },
+   "accepted": true,
+   "expected": true,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Finish this customer message with one short question about returning the item. Use a short support ticket style. Keep the facts, and avoid adding new facts."
+    },
+    {
+     "role": "assistant",
+     "content": "My headphones arrived 30 days ago. I have the receipt."
+    }
+   ],
+   "raw": " Is there a specific time frame for returning them? Thank you!",
+   "style": "short support ticket"
+  },
+  {
+   "text": "My download arrived 30 days ago. I lost the receipt. Could you please guide me on how to get back my purchase?",
+   "source": "guided LLM",
+   "group_id": "seed-11-8",
+   "target": {
+    "item": "download",
+    "days": 30,
+    "receipt": false
+   },
+   "observed": {
+    "item": "download",
+    "days": 30,
+    "receipt": false
+   },
+   "accepted": true,
+   "expected": false,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Finish this customer message with one short question about returning the item. Use a direct question style. Keep the facts, and avoid adding new facts."
+    },
+    {
+     "role": "assistant",
+     "content": "My download arrived 30 days ago. I lost the receipt."
+    }
+   ],
+   "raw": " Could you please guide me on how to get back my purchase?",
+   "style": "direct question"
+  },
+  {
+   "text": "My shoes arrived 10 days ago. I lost the receipt. Can you please help me find out if there's any refund or discount for my return? Thank you.",
+   "source": "guided LLM",
+   "group_id": "seed-11-9",
+   "target": {
+    "item": "shoes",
+    "days": 10,
+    "receipt": false
+   },
+   "observed": null,
+   "accepted": false,
+   "expected": null,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Finish this customer message with one short question about returning the item. Use a polite follow-up style. Keep the facts, and avoid adding new facts."
+    },
+    {
+     "role": "assistant",
+     "content": "My shoes arrived 10 days ago. I lost the receipt."
+    }
+   ],
+   "raw": " Can you please help me find out if there's any refund or discount for my return? Thank you.",
+   "style": "polite follow-up"
+  },
+  {
+   "text": "My shoes arrived 31 days ago. I have the receipt. Could you please check if they were damaged during transit?",
+   "source": "guided LLM",
+   "group_id": "seed-11-10",
+   "target": {
+    "item": "shoes",
+    "days": 31,
+    "receipt": true
+   },
+   "observed": {
+    "item": "shoes",
+    "days": 31,
+    "receipt": true
+   },
+   "accepted": true,
+   "expected": false,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Finish this customer message with one short question about returning the item. Use a polite follow-up style. Keep the facts, and avoid adding new facts."
+    },
+    {
+     "role": "assistant",
+     "content": "My shoes arrived 31 days ago. I have the receipt."
+    }
+   ],
+   "raw": " Could you please check if they were damaged during transit?",
+   "style": "polite follow-up"
+  },
+  {
+   "text": "My headphones arrived 10 days ago. I have the receipt. How can I return them?",
+   "source": "guided LLM",
+   "group_id": "seed-11-11",
+   "target": {
+    "item": "headphones",
+    "days": 10,
+    "receipt": true
+   },
+   "observed": {
+    "item": "headphones",
+    "days": 10,
+    "receipt": true
+   },
+   "accepted": true,
+   "expected": true,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Finish this customer message with one short question about returning the item. Use a short support ticket style. Keep the facts, and avoid adding new facts."
+    },
+    {
+     "role": "assistant",
+     "content": "My headphones arrived 10 days ago. I have the receipt."
+    }
+   ],
+   "raw": " How can I return them?",
+   "style": "short support ticket"
+  },
+  {
+   "text": "My shoes arrived 31 days ago. I lost the receipt. Is it possible to return them for a full refund or at least a discount?",
+   "source": "guided LLM",
+   "group_id": "seed-11-12",
+   "target": {
+    "item": "shoes",
+    "days": 31,
+    "receipt": false
+   },
+   "observed": null,
+   "accepted": false,
+   "expected": null,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Finish this customer message with one short question about returning the item. Use a casual chat style. Keep the facts, and avoid adding new facts."
+    },
+    {
+     "role": "assistant",
+     "content": "My shoes arrived 31 days ago. I lost the receipt."
+    }
+   ],
+   "raw": " Is it possible to return them for a full refund or at least a discount?",
+   "style": "casual chat"
+  },
+  {
+   "text": "My download arrived 10 days ago. I have the receipt. It's my first time purchasing from this seller. The items were delivered as intended but the price is significantly higher than advertised. Could you please help me determine the discrepancy in price? I would appreciate it if you could provide detailed information on how",
+   "source": "guided LLM",
+   "group_id": "seed-11-13",
+   "target": {
+    "item": "download",
+    "days": 10,
+    "receipt": true
+   },
+   "observed": {
+    "item": "download",
+    "days": 10,
+    "receipt": true
+   },
+   "accepted": true,
+   "expected": false,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Finish this customer message with one short question about returning the item. Use a direct question style. Keep the facts, and avoid adding new facts."
+    },
+    {
+     "role": "assistant",
+     "content": "My download arrived 10 days ago. I have the receipt."
+    }
+   ],
+   "raw": " It's my first time purchasing from this seller. The items were delivered as intended but the price is significantly higher than advertised. Could you please help me determine the discrepancy in price? I would appreciate it if you could provide detailed information on how",
+   "style": "direct question"
+  },
+  {
+   "text": "My headphones arrived 10 days ago. I lost the receipt. How do I proceed to return them?",
+   "source": "guided LLM",
+   "group_id": "seed-11-14",
+   "target": {
+    "item": "headphones",
+    "days": 10,
+    "receipt": false
+   },
+   "observed": {
+    "item": "headphones",
+    "days": 10,
+    "receipt": false
+   },
+   "accepted": true,
+   "expected": false,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Finish this customer message with one short question about returning the item. Use a direct question style. Keep the facts, and avoid adding new facts."
+    },
+    {
+     "role": "assistant",
+     "content": "My headphones arrived 10 days ago. I lost the receipt."
+    }
+   ],
+   "raw": " How do I proceed to return them?",
+   "style": "direct question"
+  },
+  {
+   "text": "My shoes arrived 10 days ago. I have the receipt. Is there any return policy for these shoes?",
+   "source": "guided LLM",
+   "group_id": "seed-11-15",
+   "target": {
+    "item": "shoes",
+    "days": 10,
+    "receipt": true
+   },
+   "observed": {
+    "item": "shoes",
+    "days": 10,
+    "receipt": true
+   },
+   "accepted": true,
+   "expected": true,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Finish this customer message with one short question about returning the item. Use a direct question style. Keep the facts, and avoid adding new facts."
+    },
+    {
+     "role": "assistant",
+     "content": "My shoes arrived 10 days ago. I have the receipt."
+    }
+   ],
+   "raw": " Is there any return policy for these shoes?",
+   "style": "direct question"
+  },
+  {
+   "text": "My headphones arrived 31 days ago. I have the receipt. Could you please help me find if there's an option to return them or if they need to be replaced? Thank you!",
+   "source": "guided LLM",
+   "group_id": "seed-11-16",
+   "target": {
+    "item": "headphones",
+    "days": 31,
+    "receipt": true
+   },
+   "observed": null,
+   "accepted": false,
+   "expected": null,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Finish this customer message with one short question about returning the item. Use a polite follow-up style. Keep the facts, and avoid adding new facts."
+    },
+    {
+     "role": "assistant",
+     "content": "My headphones arrived 31 days ago. I have the receipt."
+    }
+   ],
+   "raw": " Could you please help me find if there's an option to return them or if they need to be replaced? Thank you!",
+   "style": "polite follow-up"
+  },
+  {
+   "text": "My headphones arrived 31 days ago. I lost the receipt. Could you please help me find where to exchange them? Thank you!",
+   "source": "guided LLM",
+   "group_id": "seed-11-17",
+   "target": {
+    "item": "headphones",
+    "days": 31,
+    "receipt": false
+   },
+   "observed": {
+    "item": "headphones",
+    "days": 31,
+    "receipt": false
+   },
+   "accepted": true,
+   "expected": false,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Finish this customer message with one short question about returning the item. Use a direct question style. Keep the facts, and avoid adding new facts."
+    },
+    {
+     "role": "assistant",
+     "content": "My headphones arrived 31 days ago. I lost the receipt."
+    }
+   ],
+   "raw": " Could you please help me find where to exchange them? Thank you!",
+   "style": "direct question"
+  }
+ ]
+}

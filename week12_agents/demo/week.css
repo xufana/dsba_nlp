@@ -1,0 +1,90 @@
+.week12-rail nav a { display: block; }
+.week12 .prose td { vertical-align: top; }
+#coordination .prose td:first-child { white-space: nowrap; overflow-wrap: normal; }
+.week12 .prose table { margin-bottom: 1.15rem; overflow-wrap: anywhere; }
+.week12 figure { margin: 0; }
+.week12 svg { max-width: 100%; height: auto; display: block; margin: 0 auto 1rem; }
+#activation-figure { width: min(100%, 450px); }
+#timeline-figure svg { width: min(100%, 510px); }
+#trace-figure svg { width: min(100%, 450px); }
+
+/* Общие стили схем действуют и при отдельном рендеринге SVG в ноутбук. */
+.diagram-heading, .arrow-label, .timeline-text, .graph-text {
+  font: 15px var(--mono);
+  fill: var(--ink);
+  text-anchor: middle;
+}
+.diagram-heading { font-weight: 600; }
+.arrow-label { font-size: 13px; }
+.lane { stroke: var(--rule-strong); stroke-dasharray: 4 4; }
+.diagram-arrow, .graph-edge { stroke: var(--cls-0); stroke-width: 1.6; }
+.timeline-cell { fill: var(--panel-sunk); stroke: var(--rule); }
+.timeline-current { fill: color-mix(in srgb, var(--cls-0) 13%, var(--panel)); stroke: var(--cls-0); }
+.timeline-text { font-size: 14px; }
+.graph-box { fill: var(--panel-sunk); stroke: var(--rule-strong); }
+.graph-box.met { fill: color-mix(in srgb, var(--cls-2) 12%, var(--panel)); stroke: var(--cls-2); }
+.graph-box.missing, .graph-edge.missing { stroke: var(--bad); stroke-dasharray: 4 3; }
+.graph-text { font-size: 13px; }
+.graph-text.status { font: 13px var(--body); }
+
+.week12 fieldset { display: grid; gap: .35rem; margin: 0 0 .8rem; padding: .6rem .8rem; border: 1px solid var(--rule); }
+.week12 fieldset legend { font-weight: 600; }
+.week12 input { accent-color: var(--cls-0); }
+.week12 select { width: auto; max-width: 100%; color: var(--ink); background: var(--panel); border: 1px solid var(--rule-strong); border-radius: 4px; padding: .2rem .4rem; font: inherit; }
+.week12 button:disabled { opacity: .46; cursor: default; }
+.week12 button:focus-visible, .week12 select:focus-visible, .week12 input:focus-visible { outline: 2px solid var(--cls-0); outline-offset: 2px; }
+.week12-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin: .25rem 0 1rem; }
+.week12 pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--panel-sunk); border: 1px solid var(--rule); border-radius: 4px; padding: .8rem; font: .85em/1.5 var(--mono); }
+.week12 .micro { color: var(--ink-2); font-size: .88em; }
+.trace-dialogue { border-inline-start: 2px solid var(--rule-strong); padding-inline-start: .8rem; }
+.trace-dialogue p { margin: .3rem 0; }
+.trace-dialogue strong { margin-inline-end: .45rem; }
+.trace-steps { margin: .8rem 0; padding-inline-start: 1.6rem; }
+.trace-steps code { font-size: .86em; }
+.trace-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; margin: .8rem 0; }
+.trace-pair > div { background: var(--panel-sunk); border: 1px solid var(--rule); border-radius: 4px; padding: .5rem .7rem; }
+.trace-pair h4, .trace-pair p { margin: 0; }
+.agent-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin: .75rem 0; background: var(--rule); border: 1px solid var(--rule); }
+.agent-metrics > div { display: flex; align-items: baseline; justify-content: space-between; gap: .35rem; padding: .25rem .55rem; background: var(--panel); }
+.agent-metrics dd { margin: 0; font-family: var(--mono); text-align: right; }
+.week12-table { overflow-x: auto; }
+.week12-table table { width: 100%; }
+.week12-table th, .week12-table td { text-align: start; padding: .35rem .45rem; }
+
+@media (max-width: 510px) {
+  .agent-metrics { grid-template-columns: 1fr; }
+  .week12 .panel-body { padding-inline: 12px; }
+  .week12 .prose table { font-size: .88em; }
+}
+
+.metric-choice { display: grid; grid-template-columns: minmax(0, 1fr) 10rem; align-items: center; gap: .45rem .8rem; padding: .45rem 0; border-top: 1px solid var(--rule); }
+#metric-tree:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+.metric-branch { border: 1px solid var(--rule-strong); border-radius: 4px; padding: .55rem .8rem; background: var(--panel-sunk); }
+.metric-branch h4 { margin: 0; }
+.metric-branch ul { margin: .35rem 0; padding-left: 1.15rem; }
+.metric-branch li + li { margin-top: .5rem; }
+.metric-goal { grid-column: 1 / -1; border-color: var(--cls-0); }
+.metric-proxy { border-block-start: 3px solid var(--cls-2); }
+.metric-guardrail { border-block-start: 3px solid var(--cls-1); }
+.metric-exclude { grid-column: 1 / -1; }
+.trajectory-scroll { overflow-x: auto; margin: .5rem 0; padding-bottom: .35rem; }
+.trajectory-scroll svg { max-width: none; margin: 0; }
+.sequence-label, .curve-x, .curve-y { fill: var(--ink-2); font: 13px var(--mono); }
+.graph-box.extra { stroke: var(--cls-1); }
+.graph-box.divergence { stroke: var(--bad); stroke-width: 2; }
+#reliability-chart svg { width: min(100%, 560px); }
+.curve-x { text-anchor: middle; }
+.curve-y { text-anchor: end; }
+.curve-cursor { stroke: var(--rule-strong); stroke-width: 2; }
+#curve-values > :first-child { border-block-start: 3px solid var(--cls-0); }
+#curve-values > :last-child { border-block-start: 3px solid var(--cls-1); }
+@media (max-width: 620px) {
+  .metric-choice, #metric-tree:not([hidden]) { grid-template-columns: 1fr; }
+  .metric-choice select { justify-self: start; }
+}
+.sequence-call { font-size: 11px; }
+.judge-matrix { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; max-width: 430px; }
+.judge-matrix button { display: grid; gap: .25rem; text-align: left; }
+.judge-matrix strong { font: 1.3rem var(--mono); }
+.judge-matrix .judge-error { border-color: var(--cls-1); }
+.judge-matrix button[aria-pressed="true"] { border-color: var(--cls-0); box-shadow: inset 0 0 0 1px var(--cls-0); }

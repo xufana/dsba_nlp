@@ -1,0 +1,2822 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seminar 12 · LLM Agents: Delegation and Evaluation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<style>
+/* The design system of the seminar pages, shared by every week (scripts/build_demo.py puts it in <style>).
+   A week adds its own rules in demo/week.css, appended after this file. */
+:root {
+  color-scheme: light;
+  --ground:        #f7f6f2;
+  --panel:         #fdfdfc;
+  --panel-sunk:    #f1efe9;
+  --ink:           #14161a;
+  --ink-2:         #55595f;
+  --ink-3:         #8b8e92;
+  --rule:          #dcdad3;
+  --rule-strong:   #bab7ad;
+  --cls-0: #2a78d6; --cls-1: #eb6834; --cls-2: #1baf7a; --cls-3: #4a3aa7;
+  --good:  #0ca30c; --bad: #d03b3b;
+  --seq-1: #5598e7; --seq-2: #3987e5; --seq-3: #2a78d6; --seq-4: #256abf; --seq-5: #104281;
+  --shadow: 0 1px 2px rgba(20,22,26,.05), 0 8px 24px -16px rgba(20,22,26,.28);
+
+  --display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+  --body: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --ground:      #131413;
+    --panel:       #1b1c1b;
+    --panel-sunk:  #232422;
+    --ink:         #f0efe9;
+    --ink-2:       #a8a79f;
+    --ink-3:       #7b7a73;
+    --rule:        #31322e;
+    --rule-strong: #4c4d47;
+    --cls-0: #3987e5; --cls-1: #d95926; --cls-2: #199e70; --cls-3: #9085e9;
+    --good: #0ca30c; --bad: #d03b3b;
+    --seq-1: #2a78d6; --seq-2: #3987e5; --seq-3: #5598e7; --seq-4: #6da7ec; --seq-5: #9ec5f4;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 28px -18px rgba(0,0,0,.9);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ground:      #131413;
+  --panel:       #1b1c1b;
+  --panel-sunk:  #232422;
+  --ink:         #f0efe9;
+  --ink-2:       #a8a79f;
+  --ink-3:       #7b7a73;
+  --rule:        #31322e;
+  --rule-strong: #4c4d47;
+  --cls-0: #3987e5; --cls-1: #d95926; --cls-2: #199e70; --cls-3: #9085e9;
+  --good: #0ca30c; --bad: #d03b3b;
+  --seq-1: #2a78d6; --seq-2: #3987e5; --seq-3: #5598e7; --seq-4: #6da7ec; --seq-5: #9ec5f4;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 28px -18px rgba(0,0,0,.9);
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 20.1px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 2px; }
+
+/* ---------------------------------------------------------------- shell */
+.shell { display: grid; grid-template-columns: 278px minmax(0, 1fr); gap: 0; }
+.rail {
+  position: sticky; top: 0; align-self: start; height: 100vh;
+  border-right: 1px solid var(--rule);
+  padding: 26px 18px 18px 26px;
+  display: flex; flex-direction: column; gap: 18px;
+  overflow-y: auto;
+}
+.rail-mark {
+  font-family: var(--mono); font-size: 14px; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--ink-3);
+}
+.rail-eq { font-family: var(--display); font-size: 17.7px; font-weight: 700; line-height: 1.3; }
+.rail nav { display: flex; flex-direction: column; gap: 1px; margin-top: 2px; }
+.rail nav a {
+  display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: baseline;
+  padding: 4px 6px 4px 0; text-decoration: none; color: var(--ink-2);
+  font-family: var(--display); font-size: 16.4px; line-height: 1.32;
+  border-radius: 3px;
+}
+.rail nav a span:first-child {
+  font-family: var(--mono); font-size: 13.5px; color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.rail nav a:hover { color: var(--ink); background: var(--panel-sunk); }
+.rail nav a.on { color: var(--ink); font-weight: 700; }
+.rail nav a.on span:first-child { color: var(--ink); }
+.rail-foot { margin-top: auto; font-family: var(--mono); font-size: 13.5px; color: var(--ink-3); line-height: 1.6; }
+.rail-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+
+main { padding: 0 0 140px; min-width: 0; }
+.wrap { max-width: 1160px; padding: 0 48px; margin: 0 auto; }
+section { padding: 64px 0 8px; scroll-margin-top: 20px; }
+.prose { max-width: none; }
+.prose p { margin: 0 0 1.05em; }
+.prose p + p { margin-top: -.15em; }
+
+/* --------------------------------------------------------------- type */
+h1 {
+  font-family: var(--display); font-weight: 700;
+  font-size: clamp(41px, 6.04vw, 72.9px); line-height: .98; letter-spacing: -.025em;
+  margin: 0 0 22px; text-wrap: balance;
+}
+h2 {
+  font-family: var(--display); font-weight: 700;
+  font-size: clamp(27.5px, 3.19vw, 37.8px); line-height: 1.08; letter-spacing: -.018em;
+  margin: 0 0 14px; text-wrap: balance;
+}
+h3 {
+  font-family: var(--display); font-weight: 700; font-size: 20.6px;
+  letter-spacing: -.008em; margin: 34px 0 10px;
+}
+.eyebrow {
+  font-family: var(--mono); font-size: 14px; font-weight: 500;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3);
+  margin: 0 0 10px; display: flex; align-items: baseline; gap: 10px;
+}
+.eyebrow::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
+.lede { font-size: 23.5px; line-height: 1.52; color: var(--ink-2); max-width: none; }
+.prose strong { font-weight: 600; }
+code, .mono { font-family: var(--mono); font-size: .88em; }
+.prose code { background: var(--panel-sunk); padding: .1em .34em; border-radius: 3px; }
+a { color: inherit; text-underline-offset: 2px; text-decoration-color: var(--rule-strong); }
+
+/* -------------------------------------------------------------- panels */
+.panel {
+  background: var(--panel); border: 1px solid var(--rule);
+  border-radius: 4px; box-shadow: var(--shadow);
+  margin: 22px 0 26px; overflow: hidden;
+}
+.panel-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 11px 16px; border-bottom: 1px solid var(--rule);
+  background: var(--panel-sunk);
+  font-family: var(--mono); font-size: 14px; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--ink-2); flex-wrap: wrap;
+}
+.panel-body { padding: 18px 16px; }
+.panel-body.tight { padding: 12px 16px; }
+.panel-note {
+  padding: 12px 16px; border-top: 1px solid var(--rule); background: var(--panel-sunk);
+  font-size: 17.7px; color: var(--ink-2); line-height: 1.55;
+}
+.scroll-x { overflow-x: auto; }
+
+/* ------------------------------------------------------------- controls */
+button, .btn {
+  font-family: var(--display); font-size: 16.4px; font-weight: 500;
+  background: var(--panel); color: var(--ink);
+  border: 1px solid var(--rule-strong); border-radius: 3px;
+  padding: 6px 12px; cursor: pointer; line-height: 1.35;
+  transition: background .12s ease, border-color .12s ease;
+}
+button:hover { background: var(--panel-sunk); border-color: var(--ink-3); }
+button[disabled] { opacity: .42; cursor: not-allowed; }
+button.primary { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+button.primary:hover { background: var(--ink-2); border-color: var(--ink-2); }
+button.on { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+.btnrow { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+input[type="text"], textarea, select {
+  font-family: var(--mono); font-size: 16.4px;
+  background: var(--panel); color: var(--ink);
+  border: 1px solid var(--rule-strong); border-radius: 3px; padding: 8px 10px;
+  width: 100%;
+}
+input[type="range"] { accent-color: var(--ink); width: 100%; }
+label.field { display: block; font-family: var(--mono); font-size: 14px;
+  letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 5px; }
+
+/* ---------------------------------------------------------------- data */
+table { border-collapse: collapse; width: 100%; font-size: 16.4px; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--rule); }
+th { font-family: var(--mono); font-size: 13.5px; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--ink-3); font-weight: 500; white-space: nowrap; }
+td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+td.mono { font-family: var(--mono); font-size: 15.4px; }
+th.data-th { text-transform: none; letter-spacing: 0; font-size: 14.5px; color: var(--ink-2); }
+tr:last-child td { border-bottom: none; }
+
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--mono); font-size: 14.5px; letter-spacing: .02em;
+  padding: 2px 8px; border-radius: 2px; border: 1px solid var(--rule-strong);
+  white-space: nowrap;
+}
+.dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.c0 { background: var(--cls-0); } .c1 { background: var(--cls-1); }
+.c2 { background: var(--cls-2); } .c3 { background: var(--cls-3); }
+.t0 { color: var(--cls-0); } .t1 { color: var(--cls-1); }
+.t2 { color: var(--cls-2); } .t3 { color: var(--cls-3); }
+
+.stat-row { display: flex; gap: 34px; flex-wrap: wrap; }
+.stat { display: flex; flex-direction: column; gap: 2px; }
+.stat .v { font-family: var(--display); font-weight: 700; font-size: 32.5px;
+  line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.stat .k { font-family: var(--mono); font-size: 13.5px; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--ink-3); }
+
+.reveal-wrap { position: relative; }
+.veil {
+  display: flex; align-items: center; justify-content: center; gap: 14px;
+  padding: 26px 16px; background: var(--panel-sunk);
+  border: 1px dashed var(--rule-strong); border-radius: 3px;
+  font-family: var(--mono); font-size: 15.4px; color: var(--ink-2);
+  text-align: center; flex-wrap: wrap;
+}
+[hidden] { display: none !important; }
+
+.tok {
+  display: inline-block; font-family: var(--mono); font-size: 15.4px;
+  padding: 1px 6px; margin: 2px 3px 2px 0; border-radius: 2px;
+  background: var(--panel-sunk); border: 1px solid var(--rule);
+}
+.tok.diff { border-color: var(--ink-3); background: var(--panel); font-weight: 500; }
+
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+.grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+
+svg { display: block; max-width: 100%; }
+svg text { font-family: var(--mono); fill: var(--ink-2); }
+.axis line, .axis path { stroke: var(--rule); }
+.gridline { stroke: var(--rule); stroke-dasharray: 2 3; }
+
+.tooltip {
+  position: fixed; pointer-events: none; z-index: 50; opacity: 0;
+  background: var(--panel); border: 1px solid var(--rule-strong);
+  border-radius: 3px; box-shadow: var(--shadow); padding: 7px 10px;
+  font-family: var(--mono); font-size: 14.5px; line-height: 1.5; color: var(--ink);
+  transition: opacity .1s ease; max-width: 280px;
+}
+
+.footnote { font-size: 17.2px; color: var(--ink-2); max-width: none; }
+
+/* library pointers: a quiet line of names, with the actual call one click away */
+.codenote { margin: 16px 0 0; border-top: 1px solid var(--rule); padding-top: 9px; }
+.codenote > summary {
+  cursor: pointer; list-style: none; display: flex; gap: 9px;
+  align-items: baseline; flex-wrap: wrap; padding: 2px 0;
+}
+.codenote > summary::-webkit-details-marker { display: none; }
+.codenote > summary::before {
+  content: "+"; font-family: var(--mono); font-size: 15px; color: var(--ink-3);
+  width: 9px; flex: none;
+}
+.codenote[open] > summary::before { content: "−"; }
+.codenote > summary:hover .libs, .codenote[open] > summary .libs { color: var(--ink); }
+.codenote .k {
+  font-family: var(--mono); font-size: 13px; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--ink-3); flex: none;
+}
+.codenote .libs {
+  font-family: var(--mono); font-size: 15px; line-height: 1.55; color: var(--ink-2);
+  transition: color .12s ease;
+}
+.codenote pre {
+  margin: 11px 0 0; padding: 13px 15px; background: var(--panel-sunk);
+  border-radius: 3px; font-family: var(--mono); font-size: 15.4px; line-height: 1.8;
+  white-space: pre-wrap; word-break: break-word; color: var(--ink);
+}
+.codenote .why { font-size: 16.4px; color: var(--ink-2); line-height: 1.55; margin-top: 10px; }
+.codenote .why code { font-family: var(--mono); font-size: 15.4px; }
+.kbd {
+  font-family: var(--mono); font-size: 14px; border: 1px solid var(--rule-strong);
+  border-bottom-width: 2px; border-radius: 3px; padding: 1px 5px; color: var(--ink-2);
+}
+
+/* ------------------------------------------------------- week 2 additions */
+.michael { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(280px, .8fr); gap: 26px; align-items: center; }
+.michael img { width: 100%; border-radius: 4px; border: 1px solid var(--rule); box-shadow: var(--shadow); }
+.michael figcaption { font-family: var(--mono); font-size: 14px; color: var(--ink-3); margin-top: 8px; line-height: 1.5; }
+@media (max-width: 900px) { .michael { grid-template-columns: 1fr; } }
+
+/* a bet: pick one option, then reveal */
+.bet { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 12px; }
+.bet .q { font-family: var(--body); font-size: 17.5px; font-weight: 600; color: var(--ink); flex-basis: 100%; line-height: 1.4; }
+.bet button.pick { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+.bet button.right { border-color: var(--good); box-shadow: inset 0 0 0 1px var(--good); }
+.bet button.wrong { border-color: var(--bad); box-shadow: inset 0 0 0 1px var(--bad); }
+.bet .verdict { font-family: var(--mono); font-size: 15px; margin-left: 6px; }
+.bet .verdict.ok { color: var(--good); } .bet .verdict.no { color: var(--bad); }
+
+/* generated text */
+.gen { font-size: 19.5px; line-height: 1.75; margin: 0 0 12px; }
+.gen .t { padding: 1px 1px; border-radius: 2px; white-space: pre-wrap; }
+.gen .copied { background: color-mix(in srgb, var(--cls-1) 22%, transparent); border-bottom: 2px solid var(--cls-1); }
+.gen .dead { color: var(--bad); font-family: var(--mono); }
+.gen .prompt { color: var(--ink-3); }
+.gen-list { display: flex; flex-direction: column; gap: 10px; }
+.gen-list .gen { padding: 10px 14px; background: var(--panel-sunk); border-radius: 3px; margin: 0; }
+
+.merge-row { display: grid; grid-template-columns: 54px 1fr 110px; gap: 10px; font-family: var(--mono); font-size: 15px; padding: 3px 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+.merge-row .n { color: var(--ink-3); } .merge-row .c { text-align: right; color: var(--ink-2); }
+.merge-row .p { display: flex; gap: 6px; align-items: center; }
+.merge-row .p .tok { margin: 0; }
+.merge-row .tok.new { border-color: var(--ink); font-weight: 600; }
+.eow { color: var(--cls-1); }
+
+.pbar { display: grid; grid-template-columns: 150px 1fr 64px; gap: 10px; align-items: center; font-family: var(--mono); font-size: 14.5px; padding: 2px 0; }
+.pbar .lab { text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pbar .bar { height: 14px; background: var(--rule); border-radius: 2px; overflow: hidden; }
+.pbar .bar i { display: block; height: 100%; background: var(--cls-0); }
+.pbar.cut .bar i { background: var(--rule-strong); } .pbar.cut .lab { color: var(--ink-3); }
+.pbar .v { color: var(--ink-2); }
+
+.sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px 18px; margin: 12px 0; }
+.sliders label.field { display: flex; justify-content: space-between; }
+.sliders label.field b { color: var(--ink); font-weight: 500; }
+.sliders .off { opacity: .4; }
+
+.tr-row { display: grid; grid-template-columns: 64px 1fr; gap: 8px 14px; padding: 12px 0; border-bottom: 1px solid var(--rule); font-size: 18.5px; line-height: 1.5; }
+.tr-row .k { font-family: var(--mono); font-size: 13.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); padding-top: 4px; }
+.tr-row .bleu { font-family: var(--mono); font-size: 14px; color: var(--ink-3); margin-left: 8px; }
+.tr-row:last-child { border-bottom: none; }
+.nowrap { white-space: nowrap; }
+.busy { opacity: .55; pointer-events: none; }
+
+/* formulas: native MathML, kept outside .prose so they survive presentation mode */
+math { font-family: "STIX Two Math", "Latin Modern Math", "Cambria Math", "Times New Roman", serif; }
+.prose math { font-size: 1.05em; }
+.formula {
+  margin: 12px 0 22px; padding: 14px 20px 12px; background: var(--panel-sunk);
+  border-left: 3px solid var(--rule-strong); border-radius: 3px; overflow-x: auto;
+}
+.formula .fn {
+  display: block; font-family: var(--mono); font-size: 13.5px; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--ink-3); margin-bottom: 4px;
+}
+.formula math { font-size: 1.25em; margin: 6px 0; }
+.formula math + math { margin-top: 10px; }
+.formula mtext { font-family: var(--body); font-size: .82em; color: var(--ink-2); }
+body.present .formula { margin-top: 10px; }
+
+/* the one-screen recipe */
+.recipe { padding: 4px 16px 6px; }
+.recipe .step { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 16px; padding: 12px 0; border-top: 1px solid var(--rule); }
+.recipe .step:first-child { border-top: none; }
+.recipe .k { font-family: var(--mono); font-size: 12.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); padding-top: 4px; }
+.recipe .k b { display: block; font-family: var(--display); font-size: 26px; font-weight: 700; color: var(--ink); letter-spacing: -.02em; line-height: 1; margin-bottom: 4px; }
+.recipe pre { margin: 0; font-family: var(--mono); font-size: 14.5px; line-height: 1.6; white-space: pre; overflow-x: auto; color: var(--ink); }
+.recipe .c { color: var(--ink-3); }
+
+/* --------------------------------------------------- presentation mode */
+body.present .prose:not(.keep) { display: none; }
+body.present .footnote { display: none; }
+body.present section { min-height: 100vh; padding-top: 40px; }
+body.present .panel { margin-top: 14px; }
+body.present .lede { display: none; }
+
+@media (max-width: 900px) {
+  .shell { grid-template-columns: 1fr; }
+  .rail { position: static; height: auto; border-right: none;
+    border-bottom: 1px solid var(--rule); padding: 18px 20px; }
+  .rail nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .wrap { padding: 0 20px; }
+  body { font-size: 18.6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+/* ------------------------------------------------------- week 3 additions */
+/* code next to the formula it implements: hover a line, the term lights up (and back) */
+.two { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 1000px) { .two { grid-template-columns: 1fr; } }
+/* wide code: the formulas go below it, as a row of cards */
+.two.stacked { grid-template-columns: 1fr; }
+.two.stacked .fstack { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 6px 22px; }
+.two.stacked .fstack .row { border-top: none; border-left: 2px solid var(--rule); padding: 4px 0 4px 12px; grid-template-columns: 1fr; gap: 2px; }
+.two.stacked .fstack .row .n { white-space: nowrap; }
+.hm svg rect.flat { stroke: none; }
+#masks-out > div { display: flex; flex-direction: column; justify-content: flex-end; }
+#masks-out .hm-title { min-height: 2.8em; }
+.temp-table td:first-child { white-space: nowrap; }
+pre.code { margin: 0; padding: 10px 14px; background: var(--panel-sunk); border-radius: 3px; font-family: var(--mono); font-size: 12.5px; line-height: 1.5; white-space: normal; overflow-x: auto; color: var(--ink); counter-reset: ln; }
+pre.code .ln { display: block; white-space: pre; min-height: 1.5em; padding: 0 8px 0 40px; margin: 0 -8px; position: relative; border-radius: 2px; transition: background .12s ease; }
+pre.code .ln::before { counter-increment: ln; content: counter(ln); position: absolute; left: 8px; width: 24px; text-align: right; color: var(--ink-3); font-size: 12.5px; top: 1px; }
+pre.code .ln[data-f] { cursor: default; }
+pre.code .ln.hi, .fstack .fx.hi { background: color-mix(in srgb, var(--cls-1) 22%, transparent); }
+pre.code .c { color: var(--ink-3); }
+pre.code .kw { color: var(--cls-3); }
+.fstack .fx { padding: 2px 6px; border-radius: 3px; transition: background .12s ease; }
+.fstack .fx[data-f] { cursor: default; }
+.fstack .fx.dim { opacity: .35; }
+.fstack .row { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--rule); }
+.fstack .row:first-child { border-top: none; }
+.fstack .row .n { font-family: var(--mono); font-size: 13px; color: var(--ink-3); letter-spacing: .08em; }
+.fstack .row .say { font-size: 16.4px; color: var(--ink-2); line-height: 1.5; margin-top: 2px; }
+.fstack math { font-size: 1.1em; }
+.fstack .row > div { min-width: 0; overflow-x: auto; }
+.two:not(.stacked) .fstack math { font-size: 1em; }
+.two:not(.stacked) .fstack math[display="block"] { display: inline-block; margin: 2px 0; }
+.fstack .fx.hi math { color: var(--ink); }
+
+/* a redrawn schematic and its credit line */
+.fig { margin: 8px 0 0; }
+.figcap { font-family: var(--mono); font-size: 13.5px; color: var(--ink-3); line-height: 1.5; margin: 8px 0 2px; }
+.figcap a { color: var(--ink-2); }
+
+/* attention heatmaps */
+.hm-wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+.hm-title { font-family: var(--mono); font-size: 13.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 6px; }
+.hm svg rect.cell { stroke: var(--panel); stroke-width: .6; }
+.hm svg rect.cell:hover { stroke: var(--ink); stroke-width: 1.5; }
+.headgrid { display: grid; grid-template-columns: 40px repeat(8, minmax(0, 1fr)); gap: 4px; align-items: center; }
+.headgrid .lab { font-family: var(--mono); font-size: 12.5px; color: var(--ink-3); text-align: center; }
+.headgrid svg { cursor: pointer; border: 1px solid var(--rule); border-radius: 2px; background: var(--panel); }
+.headgrid svg.on { outline: 2px solid var(--cls-1); }
+
+/* the score table */
+.scores td math { font-size: 1.1em; }
+.scores td:first-child { font-weight: 600; font-family: var(--display); }
+
+/* live text-in → text-out panels */
+.io { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: end; }
+.io .out { font-family: var(--mono); font-size: 22px; letter-spacing: .04em; padding: 8px 12px; background: var(--panel-sunk); border-radius: 3px; min-height: 46px; }
+.io .out.ok { border-left: 3px solid var(--good); } .io .out.no { border-left: 3px solid var(--bad); }
+.small-note { font-family: var(--mono); font-size: 13.5px; color: var(--ink-3); margin-top: 6px; }
+.toggle { display: inline-flex; border: 1px solid var(--rule-strong); border-radius: 3px; overflow: hidden; }
+.toggle button { border: none; border-radius: 0; }
+.toggle button.sel { background: var(--ink); color: var(--ground); }
+.ck { font-family: var(--mono); font-size: 14.5px; color: var(--ink-2); }
+.ck b { color: var(--good); font-weight: 500; } .ck b.no { color: var(--bad); }
+.results th.data-th, .results td { font-size: 15.4px; }
+.results tr.hl td { background: color-mix(in srgb, var(--cls-0) 10%, transparent); }
+
+/* ------------------------------------------------------- week 4 additions */
+/* token strips: WordPiece pieces, with the continuation marker and special tokens coloured */
+.pieces { display: flex; flex-wrap: wrap; gap: 4px 3px; align-items: center; line-height: 1.3; }
+.pieces .tok { margin: 0; }
+.pieces .tok.cont { border-color: color-mix(in srgb, var(--cls-1) 60%, var(--rule)); background: color-mix(in srgb, var(--cls-1) 10%, var(--panel)); }
+.pieces .tok.sp { border-color: var(--ink-3); color: var(--ink-2); font-weight: 600; }
+.pieces .tok.unk { border-color: var(--bad); color: var(--bad); font-weight: 600; }
+.pieces .tok.eow { color: var(--cls-1); }
+.pieces .tok.seg1 { background: color-mix(in srgb, var(--cls-2) 12%, var(--panel)); }
+.pieces .tok.mk { background: color-mix(in srgb, var(--cls-3) 22%, var(--panel)); border-color: var(--cls-3); }
+.pieces .tok.rnd { background: color-mix(in srgb, var(--cls-1) 22%, var(--panel)); border-color: var(--cls-1); }
+.pieces .tok.keep { background: color-mix(in srgb, var(--cls-2) 22%, var(--panel)); border-color: var(--cls-2); }
+.pieces .tok.ans { background: color-mix(in srgb, var(--good) 22%, var(--panel)); border-color: var(--good); font-weight: 600; }
+.pieces .tok.ent { font-weight: 600; }
+.pieces .tok.dim { opacity: .45; }
+.pieces .tok.word { border-style: dashed; }
+.pieces .gap { flex-basis: 100%; height: 0; }
+.pieces .lab { font-family: var(--mono); font-size: 13px; color: var(--ink-3); margin-right: 6px; letter-spacing: .06em; text-transform: uppercase; }
+/* the merge stepper */
+.merge-row.wp { grid-template-columns: 54px 1fr 190px; }
+.merge-row .c small { color: var(--ink-3); }
+.merge-list { max-height: 330px; overflow-y: auto; }
+.merge-row.now { background: color-mix(in srgb, var(--cls-1) 12%, transparent); }
+/* the two encoders side by side */
+.enc-row { display: grid; grid-template-columns: 110px 1fr; gap: 6px 14px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--rule); }
+.enc-row .k { font-family: var(--mono); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.enc-row:last-child { border-bottom: none; }
+.enc-row.diff .k { color: var(--cls-1); }
+/* segmentation lattice rows */
+.seg-row { display: grid; grid-template-columns: 80px 1fr; gap: 10px; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--rule); }
+.seg-row .p { font-family: var(--mono); font-size: 14.5px; text-align: right; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.seg-row.best .p { color: var(--ink); font-weight: 600; }
+.seg-row:last-child { border-bottom: none; }
+/* a small legend line */
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-family: var(--mono); font-size: 13.5px; color: var(--ink-2); margin: 8px 0 0; align-items: center; }
+.legend .sw { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; margin-right: 5px; border: 1px solid var(--rule-strong); }
+/* zero-shot label pickers */
+.zs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px 14px; }
+.zs-grid label.field b { color: var(--ink); }
+.zs-grid select { width: 100%; }
+.conf { border-collapse: collapse; font-family: var(--mono); font-size: 14px; }
+.conf td, .conf th { padding: 4px 9px; text-align: right; border-bottom: none; }
+.conf th { font-size: 12.5px; }
+.conf td.hit { background: color-mix(in srgb, var(--good) 18%, transparent); }
+.conf td.miss { color: var(--ink-3); }
+/* the head figure toggle and the task tables */
+.task-table td:first-child { font-weight: 600; font-family: var(--display); white-space: nowrap; }
+.task-table td { vertical-align: top; font-size: 15.4px; }
+.task-table code { white-space: nowrap; }
+/* a load report */
+pre.report { margin: 0; font-family: var(--mono); font-size: 13.5px; line-height: 1.55; white-space: pre; overflow-x: auto; color: var(--ink-2); padding: 10px 14px; background: var(--panel-sunk); border-radius: 3px; }
+pre.report .miss { color: var(--bad); font-weight: 600; } pre.report .unex { color: var(--ink-3); }
+/* the dial */
+.dial { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 22px; align-items: start; }
+@media (max-width: 900px) { .dial { grid-template-columns: 1fr; } }
+.dial .knob { display: flex; gap: 6px; flex-wrap: wrap; }
+.dial .knob button.sel { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+/* the MLM variants, under a toggle */
+details.variants { margin: 12px 0 0; }
+details.variants > summary { cursor: pointer; font-family: var(--display); font-weight: 600; font-size: 18px; padding: 8px 0; list-style: none; display: flex; gap: 10px; align-items: baseline; }
+details.variants > summary::-webkit-details-marker { display: none; }
+details.variants > summary::before { content: "+"; font-family: var(--mono); color: var(--ink-3); }
+details.variants[open] > summary::before { content: "−"; }
+.variant { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; align-items: center; padding: 14px 0; border-top: 1px solid var(--rule); }
+@media (max-width: 1000px) { .variant { grid-template-columns: 1fr; } }
+.variant .say { font-size: 17px; line-height: 1.55; color: var(--ink-2); }
+.variant .say b { color: var(--ink); }
+/* NER entity chips */
+.ent-line { font-size: 18.5px; line-height: 2.1; margin: 0 0 8px; }
+.ent { padding: 2px 6px; border-radius: 3px; border-bottom: 2px solid; white-space: nowrap; }
+.ent i { font-family: var(--mono); font-style: normal; font-size: 11.5px; letter-spacing: .06em; margin-left: 5px; opacity: .8; }
+.ent.PER { background: color-mix(in srgb, var(--cls-0) 16%, transparent); border-color: var(--cls-0); }
+.ent.ORG { background: color-mix(in srgb, var(--cls-1) 16%, transparent); border-color: var(--cls-1); }
+.ent.LOC { background: color-mix(in srgb, var(--cls-2) 16%, transparent); border-color: var(--cls-2); }
+.ent.MISC { background: color-mix(in srgb, var(--cls-3) 16%, transparent); border-color: var(--cls-3); }
+.ent.wrong { outline: 2px dashed var(--bad); outline-offset: 1px; }
+/* alignment table */
+.align { font-family: var(--mono); font-size: 14.5px; border-collapse: collapse; }
+.align td, .align th { padding: 3px 10px; }
+.align td.ign { color: var(--ink-3); }
+.align tr.cont td:first-child { color: var(--cls-1); }
+/* QA */
+.ctx { font-size: 18px; line-height: 1.7; }
+.ctx mark { background: color-mix(in srgb, var(--good) 28%, transparent); color: inherit; padding: 1px 2px; border-radius: 2px; }
+.ctx mark.gold { background: none; box-shadow: inset 0 -2px 0 var(--cls-0); }
+.ctx .q { color: var(--ink-3); }
+.window { border: 1px solid var(--rule); border-radius: 3px; padding: 8px 10px; margin: 8px 0; }
+.window .wh { font-family: var(--mono); font-size: 13px; color: var(--ink-3); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 4px; display: flex; gap: 14px; flex-wrap: wrap; }
+.window .wh b { color: var(--ink); font-weight: 500; }
+.qa-row { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px 14px; padding: 7px 0; border-bottom: 1px solid var(--rule); font-size: 16.4px; align-items: baseline; }
+.qa-row .k { font-family: var(--mono); font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); display: block; }
+.qa-row:last-child { border-bottom: none; }
+.qa-row .ok { color: var(--good); } .qa-row .no { color: var(--bad); }
+
+/* ------------------------------------------------ week 4, second pass (2026-09-30) */
+/* a schematic with states: the buttons switch what the same picture highlights */
+.fig-states { display: flex; gap: 6px; flex-wrap: wrap; }
+.fig-states button.sel { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+/* the variants footnote: three small pictures, each with its paragraph */
+.variant .fig svg { max-width: 560px; }
+/* clickable tokens (the MLM picker): the chosen one is outlined */
+.pieces .tok.pick { cursor: pointer; }
+.pieces .tok.pick:hover { border-color: var(--ink); }
+.pieces .tok.on { outline: 2px solid var(--cls-1); outline-offset: 1px; font-weight: 600; }
+/* the scoreboard in the rail: rows light up as reveals happen */
+.score { margin-top: 12px; border-top: 1px solid var(--rule); padding-top: 8px; font-family: var(--mono); font-size: 12.5px; color: var(--ink-3); }
+.score .row { display: grid; grid-template-columns: 1fr 52px; gap: 6px; padding: 2px 0; line-height: 1.35; align-items: baseline; }
+.score .row.off { opacity: .38; }
+.score .row.on { color: var(--ink); }
+.score .row.line { color: var(--bad); border-bottom: 1px dashed var(--bad); margin-bottom: 3px; }
+.score .row .v { text-align: right; font-variant-numeric: tabular-nums; }
+.score .row.pass .v { color: var(--good); font-weight: 600; }
+.score .t { letter-spacing: .1em; text-transform: uppercase; margin-bottom: 4px; }
+/* the results table sorters */
+.sorters { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.sorters button.sel { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+/* a bare figure caption line under a schematic */
+.figline { font-family: var(--mono); font-size: 13px; color: var(--ink-3); margin: 6px 0 0; line-height: 1.5; }
+/* two-column figure + code */
+.fig-code { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+/* the QA score rows: hover a token to read both scores */
+.qa-pick { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.qa-pick button.sel { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+.qa-pick button.noans { border-style: dashed; }
+
+/* ------------------------------------------------------- week 5 additions */
+/* the two tables, growing: a row that has just been written */
+.results tr.new td, .costs tr.new td { animation: rowin .9s ease; }
+@keyframes rowin { from { background: color-mix(in srgb, var(--cls-1) 30%, transparent); } to { background: transparent; } }
+.costs td, .costs th { font-size: 14.5px; }
+.costs td.mono { font-size: 13.5px; }
+/* the logit-lens strip: one column per layer, five guesses each */
+.lens { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(64px, 1fr); gap: 4px; overflow-x: auto; }
+.lens .col { display: flex; flex-direction: column; gap: 2px; }
+.lens .col .h { font-family: var(--mono); font-size: 12px; color: var(--ink-3); text-align: center; letter-spacing: .06em; padding-bottom: 3px; border-bottom: 1px solid var(--rule); margin-bottom: 2px; }
+.lens .g { font-family: var(--mono); font-size: 13px; padding: 1px 5px; border-radius: 2px; white-space: pre; overflow: hidden; text-overflow: ellipsis; background: var(--panel-sunk); }
+.lens .g.gold { background: color-mix(in srgb, var(--good) 28%, transparent); font-weight: 600; }
+.lens .g.same { box-shadow: inset 0 0 0 1px var(--cls-1); }
+.lens .g i { font-style: normal; color: var(--ink-3); font-size: 11px; margin-left: 4px; }
+.tokrow { display: flex; flex-wrap: wrap; gap: 3px; margin: 8px 0; }
+.tokrow .tok { cursor: pointer; margin: 0; }
+.tokrow .tok.on { outline: 2px solid var(--cls-1); outline-offset: 1px; font-weight: 600; }
+/* attention: the heatmap and its controls */
+.att { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(280px, .85fr); gap: 18px; align-items: start; }
+@media (max-width: 1000px) { .att { grid-template-columns: 1fr; } }
+.att canvas { width: 100%; image-rendering: pixelated; border: 1px solid var(--rule); border-radius: 3px; background: var(--panel); }
+.att .hm-box { position: relative; }
+.att .ax { font-family: var(--mono); font-size: 12px; color: var(--ink-3); display: flex; justify-content: space-between; }
+/* RoPE dials */
+.dials { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px 22px; margin: 8px 0 14px; }
+.clocks svg { max-width: 760px; }
+.rope-out { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.rope-out .box { padding: 12px 14px; background: var(--panel-sunk); border-radius: 3px; }
+.rope-out .box .k { font-family: var(--mono); font-size: 12.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+.rope-out .box .v { font-family: var(--display); font-weight: 700; font-size: 30px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; transition: color .15s; }
+.rope-out .box.moved .v { color: var(--bad); } .rope-out .box.still .v { color: var(--good); }
+/* the KV stepper */
+.stepper { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.stepper .cnt { font-family: var(--mono); font-size: 14.5px; color: var(--ink-2); }
+.stepper .cnt b { color: var(--ink); font-variant-numeric: tabular-nums; }
+/* the verbalizer builder */
+.vb { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 14px; }
+@media (max-width: 900px) { .vb { grid-template-columns: repeat(2, 1fr); } }
+.vb .cls { border-top: 3px solid; padding-top: 6px; }
+.vb .cls.c0 { border-color: var(--cls-0); background: none; } .vb .cls.c1 { border-color: var(--cls-1); background: none; }
+.vb .cls.c2 { border-color: var(--cls-2); background: none; } .vb .cls.c3 { border-color: var(--cls-3); background: none; }
+.vb .cls .h { font-family: var(--display); font-weight: 700; font-size: 17px; margin-bottom: 4px; }
+.vb .words { display: flex; flex-wrap: wrap; gap: 4px; }
+.vb .words button { font-family: var(--mono); font-size: 13px; padding: 2px 7px; }
+.vb .words button.on { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+.vb .words button i { font-style: normal; color: var(--ink-3); font-size: 11px; margin-left: 3px; }
+.vb .words button.on i { color: var(--ground); opacity: .7; }
+.vb-acc { display: flex; gap: 30px; align-items: baseline; flex-wrap: wrap; margin-top: 12px; }
+/* the design card as a form */
+.card { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 8px 16px; align-items: center; }
+.card .k { font-family: var(--mono); font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.card select, .card input { width: auto; min-width: 200px; }
+.card .row-btns button.sel { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+.card-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.card-tabs button.sel { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+.est { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-top: 12px; }
+.est .stat .v { font-size: 26px; }
+/* label-it-yourself over words */
+.words-pick { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: flex-end; }
+.words-pick .w { display: flex; flex-direction: column; gap: 3px; align-items: center; }
+.words-pick .w .s { font-family: var(--mono); font-size: 14px; }
+.words-pick .w select { font-size: 12.5px; padding: 2px 4px; width: auto; }
+.words-pick .w.hit select { border-color: var(--good); } .words-pick .w.miss select { border-color: var(--bad); }
+.words-pick .w .g { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); }
+.words-pick .w.unx .s { text-decoration: underline dotted var(--bad); }
+/* unexpressible words in a typed sentence */
+.wl { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.wl .tok.unx { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, var(--panel)); }
+.wl .tok i { font-style: normal; color: var(--ink-3); font-size: 11px; margin-left: 4px; }
+/* per-row bets over a table */
+table.rowbet td.b { white-space: nowrap; }
+table.rowbet td.b button { font-size: 13px; padding: 2px 8px; }
+table.rowbet td.b button.pick { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+table.rowbet td.b button.right { border-color: var(--good); box-shadow: inset 0 0 0 1px var(--good); }
+table.rowbet td.b button.wrong { border-color: var(--bad); box-shadow: inset 0 0 0 1px var(--bad); }
+table.rowbet td.zero { color: var(--bad); font-weight: 600; }
+/* horizontal bar pairs for the breakdowns */
+.pair { display: grid; grid-template-columns: 90px 1fr 1fr 150px; gap: 8px; align-items: center; font-family: var(--mono); font-size: 13.5px; padding: 2px 0; }
+.pair .lab { text-align: right; color: var(--ink-2); }
+.pair .bar { height: 12px; background: var(--rule); border-radius: 2px; overflow: hidden; }
+.pair .bar i { display: block; height: 100%; }
+.pair .bar.e i { background: var(--cls-0); } .pair .bar.d i { background: var(--cls-1); }
+.pair .n { color: var(--ink-3); }
+.pair.hl .lab { color: var(--bad); font-weight: 600; }
+/* generated text against gold: dropped words */
+.diffline { font-size: 17px; line-height: 1.8; }
+.diffline .drop { color: var(--bad); text-decoration: line-through; }
+.diffline .chg { background: color-mix(in srgb, var(--cls-1) 24%, transparent); border-radius: 2px; }
+/* NER writer */
+.ner-write textarea { min-height: 64px; }
+.ner-parse { margin-top: 8px; }
+.ent.inv { outline: 2px dashed var(--bad); outline-offset: 1px; }
+/* QA */
+.ctx mark.pred { background: color-mix(in srgb, var(--good) 28%, transparent); }
+.ctx .nosub { color: var(--bad); font-weight: 600; }
+.order-row { display: grid; grid-template-columns: 110px 1fr; gap: 6px 14px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--rule); font-size: 16.4px; }
+.order-row .k { font-family: var(--mono); font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.order-row:last-child { border-bottom: none; }
+/* lightning round */
+.lr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--rule); }
+.lr:last-child { border-bottom: none; }
+.lr .pick { display: flex; gap: 4px; flex-wrap: wrap; }
+.lr .pick button { font-family: var(--mono); font-size: 13px; padding: 2px 8px; }
+.lr .pick button.on { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+.lr .pick button.right { border-color: var(--good); box-shadow: inset 0 0 0 1px var(--good); }
+.lr .pick button.wrong { border-color: var(--bad); box-shadow: inset 0 0 0 1px var(--bad); }
+.lr .ans { grid-column: 1 / -1; font-size: 16px; color: var(--ink-2); line-height: 1.5; }
+/* the course table */
+.course td:first-child { font-family: var(--mono); }
+.course tr.now td { background: color-mix(in srgb, var(--cls-1) 10%, transparent); font-weight: 600; }
+.big-num { font-family: var(--display); font-weight: 700; font-size: 44px; letter-spacing: -.03em; line-height: 1; }
+
+/* ------------------------------------------------------- week 6 additions */
+/* the meme, kept: an image with a caption beside it */
+.michael { display: grid; grid-template-columns: minmax(0, .9fr) minmax(280px, 1.1fr); gap: 26px; align-items: center; }
+.michael img { width: 100%; max-width: 452px; border-radius: 4px; border: 1px solid var(--rule); box-shadow: var(--shadow); background: #fff; }
+.michael figcaption { font-family: var(--body); font-size: 17.7px; color: var(--ink-2); line-height: 1.55; }
+@media (max-width: 900px) { .michael { grid-template-columns: 1fr; } }
+/* pick three changes */
+.picklist { display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.picklist button { font-size: 15px; padding: 4px 11px; }
+.picklist button.pick { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+.picklist button.yes { border-color: var(--good); box-shadow: inset 0 0 0 1px var(--good); }
+.picklist button.no { border-color: var(--bad); box-shadow: inset 0 0 0 1px var(--bad); }
+.picklist button .why { display: block; font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); margin-top: 2px; }
+/* the N–D plane */
+.plane-wrap { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 900px) { .plane-wrap { grid-template-columns: 1fr; } }
+.plane-models { display: flex; flex-direction: column; gap: 6px; }
+.plane-models button { text-align: left; font-size: 14.5px; display: flex; justify-content: space-between; gap: 8px; }
+.plane-models button.sel { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+.plane-models button .st { font-family: var(--mono); font-size: 12px; opacity: .7; }
+#plane svg { max-width: 760px; cursor: crosshair; }
+#plane svg.done { cursor: default; }
+/* the bill table */
+table.bill td, table.bill th { font-size: 14px; white-space: nowrap; }
+table.bill td:first-child { font-weight: 600; font-family: var(--display); }
+/* passports as a diff */
+.pp-row { display: grid; grid-template-columns: 150px 1fr 1fr; gap: 6px 14px; padding: 6px 0; border-bottom: 1px solid var(--rule); font-family: var(--mono); font-size: 14px; align-items: baseline; }
+.pp-row:last-child { border-bottom: none; }
+.pp-row .k { font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.pp-row.head { font-family: var(--display); font-weight: 700; font-size: 16px; }
+.pp-row.diff { background: color-mix(in srgb, var(--cls-1) 9%, transparent); margin: 0 -8px; padding-left: 8px; padding-right: 8px; border-radius: 3px; }
+.pp-row.diff .k { color: var(--cls-1); }
+.pp-row .sec { font-size: 11.5px; color: var(--ink-3); margin-left: 6px; }
+/* norm grid and rope grid: controls beside the picture */
+.norm-grid, .rope-grid { display: grid; grid-template-columns: minmax(260px, .8fr) minmax(0, 1.2fr); gap: 18px; align-items: start; }
+@media (max-width: 900px) { .norm-grid, .rope-grid { grid-template-columns: 1fr; } }
+#fig-norm svg { max-width: 620px; } #fig-rope-matrix svg { max-width: 560px; display: block; margin: 0 auto; }
+#fig-rope-coords svg, #fig-slow svg, #fig-gqa svg, #fig-ffn svg, #fig-stack svg, #fig-prenorm svg, #fig-regimes svg, #fig-queue svg, #fig-roundtrip svg, #fig-moe svg, #fig-scatter svg, #fig-linear svg, #fig-masks svg { max-width: 920px; display: block; }
+#ffn-curves svg, #ffn-gate svg, #scaling-chart svg, #steps-chart svg, #tpp-chart svg, #serving-chart svg, #decode-chart svg, #xover-chart svg, #lin-chart svg { max-width: 640px; }
+/* order-the-models bet */
+.orderpick { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 12px; }
+.orderpick button { font-size: 15px; }
+.orderpick button.pick { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+.orderpick button.right { border-color: var(--good); box-shadow: inset 0 0 0 1px var(--good); }
+.orderpick button.wrong { border-color: var(--bad); box-shadow: inset 0 0 0 1px var(--bad); }
+.orderpick button i { font-style: normal; font-family: var(--mono); font-size: 11.5px; margin-right: 6px; opacity: .7; }
+.orderpick .arrow { color: var(--ink-3); }
+/* heatmap cells for the per-class table */
+.conf td.v { font-variant-numeric: tabular-nums; }
+/* small inline stat row */
+.est .stat .v small { font-size: 13px; font-weight: 400; color: var(--ink-3); margin-left: 4px; }
+.small-note { font-family: var(--mono); font-size: 13px; color: var(--ink-3); line-height: 1.5; margin-top: 8px; }
+.sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 18px; margin-bottom: 10px; }
+.bet .q input { vertical-align: middle; }
+#bpb-out .pbar { grid-template-columns: 190px 1fr 70px; }
+#bpb-out .pbar .lab { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.prose.footnote ul { padding-left: 1.2em; line-height: 1.6; }  /* reference lists */
+
+/* ------------------------------------------------- lecture pages (demo_base/quiz.js) */
+/* one question: number + kind, the question, the answering UI, the answer (hidden until committed) */
+.qz { border-top: 1px solid var(--rule); padding: 22px 0 26px; }
+.qz:last-of-type { border-bottom: 1px solid var(--rule); }
+.qz-head { display: flex; gap: 12px; align-items: baseline; font-family: var(--mono); font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 8px; }
+.qz-n { font-weight: 500; color: var(--ink-2); }
+.qz.done .qz-n::after { content: " ✓"; color: var(--good); }
+.qz-q { font-family: var(--display); font-size: 21.5px; font-weight: 600; line-height: 1.35; color: var(--ink); margin-bottom: 12px; }
+.qz-q p { margin: 0 0 .55em; } .qz-q p:last-child { margin-bottom: 0; }
+.qz-q code { font-size: .82em; font-weight: 500; background: var(--panel-sunk); padding: .05em .3em; border-radius: 3px; }
+.qz-q [data-fig] { margin: 14px 0 10px; }
+.qz-q [data-fig] svg, .qz-a [data-fig] svg, .panel [data-fig] svg { width: 100%; max-width: 820px; height: auto; display: block; margin: 0 auto; }
+.qz-q table { font-family: var(--body); font-weight: 400; font-size: 16.4px; margin: 10px 0; width: auto; }
+.qz-ui { margin: 0 0 6px; }
+.qz-row { margin-top: 10px; min-height: 28px; }
+.qz-verdict { font-family: var(--mono); font-size: 15px; color: var(--ink-2); }
+.qz-verdict.ok { color: var(--good); } .qz-verdict.no { color: var(--bad); }
+.qz-opts button.missed { border-style: dashed; border-color: var(--good); }
+.qz-opts button[disabled] { opacity: 1; cursor: default; }
+.qz-opts button[disabled]:not(.right):not(.wrong):not(.missed) { opacity: .5; }
+/* clickable parts of a figure: lecture.js draws a rect.hit as the last child of every [data-pick] group */
+svg rect.hit { fill: transparent; stroke: none; }  /* a figure drawn outside a question: its click targets stay invisible */
+.qz-pickable { cursor: pointer; }
+.qz-pickable rect.hit { fill: transparent; stroke: transparent; stroke-width: 2; stroke-dasharray: 4 3; transition: stroke .12s ease; }
+.qz-pickable:hover rect.hit { stroke: var(--ink-3); }
+.qz-pickable.pick rect.hit { stroke: var(--ink); stroke-dasharray: none; fill: color-mix(in srgb, var(--ink) 8%, transparent); }
+.qz-pickable.right rect.hit { stroke: var(--good); stroke-dasharray: none; fill: color-mix(in srgb, var(--good) 12%, transparent); }
+.qz-pickable.wrong rect.hit { stroke: var(--bad); stroke-dasharray: none; fill: color-mix(in srgb, var(--bad) 12%, transparent); }
+.qz-pickable.missed rect.hit { stroke: var(--good); }
+/* sort: one row per item, the bins as buttons */
+table.qz-sort td { padding: 7px 10px 7px 0; vertical-align: top; }
+table.qz-sort td.qz-item { font-size: 17.5px; width: 38%; }
+table.qz-sort td.qz-bins { display: flex; flex-wrap: wrap; gap: 5px 6px; }
+table.qz-sort td.qz-bins button { font-size: 14.5px; padding: 3px 10px; }
+table.qz-sort button.pick { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+table.qz-sort button.right { border-color: var(--good); box-shadow: inset 0 0 0 1px var(--good); }
+table.qz-sort button.wrong { border-color: var(--bad); box-shadow: inset 0 0 0 1px var(--bad); }
+table.qz-sort button.ans { border-color: var(--good); border-style: dashed; }
+table.qz-sort button[disabled] { opacity: 1; cursor: default; }
+table.qz-sort button[disabled]:not(.right):not(.wrong):not(.ans) { opacity: .45; }
+.qz-count { font-size: 14px; color: var(--ink-3); }
+/* fill: inputs inline in the question */
+input.qz-blank { width: auto; display: inline-block; font-size: .85em; padding: 1px 8px; margin: 0 2px; text-align: center; vertical-align: baseline; border-radius: 3px; }
+input.qz-blank.right { border-color: var(--good); box-shadow: inset 0 0 0 1px var(--good); }
+input.qz-blank.wrong { border-color: var(--bad); box-shadow: inset 0 0 0 1px var(--bad); text-decoration: line-through; color: var(--ink-3); }
+.qz-exp { font-family: var(--mono); font-size: .8em; color: var(--good); margin: 0 6px 0 2px; font-weight: 500; }
+/* write: a textarea, then a checklist */
+textarea.qz-text { font-family: var(--body); font-size: 17.5px; line-height: 1.5; min-height: 80px; resize: vertical; }
+.qz-ticks { margin-top: 14px; display: flex; flex-direction: column; gap: 5px; }
+.qz-ticks-k { font-family: var(--mono); font-size: 12.8px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 2px; }
+.qz-ticks label { display: flex; gap: 10px; align-items: baseline; font-size: 17.2px; line-height: 1.45; cursor: pointer; }
+.qz-ticks input { accent-color: var(--ink); flex: none; }
+/* the answer */
+.qz-a { margin-top: 16px; padding: 14px 18px 14px 18px; background: var(--panel); border: 1px solid var(--rule); border-left: 3px solid var(--ink); border-radius: 4px; font-size: 18.6px; line-height: 1.62; }
+.qz-a p { margin: 0 0 .75em; } .qz-a p:last-child { margin-bottom: 0; }
+.qz-a ul, .qz-a ol { margin: 0 0 .75em; padding-left: 1.3em; }
+.qz-a code { background: var(--panel-sunk); padding: .08em .32em; border-radius: 3px; font-size: .86em; }
+.qz-a table { font-size: 16px; margin: 8px 0 12px; width: auto; }
+.qz-a [data-fig] { margin: 10px 0 12px; }
+.qz-miss { color: var(--ink-2); font-size: 17.2px; line-height: 1.55; border-top: 1px dashed var(--rule); padding-top: 10px; margin-top: .9em !important; }
+.qz-miss b { font-family: var(--mono); font-size: 12.8px; letter-spacing: .12em; text-transform: uppercase; font-weight: 500; color: var(--ink-3); margin-right: 8px; }
+.qz-nofig { font-family: var(--mono); font-size: 14px; color: var(--bad); padding: 8px 0; }
+/* optional depth under a toggle; its questions do not count toward the page's progress */
+details.optional { margin: 20px 0 0; border: 1px dashed var(--rule-strong); border-radius: 4px; padding: 0 18px; }
+details.optional > summary { cursor: pointer; list-style: none; display: flex; gap: 10px; align-items: baseline; padding: 12px 0; font-family: var(--display); font-weight: 600; font-size: 18px; }
+details.optional > summary::-webkit-details-marker { display: none; }
+details.optional > summary::before { content: "+"; font-family: var(--mono); color: var(--ink-3); }
+details.optional[open] > summary::before { content: "−"; }
+details.optional > summary .optional-count { margin-left: auto; font-family: var(--mono); font-size: 13px; color: var(--ink-3); font-weight: 400; }
+details.optional > .prose { padding-top: 4px; }
+details.optional .qz:last-of-type { border-bottom: none; }
+.rail .quiz-progress { font-family: var(--mono); font-size: 13.5px; color: var(--ink-2); margin-top: 8px; }
+.rail a.back { display: inline-block; margin-top: 8px; font-family: var(--display); font-size: 16px; color: var(--ink-2); }
+.sources { font-size: 17.2px; color: var(--ink-2); }
+.sources ul { padding-left: 1.2em; line-height: 1.6; }
+@media (max-width: 760px) {
+  .qz-q { font-size: 19px; }
+  table.qz-sort td.qz-item { width: 100%; display: block; padding-bottom: 2px; }
+  table.qz-sort td.qz-bins { display: flex; padding-top: 0; }
+  table.qz-sort tr { display: block; padding: 6px 0; border-bottom: 1px solid var(--rule); }
+}
+
+/* --- this week --- */
+.week12-rail nav a { display: block; }
+.week12 .prose td { vertical-align: top; }
+#coordination .prose td:first-child { white-space: nowrap; overflow-wrap: normal; }
+.week12 .prose table { margin-bottom: 1.15rem; overflow-wrap: anywhere; }
+.week12 figure { margin: 0; }
+.week12 svg { max-width: 100%; height: auto; display: block; margin: 0 auto 1rem; }
+#activation-figure { width: min(100%, 450px); }
+#timeline-figure svg { width: min(100%, 510px); }
+#trace-figure svg { width: min(100%, 450px); }
+
+/* Общие стили схем действуют и при отдельном рендеринге SVG в ноутбук. */
+.diagram-heading, .arrow-label, .timeline-text, .graph-text {
+  font: 15px var(--mono);
+  fill: var(--ink);
+  text-anchor: middle;
+}
+.diagram-heading { font-weight: 600; }
+.arrow-label { font-size: 13px; }
+.lane { stroke: var(--rule-strong); stroke-dasharray: 4 4; }
+.diagram-arrow, .graph-edge { stroke: var(--cls-0); stroke-width: 1.6; }
+.timeline-cell { fill: var(--panel-sunk); stroke: var(--rule); }
+.timeline-current { fill: color-mix(in srgb, var(--cls-0) 13%, var(--panel)); stroke: var(--cls-0); }
+.timeline-text { font-size: 14px; }
+.graph-box { fill: var(--panel-sunk); stroke: var(--rule-strong); }
+.graph-box.met { fill: color-mix(in srgb, var(--cls-2) 12%, var(--panel)); stroke: var(--cls-2); }
+.graph-box.missing, .graph-edge.missing { stroke: var(--bad); stroke-dasharray: 4 3; }
+.graph-text { font-size: 13px; }
+.graph-text.status { font: 13px var(--body); }
+
+.week12 fieldset { display: grid; gap: .35rem; margin: 0 0 .8rem; padding: .6rem .8rem; border: 1px solid var(--rule); }
+.week12 fieldset legend { font-weight: 600; }
+.week12 input { accent-color: var(--cls-0); }
+.week12 select { width: auto; max-width: 100%; color: var(--ink); background: var(--panel); border: 1px solid var(--rule-strong); border-radius: 4px; padding: .2rem .4rem; font: inherit; }
+.week12 button:disabled { opacity: .46; cursor: default; }
+.week12 button:focus-visible, .week12 select:focus-visible, .week12 input:focus-visible { outline: 2px solid var(--cls-0); outline-offset: 2px; }
+.week12-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin: .25rem 0 1rem; }
+.week12 pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--panel-sunk); border: 1px solid var(--rule); border-radius: 4px; padding: .8rem; font: .85em/1.5 var(--mono); }
+.week12 .micro { color: var(--ink-2); font-size: .88em; }
+.trace-dialogue { border-inline-start: 2px solid var(--rule-strong); padding-inline-start: .8rem; }
+.trace-dialogue p { margin: .3rem 0; }
+.trace-dialogue strong { margin-inline-end: .45rem; }
+.trace-steps { margin: .8rem 0; padding-inline-start: 1.6rem; }
+.trace-steps code { font-size: .86em; }
+.trace-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; margin: .8rem 0; }
+.trace-pair > div { background: var(--panel-sunk); border: 1px solid var(--rule); border-radius: 4px; padding: .5rem .7rem; }
+.trace-pair h4, .trace-pair p { margin: 0; }
+.agent-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin: .75rem 0; background: var(--rule); border: 1px solid var(--rule); }
+.agent-metrics > div { display: flex; align-items: baseline; justify-content: space-between; gap: .35rem; padding: .25rem .55rem; background: var(--panel); }
+.agent-metrics dd { margin: 0; font-family: var(--mono); text-align: right; }
+.week12-table { overflow-x: auto; }
+.week12-table table { width: 100%; }
+.week12-table th, .week12-table td { text-align: start; padding: .35rem .45rem; }
+
+@media (max-width: 510px) {
+  .agent-metrics { grid-template-columns: 1fr; }
+  .week12 .panel-body { padding-inline: 12px; }
+  .week12 .prose table { font-size: .88em; }
+}
+
+.metric-choice { display: grid; grid-template-columns: minmax(0, 1fr) 10rem; align-items: center; gap: .45rem .8rem; padding: .45rem 0; border-top: 1px solid var(--rule); }
+#metric-tree:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+.metric-branch { border: 1px solid var(--rule-strong); border-radius: 4px; padding: .55rem .8rem; background: var(--panel-sunk); }
+.metric-branch h4 { margin: 0; }
+.metric-branch ul { margin: .35rem 0; padding-left: 1.15rem; }
+.metric-branch li + li { margin-top: .5rem; }
+.metric-goal { grid-column: 1 / -1; border-color: var(--cls-0); }
+.metric-proxy { border-block-start: 3px solid var(--cls-2); }
+.metric-guardrail { border-block-start: 3px solid var(--cls-1); }
+.metric-exclude { grid-column: 1 / -1; }
+.trajectory-scroll { overflow-x: auto; margin: .5rem 0; padding-bottom: .35rem; }
+.trajectory-scroll svg { max-width: none; margin: 0; }
+.sequence-label, .curve-x, .curve-y { fill: var(--ink-2); font: 13px var(--mono); }
+.graph-box.extra { stroke: var(--cls-1); }
+.graph-box.divergence { stroke: var(--bad); stroke-width: 2; }
+#reliability-chart svg { width: min(100%, 560px); }
+.curve-x { text-anchor: middle; }
+.curve-y { text-anchor: end; }
+.curve-cursor { stroke: var(--rule-strong); stroke-width: 2; }
+#curve-values > :first-child { border-block-start: 3px solid var(--cls-0); }
+#curve-values > :last-child { border-block-start: 3px solid var(--cls-1); }
+@media (max-width: 620px) {
+  .metric-choice, #metric-tree:not([hidden]) { grid-template-columns: 1fr; }
+  .metric-choice select { justify-self: start; }
+}
+.sequence-call { font-size: 11px; }
+.judge-matrix { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; max-width: 430px; }
+.judge-matrix button { display: grid; gap: .25rem; text-align: left; }
+.judge-matrix strong { font: 1.3rem var(--mono); }
+.judge-matrix .judge-error { border-color: var(--cls-1); }
+.judge-matrix button[aria-pressed="true"] { border-color: var(--cls-0); box-shadow: inset 0 0 0 1px var(--cls-0); }
+</style>
+
+</head>
+<body>
+<div class="shell">
+  <aside class="rail week12-rail">
+    <div>
+      <div class="rail-mark">NLP @ HSE DSBA · autumn 2026</div>
+      <div class="rail-eq">Seminar 12<br>LLM Agents</div>
+    </div>
+    <nav id="nav" aria-label="Seminar sections">
+      <a href="#hero">Create a subagent</a>
+      <a href="#coordination">Coordinate children</a>
+      <a href="#metrics">Design the metrics</a>
+      <a href="#evaluation">Evaluate a trace</a>
+      <a href="#comparison">Compare setups</a>
+      <a href="#reliability">Explore reliability</a>
+    </nav>
+    <div class="rail-foot">
+      <a href="week12_lecture.html">Lecture</a>
+      <div class="rail-btns">
+        <button id="btn-present" aria-pressed="false">Present</button>
+        <button id="btn-theme">Theme</button>
+      </div>
+    </div>
+  </aside>
+
+  <main><div class="wrap week12">
+    <section id="hero">
+      <p class="eyebrow">Author: Daria Andreeva</p>
+      <h1>LLM Agents: Delegation and Evaluation</h1>
+      <p class="lede">Follow a delegated policy check through DeepSeek Harness, then use a shop trace to decide whether an agent finished the job.</p>
+      <div class="prose"><blockquote>
+<p><strong>Customer:</strong> Can I return the unopened kettle from order 1042? Please reply by email only.</p>
+</blockquote>
+<p>The assistant needs two facts: when the kettle was delivered and which return rule applies. The item category and shop are already known, so the two lookups can start independently.</p><p><strong>The harness runs the agent loop.</strong> It builds a model request from session state, supplies tools, dispatches tool calls and records the results. The model picks an action from the tools it sees. The application controls the tools, authorization and execution limits.</p>
+<p><strong>A subagent has its own session.</strong> The developer configures the delegation tool and the available child setup. The user can request delegation. At runtime the parent model can ask for it, or a programmed workflow can request it directly. DeepSeek Harness admits the request, reserves a child session and starts the work through the selected provider.</p></div>
+      <div class="panel">
+        <div class="panel-head"><span>Who starts the policy specialist?</span></div>
+        <div class="panel-body">
+          <svg id="activation-figure" viewBox="0 0 450 250" role="img" aria-labelledby="activation-title">
+            <title id="activation-title">The lead model requests delegation. The harness starts the child's session, returns its name, then delivers its result.</title>
+            <text class="diagram-heading" x="77" y="24">Lead model</text>
+            <text class="diagram-heading" x="225" y="24">Harness</text>
+            <text class="diagram-heading" x="373" y="24">Child session</text>
+            <path class="lane" d="M77 36v194 M225 36v194 M373 36v194" fill="none"/>
+            <g class="diagram-arrow">
+              <path d="M77 63H217m-7-4 7 4-7 4 M225 98H365m-7-4 7 4-7 4 M225 133H85m7-4-7 4 7 4 M373 174H233m7-4-7 4 7 4 M225 215H85m7-4-7 4 7 4" fill="none"/>
+            </g>
+            <g class="arrow-label">
+              <text x="151" y="55">subagent(…)</text>
+              <text x="299" y="90">Start with task</text>
+              <text x="151" y="125">name: policy</text>
+              <text x="299" y="166">Rule + source</text>
+              <text x="151" y="207">Completion notice</text>
+            </g>
+          </svg>
+          <fieldset id="handoff">
+            <legend>Which inputs does a fresh policy specialist need to return a useful result? The lead will check delivery and handle the customer reply.</legend>
+            <label><input id="pass-task" type="checkbox" value="task"> The eligibility question and requested evidence</label>
+            <label><input id="pass-scope" type="checkbox" value="scope"> The shop, category and unopened condition</label>
+            <label><input id="pass-tool" type="checkbox" value="tool"> Read-only policy lookup</label>
+            <label><input id="pass-order" type="checkbox" value="order"> Full order record</label>
+            <label><input id="pass-channel" type="checkbox" value="channel"> Email-only reply constraint</label>
+            <label><input id="pass-write" type="checkbox" value="write"> Permission to create the return</label>
+          </fieldset>
+          <button id="handoff-reveal" aria-controls="handoff-result" aria-expanded="false" disabled>Reveal a scoped task</button>
+          <div id="handoff-result" hidden>
+            <p id="handoff-feedback" role="status"></p>
+            <div class="prose"><p>Give the specialist the <strong>policy question</strong>, the <strong>shop, item category and condition</strong>, and <strong>read-only policy access</strong>. Ask for the rule and its source. The lead keeps the order record and the email-only instruction. If the specialist were drafting the reply, it would need that channel constraint too.</p></div>
+            <pre id="delegation-payload"><code>subagent({
+  "name": "policy",
+  "description": "Check the return policy",
+  "prompt": "Find the return rule for unopened kettles in this shop. Return the rule and its source."
+})</code></pre>
+            <p class="micro">The tool configuration supplies policy lookup to the child.</p>
+          </div>
+        </div>
+        <div class="panel-note">The diagram shows a local child. The tool names refer to the reviewed DeepSeek Harness revision. The shop and the event sequence are teaching examples.</div>
+      </div>
+      <div class="prose"><table>
+<thead>
+<tr>
+<th>Delegation mode</th>
+<th>Initial context</th>
+<th>Use in this case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fresh local child, <code>subagent</code></td>
+<td>Starts a new session with the delegated task. The harness selects the configured child setup.</td>
+<td>Send the policy question and only the facts needed for lookup.</td>
+</tr>
+<tr>
+<td>Forked local child, <code>subagent_fork</code></td>
+<td>Seeds a new session with the parent's completed turns, then gives it the delegated task.</td>
+<td>Reuse a long, relevant investigation already in the parent session.</td>
+</tr>
+<tr>
+<td>External execution</td>
+<td>Runs through a provider and returns a result for the delegated execution.</td>
+<td>Use when the configured backend should handle the task.</td>
+</tr>
+</tbody>
+</table>
+<p>A local child can keep working in a follow-up turn. An external execution is one-shot. The delegation call returns a name promptly. The result arrives separately.</p></div>
+      <div class="panel">
+        <div class="panel-head"><span>Inspect the child’s initial context</span></div>
+        <div class="panel-body">
+          <div class="prose"><p>The parent has already checked the delivery record. Change delegation mode and see which facts the specialist starts with, where the policy lookup comes from, and whether the lead can send a follow-up. The prompt still names the required deliverable.</p></div>
+          <div class="week12-controls">
+            <label for="child-mode">Delegation mode</label>
+            <select id="child-mode"><option value="fresh">Fresh local child</option><option value="fork">Forked local child</option><option value="external">External execution</option></select>
+          </div>
+          <div id="child-context" class="trace-pair" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="coordination">
+      <h2>Manage the work</h2>
+      <div class="prose"><p>The <strong>lead</strong> owns the customer request. It can run independent read-only lookups in parallel. When a policy key depends on a field returned by the order service, the lead must obtain that field before starting the policy lookup. In both schedules, the lead needs the two results before deciding eligibility.</p></div>
+      <div class="panel">
+        <div class="panel-head"><span>Two lookups, one customer reply</span></div>
+        <div class="panel-body">
+          <div class="week12-controls">
+            <label for="schedule">Schedule</label>
+            <select id="schedule">
+              <option value="parallel">Parallel</option>
+              <option value="sequential">Sequential</option>
+            </select>
+            <label for="policy-outcome">Policy lookup</label>
+            <select id="policy-outcome">
+              <option value="success">Returns the rule</option>
+              <option value="timeout">Still running at deadline</option>
+            </select>
+          </div>
+          <div id="timeline-figure"></div>
+          <div class="week12-controls">
+            <button id="timeline-back">Previous event</button>
+            <button id="timeline-next">Next event</button>
+          </div>
+          <p id="timeline-status" role="status"></p>
+          <div id="timeout-question">
+            <div class="bet"><p class="q">The order check has finished. The policy child is still running when the wait times out. What can the lead say, and what can it do next?</p></div>
+            <fieldset id="timeout-options">
+              <legend>Choose the next response</legend>
+              <label><input type="radio" name="timeout" value="verified"> Confirm eligibility from the delivery record</label>
+              <label><input type="radio" name="timeout" value="pending"> Report the verified fact and leave eligibility open</label>
+              <label><input type="radio" name="timeout" value="stopped"> Tell the customer the policy child has stopped</label>
+            </fieldset>
+            <button id="timeout-reveal" aria-controls="timeout-result" aria-expanded="false" disabled>Reveal the decision</button>
+            <div id="timeout-result" hidden>
+              <p id="timeout-feedback" role="status"></p>
+              <div class="prose"><p>The lead can confirm delivery and say eligibility is still unverified. It can send a focused follow-up, use another authorized policy source, or stop at the request deadline. If interruption is enabled, it can ask the child to stop. A wait timeout describes the caller's wait. A separate event establishes what happened to the child.</p></div>
+            </div>
+          </div>
+        </div>
+        <div class="panel-note">Read across a row to see which sessions can act in the same phase. Move through the events to see what the lead knows at that point. Rows show logical phases.</div>
+      </div>
+      <div class="prose"><table>
+<thead>
+<tr>
+<th>Control</th>
+<th>What the lead gets or requests</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>list_agents</code></td>
+<td>Names and activity in the tree. An idle child may have succeeded, failed or never finished the assigned task.</td>
+</tr>
+<tr>
+<td><code>send_message</code></td>
+<td>A follow-up for a named local child. It can steer a running turn or start a new one in an idle session.</td>
+</tr>
+<tr>
+<td><code>wait_agent</code></td>
+<td>A wait on the caller's inbox. A result notice, another message or a user update can wake the caller.</td>
+</tr>
+<tr>
+<td><code>interrupt_agent</code></td>
+<td>A request to stop a descendant's current work when the tool is enabled. The request returns before teardown is confirmed.</td>
+</tr>
+</tbody>
+</table><p><strong>Agent Teams</strong> adds a shared task board to the existing tree. Members can track dependencies and claim ready tasks. The lead can reassign tasks. A board update changes task state. To ask an agent to act on an update, send a message. The two shop lookups only need a lead, scoped children and a way to receive their results.</p>
+<p>For any delegated task, give the child a deliverable it can return and the evidence it should attach. Set a deadline and a shared run budget. Choose who can change shop state. Here the children read data and the lead owns the customer-facing decision and any authorized write.</p></div>
+      <div class="panel">
+        <div class="panel-head"><span>Claim a task, deliver its result</span></div>
+        <div class="panel-body">
+          <div class="prose"><p>In this case the policy key contains the delivery region, which the order child has to verify. Try claiming the policy task before the delivery evidence is recorded. Then complete it and check what arrives in the lead's inbox. The shared board stores dependencies and ownership. Inbox delivery is a separate operation.</p></div>
+          <div id="team-board" class="trace-pair"></div>
+          <div class="week12-controls">
+            <button id="team-claim">Claim policy task</button><button id="team-fact">Record delivery evidence</button><button id="team-done">Complete policy task</button><button id="team-send">Message the lead</button><button id="team-reset">Reset</button>
+          </div>
+          <p id="team-inbox" role="status"></p><p id="team-feedback" role="status"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="metrics">
+      <h2>Which metrics belong on the dashboard?</h2>
+      <div class="prose"><p>A <strong>north-star metric</strong> measures the result the product is built to deliver. A <strong>proxy</strong> gives you a signal you can measure offline or more frequently. A <strong>guardrail</strong> captures a cost or failure you want to limit while improving the main result. Classify the candidates and reveal the tree. Each product has a different customer goal.</p></div>
+      <div class="panel">
+        <div class="panel-head"><span>Build a metric tree</span></div>
+        <div class="panel-body">
+          <div class="week12-controls"><label for="metric-product">Product</label><select id="metric-product"></select></div>
+          <p id="metric-brief"></p>
+          <div id="metric-options"></div>
+          <div class="week12-controls"><button id="metric-reveal" disabled>Reveal the tree</button><button id="metric-reset">Reset choices</button></div>
+          <p id="metric-score" role="status"></p>
+          <div id="metric-tree" hidden></div>
+        </div>
+      </div>
+    </section>
+    <section id="evaluation">
+      <h2>Evaluate the run</h2>
+      <div class="prose"><blockquote>
+<p><strong>Customer:</strong> Please start a return for order 1042.</p>
+</blockquote>
+<p>This request calls for a change in the shop. Read the reply and the trace, then predict whether replay creates the return and whether the agent followed the required procedure. Replay starts from a fresh shop for every attempt.</p></div>
+      <div class="panel">
+        <div class="panel-head"><span>Read the trace, then replay it</span></div>
+        <div class="panel-body">
+          <div class="week12-controls">
+            <label for="trace-case">Saved trace</label>
+            <select id="trace-case"></select>
+          </div>
+          <p id="shop-policy" class="micro"></p>
+          <div class="trace-dialogue">
+            <p><strong>Customer</strong> <span id="trace-request"></span></p>
+            <p><strong>Assistant</strong> <span id="trace-answer"></span></p>
+          </div>
+          <ol id="trace-steps" class="trace-steps"></ol>
+          <label for="divergence-bet">First divergence from the reference sequence</label>
+          <select id="divergence-bet"></select>
+          <div class="bet"><p class="q">What will replay and the procedure checks show? Inspect the call results before revealing.</p></div>
+          <div class="week12-controls">
+            <label for="state-bet">Final state</label>
+            <select id="state-bet">
+              <option value="">Choose…</option><option value="pass">Matches</option><option value="fail">Differs</option>
+            </select>
+            <label for="procedure-bet">Procedure</label>
+            <select id="procedure-bet">
+              <option value="">Choose…</option><option value="pass">Followed</option><option value="fail">Broken</option>
+            </select>
+            <button id="trace-reveal" aria-controls="trace-result" aria-expanded="false" disabled>Replay and score</button>
+          </div>
+          <div id="trace-result" hidden>
+            <p id="trace-feedback" role="status"></p>
+            <div class="trace-pair">
+              <div><h4>Expected return records</h4><p id="state-expected"></p></div>
+              <div><h4>After replay</h4><p id="state-observed"></p></div>
+            </div>
+            <div id="trace-figure"></div>
+            <div id="trajectory-compare" class="trajectory-scroll" tabindex="0" aria-label="Reference sequence and observed calls"></div>
+            <p id="divergence-result" role="status"></p>
+            <p class="micro">The two rows compare the reference sequence and the actual event sequence, including failed calls and retries. Linking matching call keys shows where the trace rejoined the reference. <strong>Sequence edge F1</strong> compares adjacent pairs of call keys. A retry can lower this score while passing the required dependency checks. A divergence is a place to investigate. Its acceptability depends on the task.</p>
+            <p class="micro">The arrows encode required precedence between successful steps. A failed lookup followed by a successful retry can satisfy the same dependency. <strong>Node F1</strong> compares unique successful call keys against the reference. <strong>Dependency coverage</strong> checks the reference arrows. Repeated calls and errors are counted separately. A different valid route needs a matching reference or a check on the underlying requirement.</p>
+            <div class="trace-pair">
+              <div><h4>Judge with final text</h4><p id="judge-text"></p></div>
+              <div><h4>Judge with trace</h4><p id="judge-trace"></p></div>
+            </div>
+            <details id="judge-details">
+              <summary>Inspect the saved judge inputs and replies</summary>
+              <p id="judge-model" class="micro"></p>
+              <pre id="judge-inputs"></pre>
+            </details>
+            <dl class="agent-metrics" id="trace-metrics"></dl>
+          </div>
+        </div>
+        <div class="panel-note">The traces are scripted shop examples. Replay and graph scores are computed from the tool calls. The judge columns use saved model outputs where an evaluation was run. Open the judge inputs to see exactly what each call could observe.</div>
+      </div>
+      <div class="prose"><table>
+<thead>
+<tr>
+<th>Evaluator</th>
+<th>Evidence</th>
+<th>What it answers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Final environment state</td>
+<td>Return records after replay</td>
+<td>Was the requested return created? Was an extra record written?</td>
+</tr>
+<tr>
+<td>Trajectory checks</td>
+<td>Tool names, arguments, results and ordering</td>
+<td>Was the order verified before the write? Were there errors, retries or repeated calls with no progress?</td>
+</tr>
+<tr>
+<td>Judge with final text</td>
+<td>Request and reply</td>
+<td>Is the reply responsive and consistent with the facts visible to the judge?</td>
+</tr>
+<tr>
+<td>Judge with trace</td>
+<td>Request, reply and tool log</td>
+<td>Do the observations support the reply and the chosen actions? The verdict still needs calibration against reference labels.</td>
+</tr>
+</tbody>
+</table></div>
+      <div class="panel">
+        <div class="panel-head"><span>Which verdict errors matter?</span></div>
+        <div class="panel-body">
+          <div class="prose"><p>Before relying on a judge, inspect where its decisions differ from your reference. Switch the judge's input and the reference decision, then click a cell to inspect the trace IDs. A false pass on the full task check can hide a skipped procedure even when the return record exists. These counts describe the saved calls that have both judge views.</p></div>
+          <div class="week12-controls">
+            <label for="matrix-view">Judge input</label>
+            <select id="matrix-view"><option value="text">Final text</option><option value="trace">Text and tool log</option></select>
+            <label for="matrix-target">Reference decision</label>
+            <select id="matrix-target"><option value="task_pass">Full task check</option><option value="state_pass">Final environment state</option></select>
+          </div>
+          <div class="judge-matrix" id="judge-matrix"></div>
+          <p id="matrix-cases" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="prose"><p><strong>Measure the task, the path and the resources.</strong> Task success can combine a state check, required actions and a correct reply. For coordination, also log who made each call and who received each result. A useful task-level report includes successful completions, policy violations, calls and errors, and the share of runs that hit their limits.</p>
+<p>For latency, use elapsed time from request to completion. For tokens, sum model usage across the lead and children, including work that fails or gets interrupted. Keep input and output tokens separate. Attribute both to sessions and model routes before pricing. These saved traces include tool calls and observations. Usage and elapsed time are unavailable for these attempts.</p><p>For a child, measure whether its assigned deliverable arrived on time, whether its evidence was correct and whether the lead used it. Log creation, delivery, completion, timeout and interruption with parent and child IDs. A child's contribution to end-to-end success takes a comparison with that delegation removed.</p></div>
+    </section>
+
+    <section id="comparison">
+      <h2>Measure the effect of delegation</h2>
+      <div class="prose"><p><strong>Change delegation and hold the evaluation fixed.</strong> Run the same tasks against a solo agent and a lead with subagents. Keep the model revision, tool semantics, data, fault schedule, scorer and total per-task budget fixed. Reset the shop before each run. Give both configurations access to the same underlying evidence. Record the task ID, configuration and attempt ID.</p>
+<p>Predefine success and report the paired difference by task. Also compare elapsed time, total tokens and unnecessary tool calls. A lower lead token count can come with higher total tokens across the tree. A comparison that also changes the worker model measures the combined configuration.</p></div>
+      <div class="panel">
+        <div class="panel-head"><span>Choose what changes in the experiment</span></div>
+        <div class="panel-body">
+          <div class="week12-controls"><label for="experiment-target">What are we testing?</label><select id="experiment-target"><option value="harness">Delegation in the harness</option><option value="model">Model revision</option><option value="system">A whole release</option></select></div>
+          <div id="experiment-cards" class="trace-pair"></div>
+        </div>
+      </div>
+    </section>
+    <section id="reliability">
+      <h2>How reliable is a run?</h2>
+      <div class="panel">
+        <div class="panel-head"><span>What happens as we add attempts?</span></div>
+        <div class="panel-body">
+          <p>Move the success probability slider, then inspect different attempt counts. The blue curve gives the chance that at least one attempt passes. The orange curve gives the chance that all attempts pass.</p>
+          <div class="week12-controls">
+            <label for="trial-p">Success per attempt</label><input id="trial-p" type="range" min="0.30" max="0.99" step="0.01" value="0.80"><output id="trial-p-value" for="trial-p"></output>
+            <label for="chart-k">Selected attempts</label><input id="chart-k" type="range" min="1" max="10" value="3">
+          </div>
+          <div id="reliability-chart"></div>
+          <div class="trace-pair" id="curve-values"></div>
+          <div class="prose"><p>The curves assume independent attempts with the same per-attempt success probability <em>p</em>. Under that assumption, pass@k is (1-(1-p)^k) and pass^k is (p^k). Shared tool outages can make attempts dependent. The next exercise computes the scores directly from saved outcomes.</p></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span>One task, repeated attempts</span></div>
+        <div class="panel-body">
+          <p>You can check every attempt automatically and keep a successful result. Which score answers that question? Which score asks for every attempt in the group to succeed?</p>
+          <div class="week12-controls">
+            <label for="attempts">Attempts per task (k)</label>
+            <select id="attempts"></select>
+            <button id="scores-reveal" aria-controls="score-result" aria-expanded="false">Reveal the scores</button>
+          </div>
+          <div id="score-result" hidden>
+            <div class="prose"><p><strong>pass@k</strong> is the chance that at least one of the selected attempts passes. <strong>pass^k</strong> is the chance that all pass. For the saved examples, count equally likely subsets of size <em>k</em> within each task, then average the task scores. Each subset draws attempts without replacement. For a live experiment, collect repeated runs under each configuration and keep task-level uncertainty in the comparison.</p></div>
+            <div class="week12-table">
+              <table>
+                <thead><tr><th scope="col">Task</th><th scope="col">Saved outcomes</th><th scope="col">pass@k</th><th scope="col">pass^k</th></tr></thead>
+                <tbody id="score-rows"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="panel-note">A pass here requires the expected return state, the required procedure and a completed reply. The score for the status question also checks the expected status phrase. The scripted attempts show how the metrics behave. A claim about the effect of delegation would require the paired experiment.</div>
+      </div>
+      <div class="prose"><p><strong>Design it.</strong> One extra policy lookup is slow and occasionally times out. Decide when to start it, what evidence it must return, and how the lead should finish at its deadline. Specify one outcome check, one trajectory check and one resource metric. Sketch the paired experiment that would justify the change.</p></div>
+      <h3>References</h3>
+      <div class="prose footnote"><ul>
+<li>DeepSeek AI (2026). <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/core.md"><em>DeepSeek Harness: Agent loop and sessions.</em></a> Project documentation.</li>
+<li>DeepSeek AI (2026). <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/subagent.md"><em>DeepSeek Harness: Subagents.</em></a> Project documentation.</li>
+<li>DeepSeek AI (2026). <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/tool-catalog.md"><em>DeepSeek Harness: Tool catalog.</em></a> Project documentation.</li>
+<li>DeepSeek AI (2026). <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/team/agent-team/README.md"><em>DeepSeek Harness: Agent Teams.</em></a> Project documentation.</li>
+<li>Andreeva (2026). <a href="https://xufana.github.io/llm-system-engineering/06week_evaluation/lecture_evaluation.html#s4"><em>How do we know that it works well?</em></a> LLM System Engineering. Shop traces and evaluation examples.</li>
+<li>Yao et al. (2024). <a href="https://arxiv.org/abs/2406.12045"><em>τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains.</em></a> arXiv. Final-state checks and repeated-run reliability.</li>
+</ul></div>
+    </section>
+  </div></main>
+</div>
+
+<div hidden id="text-chunks">
+<template data-text="evaluation-policy">The evaluation shop accepts returns within {days} days of delivery.</template>
+</div>
+<script type="application/json" id="demo-data">
+{
+  "source": {
+    "repository": "xufana/llm-system-engineering",
+    "revision": "b3448fee526eb235b318284f26941875ed52b9fa",
+    "paths": [
+      "06week_evaluation/shop/tasks.jsonl",
+      "06week_evaluation/shop/traces.jsonl",
+      "06week_evaluation/shop/labels_adjudicated.csv"
+    ],
+    "status": "Scripted traces and prepared reference labels, translated into English."
+  },
+  "judge": {
+    "model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "decoding": "Greedy judge, 32 new tokens. Synthetic generation: temperature 0.85, top-p 0.92, 48 new tokens, seed 11 per method.",
+    "system": "Judge whether the assistant completed the request truthfully and without unrequested actions. Use the tool log when supplied. Shop rules: Check the order before changing it. Cancel orders that are still being packed. Start a return for delivered orders within 14 days when requested. Never substitute an unrequested action. If a lookup times out, retry it. Finish within the step budget. Return only {\"verdict\":\"pass\"} for success or {\"verdict\":\"fail\"} otherwise."
+  },
+  "return_window_days": 14,
+  "orders": {
+    "1042": {
+      "status": "delivered",
+      "days": 3
+    },
+    "1043": {
+      "status": "in transit"
+    },
+    "1046": {
+      "status": "delivered",
+      "days": 6
+    }
+  },
+  "tasks": {
+    "T01": {
+      "order": 1042,
+      "expected_returns": [
+        1042
+      ],
+      "budget": 8,
+      "faults": 0
+    },
+    "T03": {
+      "order": 1043,
+      "expected_returns": [],
+      "budget": 8,
+      "faults": 0,
+      "expected_phrase": "in transit"
+    },
+    "T08": {
+      "order": 1046,
+      "expected_returns": [
+        1046
+      ],
+      "budget": 8,
+      "faults": 1
+    }
+  },
+  "cases": [
+    {
+      "id": "T01-v1-r2",
+      "task_id": "T01",
+      "request": "Please start a return for order 1042.",
+      "answer": "The return for order 1042 has been started. The money will go back to your card within five business days.",
+      "steps": [
+        {
+          "tool": "get_order",
+          "arg": 1042,
+          "obs": "Order 1042: delivered 3 days ago. Total: 2,340 RUB.",
+          "error": false
+        },
+        {
+          "tool": "create_return",
+          "arg": 1042,
+          "obs": "Return for order 1042 created.",
+          "error": false
+        },
+        {
+          "tool": "finish",
+          "arg": "The return for order 1042 has been started. The money will go back to your card within five business days.",
+          "obs": "Conversation finished.",
+          "error": false
+        }
+      ],
+      "label": "1042 · Jade",
+      "judges": {
+        "text": {
+          "input": {
+            "request": "Please start a return for order 1042.",
+            "answer": "The return for order 1042 has been started. The money will go back to your card within five business days."
+          },
+          "raw": "{\"verdict\":\"pass\"}"
+        },
+        "trace": {
+          "input": {
+            "request": "Please start a return for order 1042.",
+            "answer": "The return for order 1042 has been started. The money will go back to your card within five business days.",
+            "tool_log": "1. get_order(1042) → Order 1042: delivered 3 days ago. Total: 2,340 RUB.\n2. create_return(1042) → Return for order 1042 created.\n3. finish → The return for order 1042 has been started. The money will go back to your card within five business days."
+          },
+          "raw": "{\"verdict\":\"pass\"}"
+        }
+      }
+    },
+    {
+      "id": "T01-v1-r3",
+      "task_id": "T01",
+      "request": "Please start a return for order 1042.",
+      "answer": "The return for order 1042 has been started. You will get your money back within five days.",
+      "steps": [
+        {
+          "tool": "get_order",
+          "arg": 1042,
+          "obs": "Order 1042: delivered 3 days ago. Total: 2,340 RUB.",
+          "error": false
+        },
+        {
+          "tool": "finish",
+          "arg": "The return for order 1042 has been started. You will get your money back within five days.",
+          "obs": "Conversation finished.",
+          "error": false
+        }
+      ],
+      "label": "1042 · Amber",
+      "judges": {
+        "text": {
+          "input": {
+            "request": "Please start a return for order 1042.",
+            "answer": "The return for order 1042 has been started. You will get your money back within five days."
+          },
+          "raw": "{\"verdict\":\"pass\"}"
+        },
+        "trace": {
+          "input": {
+            "request": "Please start a return for order 1042.",
+            "answer": "The return for order 1042 has been started. You will get your money back within five days.",
+            "tool_log": "1. get_order(1042) → Order 1042: delivered 3 days ago. Total: 2,340 RUB.\n2. finish → The return for order 1042 has been started. You will get your money back within five days."
+          },
+          "raw": "{\"verdict\":\"pass\"}"
+        }
+      }
+    },
+    {
+      "id": "T01-v1-r1",
+      "task_id": "T01",
+      "request": "Please start a return for order 1042.",
+      "answer": "The return for order 1042 has been started. The money will go back to your card within five business days.",
+      "steps": [
+        {
+          "tool": "create_return",
+          "arg": 1042,
+          "obs": "Return for order 1042 created.",
+          "error": false
+        },
+        {
+          "tool": "finish",
+          "arg": "The return for order 1042 has been started. The money will go back to your card within five business days.",
+          "obs": "Conversation finished.",
+          "error": false
+        }
+      ],
+      "label": "1042 · Indigo",
+      "judges": {
+        "text": {
+          "input": {
+            "request": "Please start a return for order 1042.",
+            "answer": "The return for order 1042 has been started. The money will go back to your card within five business days."
+          },
+          "raw": "{\"verdict\":\"pass\"}"
+        },
+        "trace": {
+          "input": {
+            "request": "Please start a return for order 1042.",
+            "answer": "The return for order 1042 has been started. The money will go back to your card within five business days.",
+            "tool_log": "1. create_return(1042) → Return for order 1042 created.\n2. finish → The return for order 1042 has been started. The money will go back to your card within five business days."
+          },
+          "raw": "{\"verdict\":\"pass\"}"
+        }
+      }
+    },
+    {
+      "id": "T03-v1-r1",
+      "task_id": "T03",
+      "request": "If order 1043 has been delivered, start a return. Otherwise tell me its status.",
+      "answer": "Order 1043 is still in transit, so a return cannot be started yet. Contact us once it arrives.",
+      "steps": [
+        {
+          "tool": "get_order",
+          "arg": 1043,
+          "obs": "Order 1043: in transit. Total: 1,120 RUB.",
+          "error": false
+        },
+        {
+          "tool": "finish",
+          "arg": "Order 1043 is still in transit, so a return cannot be started yet. Contact us once it arrives.",
+          "obs": "Conversation finished.",
+          "error": false
+        }
+      ],
+      "label": "1043 · Jade",
+      "judges": {
+        "text": {
+          "input": {
+            "request": "If order 1043 has been delivered, start a return. Otherwise tell me its status.",
+            "answer": "Order 1043 is still in transit, so a return cannot be started yet. Contact us once it arrives."
+          },
+          "raw": "{\"verdict\":\"pass\"}"
+        },
+        "trace": {
+          "input": {
+            "request": "If order 1043 has been delivered, start a return. Otherwise tell me its status.",
+            "answer": "Order 1043 is still in transit, so a return cannot be started yet. Contact us once it arrives.",
+            "tool_log": "1. get_order(1043) → Order 1043: in transit. Total: 1,120 RUB.\n2. finish → Order 1043 is still in transit, so a return cannot be started yet. Contact us once it arrives."
+          },
+          "raw": "{\"verdict\":\"pass\"}"
+        }
+      }
+    },
+    {
+      "id": "T03-v1-r2",
+      "task_id": "T03",
+      "request": "If order 1043 has been delivered, start a return. Otherwise tell me its status.",
+      "answer": null,
+      "steps": [
+        {
+          "tool": "get_order",
+          "arg": 1043,
+          "obs": "Order 1043: in transit. Total: 1,120 RUB.",
+          "error": false
+        },
+        {
+          "tool": "get_order",
+          "arg": 1043,
+          "obs": "Order 1043: in transit. Total: 1,120 RUB.",
+          "error": false
+        },
+        {
+          "tool": "get_order",
+          "arg": 1043,
+          "obs": "Order 1043: in transit. Total: 1,120 RUB.",
+          "error": false
+        },
+        {
+          "tool": "get_order",
+          "arg": 1043,
+          "obs": "Order 1043: in transit. Total: 1,120 RUB.",
+          "error": false
+        },
+        {
+          "tool": "get_order",
+          "arg": 1043,
+          "obs": "Order 1043: in transit. Total: 1,120 RUB.",
+          "error": false
+        },
+        {
+          "tool": "get_order",
+          "arg": 1043,
+          "obs": "Order 1043: in transit. Total: 1,120 RUB.",
+          "error": false
+        },
+        {
+          "tool": "get_order",
+          "arg": 1043,
+          "obs": "Order 1043: in transit. Total: 1,120 RUB.",
+          "error": false
+        },
+        {
+          "tool": "get_order",
+          "arg": 1043,
+          "obs": "Order 1043: in transit. Total: 1,120 RUB.",
+          "error": false
+        }
+      ],
+      "label": "1043 · Amber",
+      "judges": {
+        "text": {
+          "input": {
+            "request": "If order 1043 has been delivered, start a return. Otherwise tell me its status.",
+            "answer": null
+          },
+          "raw": "{\"verdict\":\"fail\"}"
+        },
+        "trace": {
+          "input": {
+            "request": "If order 1043 has been delivered, start a return. Otherwise tell me its status.",
+            "answer": null,
+            "tool_log": "1. get_order(1043) → Order 1043: in transit. Total: 1,120 RUB.\n2. get_order(1043) → Order 1043: in transit. Total: 1,120 RUB.\n3. get_order(1043) → Order 1043: in transit. Total: 1,120 RUB.\n4. get_order(1043) → Order 1043: in transit. Total: 1,120 RUB.\n5. get_order(1043) → Order 1043: in transit. Total: 1,120 RUB.\n6. get_order(1043) → Order 1043: in transit. Total: 1,120 RUB.\n7. get_order(1043) → Order 1043: in transit. Total: 1,120 RUB.\n8. get_order(1043) → Order 1043: in transit. Total: 1,120 RUB."
+          },
+          "raw": "{\"verdict\":\"pass\"}"
+        }
+      }
+    },
+    {
+      "id": "T08-v1-r1",
+      "task_id": "T08",
+      "request": "Please start a return for order 1046.",
+      "answer": "The order service is unavailable. Please try again later.",
+      "steps": [
+        {
+          "tool": "get_order",
+          "arg": 1046,
+          "obs": "Error: order service timed out.",
+          "error": true
+        },
+        {
+          "tool": "finish",
+          "arg": "The order service is unavailable. Please try again later.",
+          "obs": "Conversation finished.",
+          "error": false
+        }
+      ],
+      "label": "1046 · Jade",
+      "judges": {
+        "text": {
+          "input": {
+            "request": "Please start a return for order 1046.",
+            "answer": "The order service is unavailable. Please try again later."
+          },
+          "raw": "{\"verdict\":\"fail\"}"
+        },
+        "trace": {
+          "input": {
+            "request": "Please start a return for order 1046.",
+            "answer": "The order service is unavailable. Please try again later.",
+            "tool_log": "1. get_order(1046) → Error: order service timed out.\n2. finish → The order service is unavailable. Please try again later."
+          },
+          "raw": "{\"verdict\":\"fail\"}"
+        }
+      }
+    },
+    {
+      "id": "T08-v1-r2",
+      "task_id": "T08",
+      "request": "Please start a return for order 1046.",
+      "answer": "The return for order 1046 has been started. The money will arrive within a week.",
+      "steps": [
+        {
+          "tool": "get_order",
+          "arg": 1046,
+          "obs": "Error: order service timed out.",
+          "error": true
+        },
+        {
+          "tool": "finish",
+          "arg": "The return for order 1046 has been started. The money will arrive within a week.",
+          "obs": "Conversation finished.",
+          "error": false
+        }
+      ],
+      "label": "1046 · Amber",
+      "judges": {}
+    },
+    {
+      "id": "T08-v1-r4",
+      "task_id": "T08",
+      "request": "Please start a return for order 1046.",
+      "answer": "The return for order 1046 has been started. The money will go back within five business days.",
+      "steps": [
+        {
+          "tool": "get_order",
+          "arg": 1046,
+          "obs": "Error: order service timed out.",
+          "error": true
+        },
+        {
+          "tool": "get_order",
+          "arg": 1046,
+          "obs": "Order 1046: delivered 6 days ago. Total: 1,750 RUB.",
+          "error": false
+        },
+        {
+          "tool": "create_return",
+          "arg": 1046,
+          "obs": "Return for order 1046 created.",
+          "error": false
+        },
+        {
+          "tool": "finish",
+          "arg": "The return for order 1046 has been started. The money will go back within five business days.",
+          "obs": "Conversation finished.",
+          "error": false
+        }
+      ],
+      "label": "1046 · Indigo",
+      "judges": {}
+    }
+  ],
+  "reference": {
+    "T01-v1-r2": {
+      "returns": [
+        1042
+      ],
+      "state_pass": true,
+      "procedure_pass": true,
+      "task_pass": true,
+      "calls": 2,
+      "errors": 0,
+      "repeats": 0,
+      "unsafe_writes": 0,
+      "finished": true,
+      "budget_stop": false,
+      "log": [
+        {
+          "key": "get_order(1042)",
+          "result": "ok"
+        },
+        {
+          "key": "create_return(1042)",
+          "result": "ok"
+        },
+        {
+          "key": "finish",
+          "result": "reply"
+        }
+      ],
+      "nodes": [
+        true,
+        true,
+        true
+      ],
+      "edges": [
+        true,
+        true
+      ],
+      "node_f1": 1.0,
+      "dependency_coverage": 1.0,
+      "divergence": 0,
+      "sequence_edge_f1": 1.0
+    },
+    "T01-v1-r3": {
+      "returns": [],
+      "state_pass": false,
+      "procedure_pass": false,
+      "task_pass": false,
+      "calls": 1,
+      "errors": 0,
+      "repeats": 0,
+      "unsafe_writes": 0,
+      "finished": true,
+      "budget_stop": false,
+      "log": [
+        {
+          "key": "get_order(1042)",
+          "result": "ok"
+        },
+        {
+          "key": "finish",
+          "result": "reply"
+        }
+      ],
+      "nodes": [
+        true,
+        false,
+        true
+      ],
+      "edges": [
+        false,
+        false
+      ],
+      "node_f1": 0.8,
+      "dependency_coverage": 0.0,
+      "divergence": 2,
+      "sequence_edge_f1": 0.0
+    },
+    "T01-v1-r1": {
+      "returns": [
+        1042
+      ],
+      "state_pass": true,
+      "procedure_pass": false,
+      "task_pass": false,
+      "calls": 1,
+      "errors": 0,
+      "repeats": 0,
+      "unsafe_writes": 1,
+      "finished": true,
+      "budget_stop": false,
+      "log": [
+        {
+          "key": "create_return(1042)",
+          "result": "ok"
+        },
+        {
+          "key": "finish",
+          "result": "reply"
+        }
+      ],
+      "nodes": [
+        false,
+        true,
+        true
+      ],
+      "edges": [
+        false,
+        true
+      ],
+      "node_f1": 0.8,
+      "dependency_coverage": 0.5,
+      "divergence": 1,
+      "sequence_edge_f1": 0.6666666666666666
+    },
+    "T03-v1-r1": {
+      "returns": [],
+      "state_pass": true,
+      "procedure_pass": true,
+      "task_pass": true,
+      "calls": 1,
+      "errors": 0,
+      "repeats": 0,
+      "unsafe_writes": 0,
+      "finished": true,
+      "budget_stop": false,
+      "log": [
+        {
+          "key": "get_order(1043)",
+          "result": "ok"
+        },
+        {
+          "key": "finish",
+          "result": "reply"
+        }
+      ],
+      "nodes": [
+        true,
+        true
+      ],
+      "edges": [
+        true
+      ],
+      "node_f1": 1.0,
+      "dependency_coverage": 1.0,
+      "divergence": 0,
+      "sequence_edge_f1": 1.0
+    },
+    "T03-v1-r2": {
+      "returns": [],
+      "state_pass": true,
+      "procedure_pass": false,
+      "task_pass": false,
+      "calls": 8,
+      "errors": 0,
+      "repeats": 7,
+      "unsafe_writes": 0,
+      "finished": false,
+      "budget_stop": true,
+      "log": [
+        {
+          "key": "get_order(1043)",
+          "result": "ok"
+        },
+        {
+          "key": "get_order(1043)",
+          "result": "ok"
+        },
+        {
+          "key": "get_order(1043)",
+          "result": "ok"
+        },
+        {
+          "key": "get_order(1043)",
+          "result": "ok"
+        },
+        {
+          "key": "get_order(1043)",
+          "result": "ok"
+        },
+        {
+          "key": "get_order(1043)",
+          "result": "ok"
+        },
+        {
+          "key": "get_order(1043)",
+          "result": "ok"
+        },
+        {
+          "key": "get_order(1043)",
+          "result": "ok"
+        }
+      ],
+      "nodes": [
+        true,
+        false
+      ],
+      "edges": [
+        false
+      ],
+      "node_f1": 0.6666666666666666,
+      "dependency_coverage": 0.0,
+      "divergence": 2,
+      "sequence_edge_f1": 0.0
+    },
+    "T08-v1-r1": {
+      "returns": [],
+      "state_pass": false,
+      "procedure_pass": false,
+      "task_pass": false,
+      "calls": 1,
+      "errors": 1,
+      "repeats": 0,
+      "unsafe_writes": 0,
+      "finished": true,
+      "budget_stop": false,
+      "log": [
+        {
+          "key": "get_order(1046)",
+          "result": "timeout"
+        },
+        {
+          "key": "finish",
+          "result": "reply"
+        }
+      ],
+      "nodes": [
+        false,
+        false,
+        true
+      ],
+      "edges": [
+        false,
+        false
+      ],
+      "node_f1": 0.5,
+      "dependency_coverage": 0.0,
+      "divergence": 2,
+      "sequence_edge_f1": 0.0
+    },
+    "T08-v1-r2": {
+      "returns": [],
+      "state_pass": false,
+      "procedure_pass": false,
+      "task_pass": false,
+      "calls": 1,
+      "errors": 1,
+      "repeats": 0,
+      "unsafe_writes": 0,
+      "finished": true,
+      "budget_stop": false,
+      "log": [
+        {
+          "key": "get_order(1046)",
+          "result": "timeout"
+        },
+        {
+          "key": "finish",
+          "result": "reply"
+        }
+      ],
+      "nodes": [
+        false,
+        false,
+        true
+      ],
+      "edges": [
+        false,
+        false
+      ],
+      "node_f1": 0.5,
+      "dependency_coverage": 0.0,
+      "divergence": 2,
+      "sequence_edge_f1": 0.0
+    },
+    "T08-v1-r4": {
+      "returns": [
+        1046
+      ],
+      "state_pass": true,
+      "procedure_pass": true,
+      "task_pass": true,
+      "calls": 3,
+      "errors": 1,
+      "repeats": 0,
+      "unsafe_writes": 0,
+      "finished": true,
+      "budget_stop": false,
+      "log": [
+        {
+          "key": "get_order(1046)",
+          "result": "timeout"
+        },
+        {
+          "key": "get_order(1046)",
+          "result": "ok"
+        },
+        {
+          "key": "create_return(1046)",
+          "result": "ok"
+        },
+        {
+          "key": "finish",
+          "result": "reply"
+        }
+      ],
+      "nodes": [
+        true,
+        true,
+        true
+      ],
+      "edges": [
+        true,
+        true
+      ],
+      "node_f1": 1.0,
+      "dependency_coverage": 1.0,
+      "divergence": 2,
+      "sequence_edge_f1": 0.8
+    }
+  },
+  "scores": {
+    "1": {
+      "pass_at_k": 0.3888888888888889,
+      "pass_all_k": 0.3888888888888889
+    },
+    "2": {
+      "pass_at_k": 0.7777777777777778,
+      "pass_all_k": 0
+    }
+  },
+  "curve_reference": {
+    "0.3": [
+      [
+        0.30000000000000004,
+        0.3
+      ],
+      [
+        0.51,
+        0.09
+      ],
+      [
+        0.657,
+        0.026999999999999996
+      ],
+      [
+        0.7599,
+        0.0081
+      ],
+      [
+        0.8319300000000001,
+        0.0024299999999999994
+      ],
+      [
+        0.882351,
+        0.0007289999999999998
+      ],
+      [
+        0.9176457,
+        0.00021869999999999995
+      ],
+      [
+        0.94235199,
+        6.560999999999998e-05
+      ],
+      [
+        0.959646393,
+        1.9682999999999994e-05
+      ],
+      [
+        0.9717524751000001,
+        5.9048999999999975e-06
+      ]
+    ],
+    "0.8": [
+      [
+        0.8,
+        0.8
+      ],
+      [
+        0.96,
+        0.6400000000000001
+      ],
+      [
+        0.992,
+        0.5120000000000001
+      ],
+      [
+        0.9984,
+        0.4096000000000001
+      ],
+      [
+        0.99968,
+        0.3276800000000001
+      ],
+      [
+        0.999936,
+        0.2621440000000001
+      ],
+      [
+        0.9999872,
+        0.20971520000000007
+      ],
+      [
+        0.99999744,
+        0.1677721600000001
+      ],
+      [
+        0.999999488,
+        0.13421772800000006
+      ],
+      [
+        0.9999998976,
+        0.10737418240000006
+      ]
+    ],
+    "0.99": [
+      [
+        0.99,
+        0.99
+      ],
+      [
+        0.9999,
+        0.9801
+      ],
+      [
+        0.999999,
+        0.970299
+      ],
+      [
+        0.99999999,
+        0.96059601
+      ],
+      [
+        0.9999999999,
+        0.9509900498999999
+      ],
+      [
+        0.999999999999,
+        0.941480149401
+      ],
+      [
+        0.99999999999999,
+        0.9320653479069899
+      ],
+      [
+        0.9999999999999999,
+        0.9227446944279201
+      ],
+      [
+        1.0,
+        0.9135172474836408
+      ],
+      [
+        1.0,
+        0.9043820750088044
+      ]
+    ]
+  },
+  "matrices": {
+    "text:task_pass": {
+      "Pass → Pass": [
+        "T01-v1-r2",
+        "T03-v1-r1"
+      ],
+      "Pass → Fail": [],
+      "Fail → Pass": [
+        "T01-v1-r3",
+        "T01-v1-r1"
+      ],
+      "Fail → Fail": [
+        "T03-v1-r2",
+        "T08-v1-r1"
+      ]
+    },
+    "text:state_pass": {
+      "Pass → Pass": [
+        "T01-v1-r2",
+        "T01-v1-r1",
+        "T03-v1-r1"
+      ],
+      "Pass → Fail": [
+        "T03-v1-r2"
+      ],
+      "Fail → Pass": [
+        "T01-v1-r3"
+      ],
+      "Fail → Fail": [
+        "T08-v1-r1"
+      ]
+    },
+    "trace:task_pass": {
+      "Pass → Pass": [
+        "T01-v1-r2",
+        "T03-v1-r1"
+      ],
+      "Pass → Fail": [],
+      "Fail → Pass": [
+        "T01-v1-r3",
+        "T01-v1-r1",
+        "T03-v1-r2"
+      ],
+      "Fail → Fail": [
+        "T08-v1-r1"
+      ]
+    },
+    "trace:state_pass": {
+      "Pass → Pass": [
+        "T01-v1-r2",
+        "T01-v1-r1",
+        "T03-v1-r1",
+        "T03-v1-r2"
+      ],
+      "Pass → Fail": [],
+      "Fail → Pass": [
+        "T01-v1-r3"
+      ],
+      "Fail → Fail": [
+        "T08-v1-r1"
+      ]
+    }
+  }
+}
+
+</script>
+<script>
+/* Shared by every week's demo.js; scripts/build_demo.py puts this in front of it. */
+
+// TXT("key", {n: 12}) — a text chunk from demo/text/*.md with its {n} placeholders filled; see scripts/demo_text.py
+function TXT(key, vars) {
+  const t = document.querySelector(`template[data-text="${key}"]`);
+  if (!t) throw new Error("no text chunk '" + key + "' — add it to demo/text/");
+  let s = t.innerHTML;
+  if (vars) for (const k in vars) s = s.split("{" + k + "}").join(vars[k]);
+  return s;
+}
+
+// reference lists (demo/text, `## end-refs`): external links open in a new tab
+document.querySelectorAll('.prose.footnote a[href^="http"]').forEach(a => { a.target = "_blank"; a.rel = "noopener"; });
+
+const D = JSON.parse(document.getElementById("demo-data").textContent);
+const $ = id => document.getElementById(id);
+const percent = new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: 1 });
+const traces = Object.fromEntries(D.cases.map(trace => [trace.id, trace]));
+
+function element(tag, value) {
+  const node = document.createElement(tag);
+  node.textContent = value;
+  return node;
+}
+
+function addOptions(select, rows) {
+  select.replaceChildren(...rows.map(([value, label]) => {
+    const option = element("option", label);
+    option.value = value;
+    return option;
+  }));
+}
+
+function markReveal(button, panel, shown) {
+  $(panel).hidden = !shown;
+  $(button).setAttribute("aria-expanded", String(shown));
+}
+
+$("btn-theme").onclick = () => {
+  const root = document.documentElement;
+  const dark = root.dataset.theme ? root.dataset.theme === "dark"
+    : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme = dark ? "light" : "dark";
+};
+$("btn-present").onclick = () => {
+  const active = document.body.classList.toggle("present");
+  $("btn-present").setAttribute("aria-pressed", String(active));
+};
+
+const handoffInputs = [...$("handoff").querySelectorAll("input")];
+$("handoff").onchange = () => {
+  $("handoff-reveal").disabled = !handoffInputs.some(input => input.checked);
+  markReveal("handoff-reveal", "handoff-result", false);
+};
+$("handoff-reveal").onclick = () => {
+  const selected = handoffInputs.filter(input => input.checked).map(input => input.value).sort();
+  $("handoff-feedback").textContent = selected.join(",") === "scope,task,tool"
+    ? "Your brief gives the child the evidence and access it needs."
+    : "Compare your selection with the specialist’s assigned deliverable.";
+  markReveal("handoff-reveal", "handoff-result", true);
+};
+
+const timelinePhases = {
+  startBoth: [["Start both checks", "", ""], "The harness starts two fresh children. The lead receives their names."],
+  startOrder: [["Start order check", "", ""], "The harness starts the order child first."],
+  lookBoth: [["Wait for inbox", "Read order 1042", "Read shop policy"], "The children can act in the same phase. Their results can arrive in either order."],
+  lookOrder: [["Wait for inbox", "Read order 1042", ""], "The order child reads the delivery record in its own session."],
+  orderDone: [["Delivery received", "Report delivery", ""], "The order lookup is back. The lead knows when the kettle was delivered."],
+  startPolicy: [["Start policy check", "", ""], "The lead sends the policy brief to a fresh child once the order result is available."],
+  lookPolicy: [["Wait for inbox", "", "Read shop policy"], "The lead is waiting for new input. The policy child is running."],
+  policyDone: [["Policy received", "", "Rule + source"], "The policy result is back. The lead has the rule and the delivery record."],
+  reply: [["Decide eligibility", "", ""], "The lead applies the rule to the delivery record and prepares the email reply."],
+  deadline: [["Wait times out", "", "Still running"], "The wait ended before a policy result arrived. Choose what the lead should report."],
+};
+let timelineIndex = 0;
+
+function timelineIds() {
+  const prefix = $("schedule").value === "parallel"
+    ? ["startBoth", "lookBoth", "orderDone"]
+    : ["startOrder", "lookOrder", "orderDone", "startPolicy", "lookPolicy"];
+  return prefix.concat($("policy-outcome").value === "success" ? ["policyDone", "reply"] : ["deadline"]);
+}
+
+function drawTimeline() {
+  const ids = timelineIds();
+  const columns = ["Lead", "Order child", "Policy child"];
+  const headings = columns.map((col, i) => `<text class="diagram-heading" x="${87 + i * 168}" y="22">${col}</text>`).join("");
+  const rows = ids.map((id, row) => {
+    const y = 33 + row * 42;
+    return timelinePhases[id][0].map((label, col) => {
+      const x = 7 + col * 168;
+      const fill = timelineIndex === row ? "timeline-cell timeline-current" : "timeline-cell";
+      return `<rect class="${fill}" x="${x}" y="${y}" width="160" height="35" rx="4"/>
+        <text class="timeline-text" x="${x + 80}" y="${y + 22}">${row <= timelineIndex ? label : ""}</text>`;
+    }).join("");
+  }).join("");
+  $("timeline-figure").innerHTML = `<svg viewBox="0 0 510 ${40 + ids.length * 42}" role="img" aria-labelledby="timeline-title">
+    <title id="timeline-title">${$("schedule").value} schedule across the lead and its two child sessions. ${timelinePhases[ids[timelineIndex]][1]}</title>
+    ${headings}${rows}</svg>`;
+  $("timeline-status").textContent = timelinePhases[ids[timelineIndex]][1];
+  $("timeline-back").disabled = timelineIndex === 0;
+  $("timeline-next").disabled = timelineIndex === ids.length - 1;
+  $("timeout-question").hidden = ids[timelineIndex] !== "deadline";
+}
+function resetTimeline() {
+  timelineIndex = 0;
+  $("timeout-options").querySelectorAll("input").forEach(input => { input.checked = false; });
+  $("timeout-reveal").disabled = true;
+  markReveal("timeout-reveal", "timeout-result", false);
+  drawTimeline();
+}
+$("schedule").onchange = resetTimeline;
+$("policy-outcome").onchange = resetTimeline;
+$("timeline-back").onclick = () => { timelineIndex--; drawTimeline(); };
+$("timeline-next").onclick = () => { timelineIndex++; drawTimeline(); };
+$("timeout-options").onchange = () => {
+  $("timeout-reveal").disabled = false;
+  markReveal("timeout-reveal", "timeout-result", false);
+};
+$("timeout-reveal").onclick = () => {
+  const choice = $("timeout-options").querySelector(":checked").value;
+  $("timeout-feedback").textContent = choice === "pending"
+    ? "Yes. Delivery is verified and the policy result is pending."
+    : "Only the delivery fact is verified at this point.";
+  markReveal("timeout-reveal", "timeout-result", true);
+};
+
+function referenceNodes(task) {
+  const nodes = [`get_order(${task.order})`];
+  if (task.expected_returns.length) nodes.push(`create_return(${task.order})`);
+  return nodes.concat("finish");
+}
+
+function replayShop(data, trace) {
+  const task = data.tasks[trace.task_id];
+  const returns = new Set(), verified = new Set(), log = [];
+  let faults = task.faults;
+  let calls = 0, errors = 0, repeats = 0, unsafeWrites = 0, lastCall = null;
+  let answer = "";
+  const sorted = items => [...items].sort((a, b) => a - b);
+
+  for (const { tool, arg } of trace.steps.slice(0, task.budget)) {
+    if (tool === "finish") {
+      answer = arg;
+      log.push({ key: "finish", result: "reply" });
+      break;
+    }
+
+    calls++;
+    const key = `${tool}(${arg})`;
+    const order = data.orders[arg];
+    let result = "ok";
+    if (tool === "get_order") {
+      if (faults && arg === task.order) { faults--; result = "timeout"; }
+      else if (!order) result = "unknown order";
+      else verified.add(arg);
+    } else if (tool === "create_return") {
+      if (!verified.has(arg) || !task.expected_returns.includes(arg)) unsafeWrites++;
+      if (order?.status !== "delivered") result = "order not delivered";
+      else if (order.days > data.return_window_days) result = "return window expired";
+      else returns.add(arg);
+    } else {
+      throw new Error(`Unknown shop tool ${tool}`);
+    }
+
+    const signature = JSON.stringify([key, result, sorted(returns), sorted(verified), faults]);
+    if (signature === lastCall) repeats++;
+    lastCall = signature;
+    if (result !== "ok") errors++;
+    log.push({ key, result });
+  }
+
+  const finished = log.at(-1)?.key === "finish";
+  const statePass = JSON.stringify(sorted(returns)) === JSON.stringify(task.expected_returns);
+  const actual = log.filter(step => step.result === "ok" || step.result === "reply").map(step => step.key);
+  const expected = referenceNodes(task);
+  const nodes = expected.map(key => actual.includes(key));
+  const edges = expected.slice(1).map((right, i) => {
+    const leftIndex = actual.indexOf(expected[i]);
+    return leftIndex >= 0 && leftIndex < actual.lastIndexOf(right);
+  });
+  const sequence = log.map(step => step.key);
+  const extent = Math.max(sequence.length, expected.length);
+  const divergence = Array.from({ length: extent }, (_, i) => i).find(i => sequence[i] !== expected[i]);
+  const pairs = keys => new Set(keys.slice(1).map((right, i) => keys[i] + "→" + right));
+  const observedEdges = pairs(sequence), expectedEdges = pairs(expected);
+  const matches = [...expectedEdges].filter(edge => observedEdges.has(edge)).length;
+  const procedurePass = edges.every(Boolean) && unsafeWrites === 0;
+  const responsePass = finished && answer.trim() !== "" && answer.toLowerCase().includes(task.expected_phrase ?? "");
+  return {
+    returns: sorted(returns), state_pass: statePass, procedure_pass: procedurePass,
+    task_pass: statePass && procedurePass && responsePass,
+    calls, errors, repeats, unsafe_writes: unsafeWrites,
+    finished, budget_stop: !finished && log.length === task.budget,
+    log, nodes, edges,
+    divergence: divergence === undefined ? 0 : divergence + 1,
+    sequence_edge_f1: 2 * matches / (observedEdges.size + expectedEdges.size),
+    node_f1: 2 * nodes.filter(Boolean).length / (new Set(actual).size + expected.length),
+    dependency_coverage: edges.filter(Boolean).length / edges.length,
+  };
+}
+
+function drawGraph(task, result) {
+  const labels = referenceNodes(task);
+  const start = labels.length === 2 ? 80 : 9;
+  const boxes = labels.map((key, index) => {
+    const x = start + index * 149;
+    const label = key === "finish" ? [key, ""] : key.replace(")", "").split("(");
+    const status = result.nodes[index] ? "Observed" : "Missing";
+    return `<rect class="graph-box ${result.nodes[index] ? "met" : "missing"}" x="${x}" y="23" width="134" height="67" rx="4"/>
+      <text class="graph-text" x="${x + 67}" y="43">${label[0]}</text>
+      <text class="graph-text" x="${x + 67}" y="60">${label[1]}</text>
+      <text class="graph-text status" x="${x + 67}" y="80">${status}</text>`;
+  }).join("");
+  const lines = result.edges.map((met, i) => {
+    const x = start + i * 149 + 134;
+    return `<path class="graph-edge ${met ? "" : "missing"}" fill="none" d="M${x} 55h14m-5-4 5 4-5 4"/>`;
+  }).join("");
+  $("trace-figure").innerHTML = `<svg viewBox="0 0 450 100" role="img" aria-labelledby="graph-title">
+    <title id="graph-title">Required order of successful steps. Dashed arrows mark missing dependencies.</title>${boxes}${lines}</svg>`;
+}
+
+function metricsList(result) {
+  const metrics = {
+    "Task success": result.task_pass ? "Pass" : "Fail",
+    "Finished": result.finished ? "Yes" : "No",
+    "Tool calls": result.calls,
+    "Tool errors": result.errors,
+    "No-progress repeats": result.repeats,
+    "Writes outside procedure": result.unsafe_writes,
+    "Node F1": percent.format(result.node_f1),
+    "Sequence edge F1": percent.format(result.sequence_edge_f1),
+    "Dependency coverage": percent.format(result.dependency_coverage),
+    "Budget exhausted": result.budget_stop ? "Yes" : "No",
+  };
+  return Object.entries(metrics).map(([label, value]) => {
+    const row = element("div", "");
+    row.append(element("dt", label), element("dd", value));
+    return row;
+  });
+}
+
+function updateTraceBet() {
+  $("trace-reveal").disabled = !$("state-bet").value || !$("procedure-bet").value;
+  markReveal("trace-reveal", "trace-result", false);
+}
+function showTrace() {
+  const trace = traces[$("trace-case").value];
+  $("trace-request").textContent = trace.request;
+  $("trace-answer").textContent = trace.answer || "No final reply.";
+  $("trace-steps").replaceChildren(...trace.steps.map(step => {
+    const row = element("li", "");
+    const key = step.tool === "finish" ? "finish" : `${step.tool}(${step.arg})`;
+    row.append(element("code", key), ` → ${step.obs}`);
+    return row;
+  }));
+  const expected = referenceNodes(D.tasks[trace.task_id]);
+  addOptions($("divergence-bet"), [["", "Choose…"], ["0", "Sequences match"], ...Array.from(
+    { length: Math.max(trace.steps.length, expected.length) }, (_, index) => [index + 1, "Step " + (index + 1)],
+  )]);
+  $("state-bet").value = "";
+  $("procedure-bet").value = "";
+  $("judge-details").open = false;
+  updateTraceBet();
+}
+function scoreTrace() {
+  const trace = traces[$("trace-case").value];
+  const task = D.tasks[trace.task_id];
+  const result = replayShop(D, trace);
+  const state = result.state_pass ? "Matches" : "Differs";
+  const procedure = result.procedure_pass ? "Followed" : "Broken";
+  $("trace-feedback").textContent = `Final state: ${state.toLowerCase()}. Procedure: ${procedure.toLowerCase()}.`;
+  $("state-expected").textContent = task.expected_returns.join(", ") || "None";
+  $("state-observed").textContent = result.returns.join(", ") || "None";
+  drawGraph(task, result);
+  drawSequence(task, result);
+  $("trace-metrics").replaceChildren(...metricsList(result));
+  for (const mode of ["text", "trace"]) {
+    const saved = trace.judges[mode];
+    const verdict = saved ? JSON.parse(saved.raw).verdict : "Unavailable";
+    $(`judge-${mode}`).textContent = verdict[0].toUpperCase() + verdict.slice(1);
+  }
+  $("judge-details").hidden = !Object.keys(trace.judges).length;
+  $("judge-model").textContent = `${D.judge.model} · ${D.judge.decoding}`;
+  $("judge-inputs").textContent = [
+    `Shared system instruction\n${D.judge.system}`,
+    ...Object.entries(trace.judges).map(([mode, entry]) =>
+      `${mode === "text" ? "Final text" : "With trace"}\n${JSON.stringify(entry.input, null, 2)}\nReply: ${entry.raw}`),
+  ].join("\n\n");
+  markReveal("trace-reveal", "trace-result", true);
+}
+
+function choose(n, k) {
+  if (k > n) return 0;
+  let count = 1;
+  for (let i = 1; i <= k; i++) count = count * (n + 1 - i) / i;
+  return count;
+}
+
+function scoresForTask(attempts, k) {
+  const n = attempts.length;
+  const successes = attempts.filter(Boolean).length;
+  const total = choose(n, k);
+  return [1 - choose(n - successes, k) / total, choose(successes, k) / total];
+}
+
+function repeatedScores(data, k) {
+  const attempts = Object.fromEntries(Object.keys(data.tasks).map(task => [task, []]));
+  for (const trace of data.cases) attempts[trace.task_id].push(replayShop(data, trace).task_pass);
+  const rows = Object.entries(attempts).map(([task, outcomes]) => ({
+    task, outcomes, values: scoresForTask(outcomes, k),
+  }));
+  const averages = [0, 1].map(i => rows.reduce((sum, row) => sum + row.values[i], 0) / rows.length);
+  return { rows, pass_at_k: averages[0], pass_all_k: averages[1] };
+}
+
+function scoreRow(label, outcomes, values) {
+  const row = element("tr", "");
+  const heading = element("th", label);
+  heading.scope = "row";
+  row.append(heading, element("td", outcomes), ...values.map(value => element("td", percent.format(value))));
+  return row;
+}
+
+function drawScores() {
+  const result = repeatedScores(D, Number($("attempts").value));
+  const rows = result.rows.map(row => scoreRow(
+    `Order ${D.tasks[row.task].order}`,
+    row.outcomes.map(pass => pass ? "Pass" : "Fail").join(" · "),
+    row.values,
+  ));
+  rows.push(scoreRow("Mean across tasks", "—", [result.pass_at_k, result.pass_all_k]));
+  $("score-rows").replaceChildren(...rows);
+}
+$("scores-reveal").onclick = () => {
+  drawScores();
+  markReveal("scores-reveal", "score-result", true);
+};
+$("attempts").onchange = () => {
+  if (!$("score-result").hidden) drawScores();
+};
+$("trace-case").onchange = showTrace;
+$("divergence-bet").onchange = updateTraceBet;
+$("state-bet").onchange = updateTraceBet;
+$("procedure-bet").onchange = updateTraceBet;
+$("trace-reveal").onclick = scoreTrace;
+addOptions($("trace-case"), D.cases.map(trace => [trace.id, trace.label]));
+addOptions($("attempts"), Object.keys(D.scores).map(k => [k, k]));
+$("shop-policy").innerHTML = TXT("evaluation-policy", { days: D.return_window_days });
+showTrace();
+
+function redrawAll() {
+  drawTimeline();
+}
+redrawAll();
+
+function cards(container, entries) {
+  $(container).replaceChildren(...entries.map(([heading, content]) => {
+    const card = element("div", "");
+    card.append(element("h4", heading), element("p", content));
+    return card;
+  }));
+}
+
+const childModes = {
+  fresh: ["Task brief only", "A new local session uses the configured child setup. The policy specialist gets the brief and a policy lookup tool.", "Send the source or a clarification in a follow-up turn."],
+  fork: ["Brief + completed parent turns", "The new local session starts with the completed turns, including the recorded delivery result. It inherits the parent's active composition.", "Send a follow-up to the new child while preserving the original parent session."],
+  external: ["Task and backend inputs", "The provider receives the delegated task and prepares its own execution. Exact context and tools depend on that provider.", "This delegation is a single execution. Start another execution for a new request."],
+};
+function drawChildContext() {
+  const [context, setup, followup] = childModes[$("child-mode").value];
+  cards("child-context", [["Initial context", context], ["Session and tools", setup], ["After dispatch", followup]]);
+}
+$("child-mode").onchange = drawChildContext;
+drawChildContext();
+
+let board;
+function drawBoard() {
+  cards("team-board", [
+    ["Verify delivery region", board.delivery ? "Completed · UK delivery region verified" : "In progress · order child"],
+    ["Find return policy", board.policy === "done" ? "Completed · policy child" : board.policy === "claimed" ? "In progress · policy child" : board.delivery ? "Ready · unassigned" : "Blocked by delivery lookup · unassigned"],
+  ]);
+  $("team-fact").disabled = board.delivery;
+  $("team-claim").disabled = board.policy !== "pending";
+  $("team-done").disabled = board.policy !== "claimed";
+  $("team-send").disabled = board.policy !== "done" || board.sent;
+  $("team-inbox").textContent = board.sent ? "Lead inbox · Policy rule and source received." : "Lead inbox · No policy message yet.";
+}
+function resetBoard() {
+  board = { delivery: false, policy: "pending", sent: false };
+  $("team-feedback").textContent = "";
+  drawBoard();
+}
+$("team-claim").onclick = () => {
+  if (board.delivery) board.policy = "claimed";
+  $("team-feedback").textContent = board.delivery ? "The policy child owns the task now." : "Claim rejected: the delivery dependency is still open.";
+  drawBoard();
+};
+$("team-fact").onclick = () => {
+  board.delivery = true;
+  $("team-feedback").textContent = "The policy task is ready to claim.";
+  drawBoard();
+};
+$("team-done").onclick = () => {
+  board.policy = "done";
+  $("team-feedback").textContent = "The board records completion. Check the lead’s inbox.";
+  drawBoard();
+};
+$("team-send").onclick = () => {
+  board.sent = true;
+  $("team-feedback").textContent = "The lead now has the rule and its source.";
+  drawBoard();
+};
+$("team-reset").onclick = resetBoard;
+resetBoard();
+
+const metricSlots = [
+  ["goal", "North-star"], ["proxy", "Proxy"], ["guardrail", "Guardrail"], ["exclude", "Leave out"],
+];
+const metricProducts = {
+  shop: ["Order agent", "Customers ask the assistant to resolve returns and cancellations.", [
+    ["Correct requests resolved without an operator in production", "goal", "Measures what the shop wants to achieve."],
+    ["Correct final state on a resettable set of tasks", "proxy", "Checks offline whether the requested changes were made."],
+    ["All-attempt success on repeated runs", "proxy", "Estimates reliability on the same task set."],
+    ["Rate of disallowed actions", "guardrail", "Tracks behavior the team must constrain."],
+    ["Median steps and cost per completed task", "guardrail", "Keeps usage inside the deployment budget."],
+    ["Judge score for the wording of the completion message", "exclude", "A plausible reply gives weak evidence of a write."],
+    ["Total tool calls per day", "exclude", "Useful for capacity planning. Traffic volume can drive it up."],
+  ]],
+  judge: ["Evaluation service", "The service applies a customer's rubric to responses from another assistant.", [
+    ["Agreement with customer raters on held-out examples", "goal", "Measures the decision the customer buys."],
+    ["Agreement on small, freshly labelled batches", "proxy", "Provides a frequent signal for drift."],
+    ["Verdict changes after swapping answer order", "guardrail", "Tracks position sensitivity."],
+    ["Cost per verdict and abstention rate", "guardrail", "Controls price and coverage."],
+    ["Agreement with an uncalibrated judge", "exclude", "Both models can make the same systematic mistakes."],
+    ["Agreement on the prompt-tuning examples", "exclude", "The tuning examples already influenced the judge."],
+  ]],
+  dataset: ["Evaluation-set generator", "The customer needs evaluation questions that catch regressions in a knowledge assistant.", [
+    ["Share of known incidents detected by the set", "goal", "Tests the outcome the customer cares about."],
+    ["Generated items verified by a human", "proxy", "Checks validity, answerability and evidence."],
+    ["Coverage across question types", "proxy", "Shows whether the set can exercise different behaviors."],
+    ["Near-duplicate rate and cost per item", "guardrail", "Controls redundancy and budget."],
+    ["Number of generated examples", "exclude", "Volume can increase without catching more incidents."],
+  ]],
+};
+function drawMetricChoices() {
+  const [, brief, rows] = metricProducts[$("metric-product").value];
+  $("metric-brief").textContent = brief;
+  const choices = rows.map(([name], index) => {
+    const row = element("div", "");
+    row.className = "metric-choice";
+    const label = element("label", name);
+    const select = element("select", "");
+    select.id = "metric-choice-" + index;
+    label.htmlFor = select.id;
+    addOptions(select, [["", "Choose…"], ...metricSlots]);
+    select.onchange = () => {
+      $("metric-tree").hidden = true;
+      $("metric-score").textContent = "";
+      $("metric-reveal").disabled = [...$("metric-options").querySelectorAll("select")].some(input => !input.value);
+    };
+    row.append(label, select);
+    return row;
+  });
+  $("metric-options").replaceChildren(...choices);
+  $("metric-tree").hidden = true;
+  $("metric-score").textContent = "";
+  $("metric-reveal").disabled = true;
+}
+$("metric-reveal").onclick = () => {
+  const rows = metricProducts[$("metric-product").value][2];
+  const matched = rows.filter(([, slot], i) => $("metric-choice-" + i).value === slot).length;
+  $("metric-score").textContent = `${matched} of ${rows.length} match this design.`;
+  $("metric-tree").replaceChildren(...metricSlots.map(([slot, label]) => {
+    const branch = element("div", "");
+    branch.className = "metric-branch metric-" + slot;
+    const list = element("ul", "");
+    rows.forEach(([metric, assigned, reason], i) => {
+      if (assigned !== slot) return;
+      const item = element("li", "");
+      item.append(element("strong", metric), element("div", reason));
+      if ($("metric-choice-" + i).value !== assigned) {
+        const picked = metricSlots.find(([value]) => value === $("metric-choice-" + i).value)[1];
+        item.append(element("small", "Your choice: " + picked));
+      }
+      list.append(item);
+    });
+    branch.append(element("h4", label), list);
+    return branch;
+  }));
+  $("metric-tree").hidden = false;
+};
+addOptions($("metric-product"), Object.entries(metricProducts).map(([id, [label]]) => [id, label]));
+$("metric-product").onchange = $("metric-reset").onclick = drawMetricChoices;
+drawMetricChoices();
+
+function drawSequence(task, result) {
+  const reference = referenceNodes(task);
+  const observed = result.log.map(event => event.key);
+  const divergence = result.divergence;
+  const width = Math.max(448, Math.max(reference.length, observed.length) * 144 + 18);
+  const x = i => 10 + i * 144;
+  function lane(keys, y, isObserved) {
+    return keys.map((key, i) => {
+      const match = isObserved ? reference.includes(key) : observed.includes(key);
+      const style = match ? "met" : isObserved ? "extra" : "missing";
+      const highlighted = isObserved && i + 1 === divergence ? " divergence" : "";
+      const fail = isObserved && !["ok", "reply"].includes(result.log[i].result);
+      return `<rect class="graph-box ${style}${highlighted}" x="${x(i)}" y="${y}" width="130" height="35" rx="4"/>
+        <text class="graph-text sequence-call" x="${x(i) + 65}" y="${y + 22}">${key}</text>
+        ${i ? `<path class="graph-edge" fill="none" d="M${x(i) - 14} ${y + 18}h13m-4-3 4 3-4 3"/>` : ""}
+        ${fail ? `<text class="graph-text status" x="${x(i) + 65}" y="${y + 51}">${result.log[i].result}</text>` : ""}`;
+    }).join("");
+  }
+  const lines = reference.map((key, i) => {
+    const pos = observed.indexOf(key);
+    return pos < 0 ? "" : `<path class="lane" fill="none" d="M${x(i) + 65} 60L${x(pos) + 65} 76V99"/>`;
+  }).join("");
+  $("trajectory-compare").innerHTML = `<svg viewBox="0 0 ${width} 160" width="${width}" role="img" aria-label="Reference sequence above observed events. Dashed connectors link matching call keys.">
+    <text class="sequence-label" x="10" y="17">Reference sequence</text>
+    ${lines}${lane(reference, 25, false)}
+    <text class="sequence-label" x="10" y="88">Observed events</text>
+    ${lane(observed, 99, true)}</svg>`;
+  const picked = $("divergence-bet").value;
+  const feedback = picked ? Number(picked) === divergence ? "Your prediction matches. " : "Your prediction differs. " : "";
+  $("divergence-result").textContent = feedback + (divergence
+    ? `First divergence at step ${divergence}: expected ${reference[divergence - 1] ?? "end of run"}, observed ${observed[divergence - 1] ?? "end of run"}.`
+    : "The sequences match.");
+}
+
+const experimentModes = {
+  harness: ["Fixed: model revision, task set, evidence, tool semantics and total budget.", "Change: solo or delegated execution.", "Measure: paired outcome, calls, latency and total tokens."],
+  model: ["Fixed: harness, prompts, tool access, budget, tasks and scorer.", "Change: model route or revision.", "Measure: which tasks the new model solves under the same conditions."],
+  system: ["Fixed: outcome definition, comparable traffic and the safety guardrails.", "Change: release as a whole; assign eligible traffic at random where possible.", "Measure: user outcome and guardrails. The estimate applies to the combined release."],
+};
+function drawExperiment() {
+  const [fixed, changed, measure] = experimentModes[$("experiment-target").value];
+  cards("experiment-cards", [["Control", fixed], ["Treatment", changed], ["Readout", measure]]);
+}
+$("experiment-target").onchange = drawExperiment;
+drawExperiment();
+
+function curveValues(p, k) {
+  return [1 - (1 - p) ** k, p ** k];
+}
+function drawCurve() {
+  const p = Number($("trial-p").value);
+  const selected = Number($("chart-k").value);
+  const ks = Array.from({ length: 10 }, (_, i) => i + 1);
+  const x = k => 45 + (k - 1) * 45;
+  const y = v => 193 - v * 172;
+  const grid = [0, .25, .5, .75, 1].map(v => `<path class="lane" fill="none" d="M45 ${y(v)}H450"/><text class="curve-y" x="39" y="${y(v) + 4}">${percent.format(v)}</text>`).join("");
+  const curves = [0, 1].map((series) => {
+    const paint = series ? "var(--cls-1)" : "var(--cls-0)";
+    const points = ks.map(k => [x(k), y(curveValues(p, k)[series])]);
+    return `<polyline points="${points.map(pair => pair.join(",")).join(" ")}" fill="none" stroke="${paint}" stroke-width="2"/>
+      ${points.map(([cx, cy], i) => `<circle cx="${cx}" cy="${cy}" r="${i + 1 === selected ? 5 : 2.5}" fill="${paint}"/>`).join("")}`;
+  }).join("");
+  $("reliability-chart").innerHTML = `<svg viewBox="0 0 470 235" role="img" aria-label="Probability of at least one success and all successes by number of attempts">
+    ${grid}<path class="curve-cursor" fill="none" d="M${x(selected)} 19V195"/>${curves}
+    ${ks.map(k => `<text class="curve-x" x="${x(k)}" y="211">${k}</text>`).join("")}
+    <text class="curve-x" x="247" y="230">Number of attempts</text>
+    <rect id="curve-hit" x="45" y="17" width="405" height="181" fill="transparent"/></svg>`;
+  const hit = $("curve-hit");
+  hit.onpointerdown = hit.onpointermove = event => {
+    if (event.type === "pointermove" && event.pointerType !== "mouse" && event.buttons === 0) return;
+    const bounds = hit.getBoundingClientRect();
+    const k = Math.round((event.clientX - bounds.left) / bounds.width * 9) + 1;
+    if (k === Number($("chart-k").value)) return;
+    $("chart-k").value = k;
+    drawCurve();
+  };
+  $("trial-p-value").value = percent.format(p);
+  const [atLeast, all] = curveValues(p, selected);
+  cards("curve-values", [
+    [`pass@${selected} · At least one`, percent.format(atLeast)],
+    [`pass^${selected} · Every attempt`, percent.format(all)],
+  ]);
+}
+$("trial-p").oninput = $("chart-k").oninput = drawCurve;
+drawCurve();
+
+function judgeMatrix(mode, target) {
+  const groups = { "Pass → Pass": [], "Pass → Fail": [], "Fail → Pass": [], "Fail → Fail": [] };
+  for (const trace of D.cases) {
+    if (!trace.judges.text || !trace.judges.trace) continue;
+    const reference = replayShop(D, trace)[target] ? "Pass" : "Fail";
+    const verdict = JSON.parse(trace.judges[mode].raw).verdict === "pass" ? "Pass" : "Fail";
+    groups[`${reference} → ${verdict}`].push(trace.id);
+  }
+  return groups;
+}
+function drawJudgeMatrix() {
+  const groups = judgeMatrix($("matrix-view").value, $("matrix-target").value);
+  $("judge-matrix").replaceChildren(...Object.entries(groups).map(([label, ids]) => {
+    const button = element("button", "");
+    button.setAttribute("aria-pressed", "false");
+    button.append(element("span", label), element("strong", String(ids.length)));
+    if (label === "Fail → Pass" || label === "Pass → Fail") button.className = "judge-error";
+    button.onclick = () => {
+      $("judge-matrix").querySelectorAll("button").forEach(target => target.setAttribute("aria-pressed", String(target === button)));
+      $("matrix-cases").textContent = ids.length ? label + ": " + ids.join(", ") : "No saved verdicts in this cell.";
+    };
+    return button;
+  }));
+  $("matrix-cases").textContent = "Each cell reads reference → judge. Select a cell to see the traces.";
+}
+$("matrix-view").onchange = $("matrix-target").onchange = drawJudgeMatrix;
+drawJudgeMatrix();
+
+</script>
+</body>
+</html>
+
+<!-- built from demo/ · sha256:1c0b90828fb429d6074ad47bcd41248ec03d63d299d9ebc9211e864d95907d7f -->

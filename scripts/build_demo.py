@@ -124,10 +124,15 @@ def build(week, artifact=None, force=False):
     wd = os.path.join(ROOT, week)
     num = week[4:6]
     demo = os.path.join(wd, "demo")
-    head = make_head(read(os.path.join(demo, "head.html")), os.path.join(demo, "week.css"))
+    head_path = os.path.join(demo, "head.html")
+    has_lecture = os.path.isdir(os.path.join(demo, "lecture"))
     data_path = os.path.join(wd, "artifacts", "demo_data.json")
-    out = []
-    if os.path.exists(data_path):
+    check = os.path.join(demo, "check_yourself.html")
+    has_data = os.path.exists(data_path)
+    has_check = os.path.exists(check)
+    if has_data or has_check:
+        head = make_head(read(head_path), os.path.join(demo, "week.css"))
+    if has_data:
         chunks = demo_text.load_chunks(os.path.join(demo, "text"))
         body, used = demo_text.place(read(os.path.join(demo, "body.html")), chunks)
         body = "\n".join([
@@ -139,16 +144,15 @@ def build(week, artifact=None, force=False):
         write(os.path.join(demo, f"week{num}_demo.html"), standalone(head, body), force)
         if artifact is not None:
             write(artifact or os.path.join(TMP, f"week{num}", "artifact.html"), head + "\n" + body, force=True)
-    else:
+    elif os.path.exists(head_path) or not has_lecture:
         print(f"{week}: no artifacts/demo_data.json — run export_demo_data.py first; skipping the demo page")
-    check = os.path.join(demo, "check_yourself.html")
-    if os.path.exists(check):
+    if has_check:
         body = read(check)
         write(os.path.join(demo, f"week{num}_check_yourself.html"), standalone(head, body, "Check Yourself"), force)
         if artifact is not None:
             check_head = re.sub(r"<title>.*?</title>", "<title>Check Yourself</title>", head, count=1)
             write(os.path.join(TMP, f"week{num}", "check_yourself_artifact.html"), check_head + "\n" + body, force=True)
-    if os.path.isdir(os.path.join(demo, "lecture")):
+    if has_lecture:
         build_lecture(week, wd, num, artifact, force)
 
 

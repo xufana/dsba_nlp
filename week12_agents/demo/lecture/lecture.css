@@ -1,0 +1,157 @@
+.prose.slide { font-size: 21px; line-height: 1.45; }
+.prose.guardrail-prompt, .qz[data-q="q-valid-call"] { padding: clamp(14px, 2.4vw, 22px); border-radius: 6px; }
+.prose.guardrail-prompt {
+  margin: 18px 0 12px;
+  border: 1px solid color-mix(in srgb, var(--cls-1) 42%, var(--rule));
+  border-left: 4px solid var(--cls-1);
+  background: color-mix(in srgb, var(--cls-1) 10%, var(--panel));
+}
+.guardrail-prompt p { margin: 0; }
+.guardrail-prompt p + p { margin-top: 8px; }
+.qz[data-q="q-valid-call"] {
+  border: 1px solid color-mix(in srgb, var(--cls-3) 50%, var(--rule));
+  border-left: 4px solid var(--cls-3);
+  background: color-mix(in srgb, var(--cls-3) 6%, var(--panel));
+}
+.qz[data-q="q-valid-call"] .qz-q strong { font-weight: 700; }
+details.more { margin: 4px 0 18px; }
+details.more > summary { cursor: pointer; color: var(--ink-2); font: 14px var(--mono); padding: 6px 0; }
+details.more > .prose { margin: 6px 0 0; padding-left: 14px; border-left: 2px solid var(--rule); }
+.kettle-note img { display: block; width: min(100%, 560px); height: auto; margin-top: 6px; border-radius: 4px; }
+.agent-controls { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.agent-controls button[aria-pressed="true"] { border-color: var(--cls-1); background: color-mix(in srgb, var(--cls-1) 18%, var(--panel)); color: var(--ink); }
+.agent-view p { margin: 0 0 10px; }
+.agent-view pre { font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 23rem; }
+.agent-view pre code { font: inherit; }
+.agent-payload { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; gap: 12px; }
+.agent-json-key { color: var(--cls-3); background: color-mix(in srgb, var(--cls-3) 11%, var(--panel-sunk)); border-radius: 2px; font-weight: 600; }
+.agent-json-notes { display: grid; gap: 4px; margin: 0; }
+.agent-json-notes div { border-left: 2px solid var(--rule-strong); padding: 3px 8px; border-radius: 2px; }
+.agent-json-notes dt { color: var(--cls-3); font: 600 13px var(--mono); overflow-wrap: anywhere; }
+.agent-json-notes dd { margin: 2px 0 0; color: var(--ink); font-size: 16px; line-height: 1.4; }
+.agent-json-key:is(.is-hovered, :focus-visible), .agent-json-notes div:is(.is-hovered, .is-focused) {
+  background: color-mix(in srgb, var(--cls-3) 18%, var(--panel));
+  outline: 1px solid var(--cls-3);
+}
+.panel [data-fig] svg.agent-route { max-width: 630px; }
+.agent-route rect { fill: var(--panel-sunk); stroke: var(--rule); }
+.agent-route text { fill: var(--ink); font: 10px var(--mono); }
+.agent-route path { fill: none; stroke: var(--cls-3); stroke-width: 1.4; }
+.agent-route marker path { fill: var(--cls-3); stroke: none; }
+.panel [data-fig] svg.control-flow { max-width: 580px; }
+.control-flow .control-node rect { fill: var(--panel-sunk); stroke: var(--rule-strong); }
+.control-flow .control-model rect { fill: color-mix(in srgb, var(--cls-3) 11%, var(--panel)); stroke: var(--cls-3); }
+.control-flow .control-node text { fill: var(--ink); text-anchor: middle; font: 600 16px var(--display); }
+.control-flow .control-node .control-role { fill: var(--ink-2); font: 12px var(--mono); }
+.control-flow .control-edge-label { fill: var(--ink-2); font: 12px var(--display); }
+.control-flow .control-arrow { stroke: var(--cls-3); stroke-width: 1.5; stroke-linejoin: round; }
+.control-flow .control-timeout { stroke-dasharray: 4 3; }
+.control-flow marker path { fill: var(--cls-3); }
+.control-trace .agent-trace { margin-top: 6px; }
+.control-trace.more, .handoff-payload.more { margin-bottom: 0; }
+.diagram-notes { margin-top: 12px; }
+.diagram-notes p:last-child { margin-bottom: 0; }
+.diagram-notes ul { margin: 0 0 10px; padding-left: 1.2em; }
+.diagram-notes li + li { margin-top: 5px; }
+.panel [data-fig] svg.agent-topology { max-width: 470px; }
+.agent-topology rect { fill: var(--panel-sunk); stroke: var(--rule-strong); }
+.agent-topology text { fill: var(--ink); text-anchor: middle; font: 600 15px var(--display); }
+.agent-topology .topology-label { fill: var(--ink-2); font: 12px var(--display); }
+.agent-topology .topology-arrow { stroke: var(--cls-3); stroke-width: 1.3; stroke-linejoin: round; }
+.agent-topology marker path { fill: var(--cls-3); }
+.agent-topology g:first-of-type rect { fill: color-mix(in srgb, var(--cls-3) 11%, var(--panel)); stroke: var(--cls-3); }
+.panel [data-fig] svg.coordination-sequence { max-width: 650px; }
+.coordination-lane rect { fill: var(--panel-sunk); stroke: var(--rule-strong); }
+.coordination-lane text { fill: var(--ink); text-anchor: middle; font: 600 15px var(--display); }
+.coordination-lane .coordination-role { fill: var(--ink-2); font: 12px var(--display); }
+.coordination-lane line { stroke: var(--rule-strong); stroke-dasharray: 4 3; }
+.coordination-message text {
+  fill: var(--ink); font: 12px var(--display); text-anchor: middle;
+  paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round;
+}
+.coordination-message path { stroke-width: 1.4; }
+.coordination-message.coordination-customer path { stroke: var(--ink-2); }
+.coordination-message.coordination-internal path { stroke: var(--cls-3); }
+#coordination-customer-arrow { fill: var(--ink-2); }
+#coordination-internal-arrow { fill: var(--cls-3); }
+.coordination-mobile { display: none; }
+.context-grid, .memory-kinds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 12px;
+  align-items: start;
+}
+.context-grid h3 { margin: 0 0 8px; }
+.context-window {
+  padding: 12px;
+  border: 1px solid var(--cls-3);
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--cls-3) 6%, var(--panel));
+}
+.context-picks { display: grid; gap: 6px; }
+.context-picks button { padding: 7px 10px; text-align: left; }
+.context-picks strong, .context-picks span { display: block; }
+.context-picks strong { font: 600 13px var(--mono); margin-bottom: 3px; }
+.context-picks button[aria-pressed="true"], .context-actions button[aria-pressed="true"] {
+  border-color: var(--cls-3);
+  background: color-mix(in srgb, var(--cls-3) 16%, var(--panel));
+}
+.context-actions { margin: 10px 0; }
+.context-status:empty { display: none; }
+.context-budget-readout { margin: 14px 0 8px; }
+.context-meter {
+  position: relative; display: flex; height: 23px; border: 1px solid var(--rule-strong);
+  background: var(--panel-sunk); border-radius: 4px; overflow: hidden;
+}
+.context-meter::after {
+  content: ""; position: absolute; inset: 0 auto 0 var(--limit-position);
+  border-left: 2px solid var(--ink);
+}
+.meter-input { background: var(--cls-3); }
+.meter-reserve { background: repeating-linear-gradient(45deg, var(--cls-1) 0 3px, var(--panel-sunk) 3px 6px); }
+.context-numbers { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0; font: 13px var(--mono); }
+.context-numbers [class]::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 5px; background: var(--ink); }
+.context-numbers .meter-key-input::before { background: var(--cls-3); }
+.context-numbers .meter-key-reserve::before { background: var(--cls-1); }
+.context-inspect.more { margin-bottom: 0; }
+.context-example { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; margin: 12px 0; }
+.context-example .prose, .memory-kind { margin: 0; padding: 10px 14px; background: var(--panel); border: 1px solid var(--rule); border-radius: 5px; }
+.context-example .prose p, .memory-kind p { margin: 0; }
+.context-example > span { color: var(--cls-3); }
+.memory-kinds { align-items: stretch; margin: 12px 0; }
+.memory-kind p { font-size: 17px; line-height: 1.4; }
+.memory-kind p + p { margin-top: 6px; }
+.agent-records { display: grid; gap: 6px; margin: 0; }
+.agent-records div, .agent-trace li { border: 1px solid var(--rule); background: var(--panel-sunk); padding: 8px 12px; border-radius: 4px; }
+.agent-records dt, .agent-trace strong { color: var(--ink); font: 500 .85rem var(--mono); }
+.agent-records dd { margin: 2px 0 0; }
+.agent-trace { display: grid; gap: 6px; margin: 0; padding-left: 1.45rem; }
+.agent-trace span { display: block; margin-top: 2px; }
+.agent-trace li::marker { color: var(--ink-2); font-family: var(--mono); }
+.qz[data-q="q-match-call"] .qz-opts { display: none; }
+.call-match-label { margin: 10px 0 4px; font: 500 14px var(--mono); color: var(--ink-2); }
+.call-match-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 8px; }
+.call-match-pair pre, .call-match-result { font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.call-match-pair button { padding: 2px 6px; font: inherit; border-color: var(--cls-3); color: var(--cls-3); }
+.call-match-pair button.right { color: var(--ink); border-color: var(--good); background: color-mix(in srgb, var(--good) 16%, var(--panel-sunk)); }
+.call-match-pair button.wrong { color: var(--ink); border-color: var(--bad); background: color-mix(in srgb, var(--bad) 16%, var(--panel-sunk)); }
+.call-match-blank, .call-match-answer { color: var(--cls-3); font-weight: 600; }
+.call-match-answer, .qz.done .call-match-blank { display: none; }
+.qz.done .call-match-answer { display: inline; }
+@media (max-width: 600px) {
+  .agent-view pre { font-size: 13px; }
+  .agent-payload { grid-template-columns: minmax(0, 1fr); }
+  .call-match-pair pre, .call-match-result { font-size: 13px; }
+  .panel [data-fig] svg.coordination-sequence { display: none; }
+  .coordination-mobile { display: block; }
+  .coordination-roles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0 0 12px; }
+  .coordination-roles div { padding: 6px 8px; border-radius: 4px; background: var(--panel-sunk); }
+  .coordination-roles dt, .coordination-timeline strong { font: 600 13px var(--mono); color: var(--ink); }
+  .coordination-roles dd { margin: 2px 0 0; font-size: 14px; line-height: 1.35; }
+  .coordination-timeline { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0; }
+  .coordination-timeline li { padding: 2px 8px; border-left: 2px solid var(--rule-strong); font-size: 16px; line-height: 1.4; }
+  .coordination-timeline .coordination-internal { border-left-color: var(--cls-3); }
+  .coordination-timeline span { display: block; margin-top: 3px; }
+  .context-example { grid-template-columns: 1fr; gap: 6px; }
+  .context-example > span { justify-self: center; transform: rotate(90deg); }
+}

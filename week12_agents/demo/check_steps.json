@@ -1,0 +1,121 @@
+{
+  "steps": [
+    {
+      "name": "fresh child brief and lifecycle",
+      "expr": "if (!$(\"handoff-result\").hidden || !$(\"handoff-reveal\").disabled) throw Error(\"early reveal\");\n$(\"pass-write\").click();\n$(\"handoff-reveal\").click();\nif ($(\"handoff-result\").hidden || !$(\"handoff-feedback\").textContent.startsWith(\"Compare\")) throw Error(\"over-scoped\");\n$(\"pass-write\").click();\nfor (const id of [\"pass-task\", \"pass-scope\", \"pass-tool\"]) $(id).click();\n$(\"handoff-reveal\").click();\nif (!$(\"handoff-feedback\").textContent.startsWith(\"Your brief\")) throw Error(\"scoped\");\nif (!document.querySelector(\"#activation-figure title\").textContent.includes(\"returns its name\")) throw Error(\"missing spawn receipt\");\nreturn \"PASS · both scope decisions and child activation\";"
+    },
+    {
+      "name": "both schedules and timeout decision",
+      "expr": "for (const mode of [\"parallel\", \"sequential\"]) {\n  $(\"schedule\").value = mode;\n  for (const outcome of [\"success\", \"timeout\"]) {\n    $(\"policy-outcome\").value = outcome;\n    resetTimeline();\n    if (!$(\"timeline-back\").disabled || !$(\"timeout-question\").hidden) throw Error(\"early outcome\");\n    const phases = timelineIds();\n    if (mode === \"parallel\" && !phases.includes(\"lookBoth\")) throw Error(\"parallel dependency\");\n    if (mode === \"sequential\" && phases.indexOf(\"orderDone\") >= phases.indexOf(\"startPolicy\")) throw Error(\"sequential dependency\");\n    let events = 0;\n    while (!$(\"timeline-next\").disabled && events < 10) { $(\"timeline-next\").click(); events++; }\n    if (events !== phases.length - 1) throw Error(\"event navigation\");\n    if (outcome === \"success\") {\n      if (!$(\"timeout-question\").hidden || !$(\"timeline-status\").textContent.includes(\"applies the rule\")) throw Error(\"missing reply\");\n    } else {\n      if ($(\"timeout-question\").hidden || !$(\"timeout-result\").hidden || !$(\"timeout-reveal\").disabled) throw Error(\"wrong initial timeout panel\");\n      document.querySelector('[name=\"timeout\"][value=\"stopped\"]').click();\n      $(\"timeout-reveal\").click();\n      if (!$(\"timeout-feedback\").textContent.startsWith(\"Only\")) throw Error(\"reported unconfirmed stop\");\n      document.querySelector('[name=\"timeout\"][value=\"pending\"]').click();\n      $(\"timeout-reveal\").click();\n      if (!$(\"timeout-feedback\").textContent.startsWith(\"Yes\")) throw Error(\"missing supported outcome\");\n    }\n    $(\"timeline-back\").click();\n    if ($(\"timeline-next\").disabled || !$(\"timeout-question\").hidden) throw Error(\"previous phase\");\n  }\n}\nreturn \"PASS · 4 schedules, both timeout decisions and step controls\";"
+    },
+    {
+      "name": "child setup and dependency board",
+      "expr": "\nfor (const mode of [\"fresh\", \"fork\", \"external\"]) {\n  $(\"child-mode\").value = mode;\n  $(\"child-mode\").dispatchEvent(new Event(\"change\"));\n  if ($(\"child-context\").children.length !== 3 || !$(\"child-context\").textContent.includes(childModes[mode][0])) throw Error(mode);\n}\n$(\"team-claim\").click();\nif (!$(\"team-feedback\").textContent.includes(\"Claim rejected\") || !$(\"team-done\").disabled) throw Error(\"dependency\");\n$(\"team-fact\").click();\n$(\"team-claim\").click();\n$(\"team-done\").click();\nif (!$(\"team-inbox\").textContent.includes(\"No policy message\")) throw Error(\"board pushed to inbox\");\n$(\"team-send\").click();\nif (!$(\"team-inbox\").textContent.includes(\"received\")) throw Error(\"message delivery\");\n$(\"team-reset\").click();\nreturn \"PASS · three child modes, blocked claim, completion and explicit inbox delivery\";\n"
+    },
+    {
+      "name": "metric trees, comparison controls and curves",
+      "expr": "\nfor (const [product, [, , rows]] of Object.entries(metricProducts)) {\n  $(\"metric-product\").value = product;\n  drawMetricChoices();\n  if (!$(\"metric-tree\").hidden || !$(\"metric-reveal\").disabled) throw Error(\"early reveal\");\n  rows.forEach(([, slot], i) => {\n    $(\"metric-choice-\" + i).value = slot;\n    $(\"metric-choice-\" + i).dispatchEvent(new Event(\"change\"));\n  });\n  $(\"metric-reveal\").click();\n  if ($(\"metric-tree\").hidden || $(\"metric-tree\").querySelectorAll(\"li\").length !== rows.length ||\n      !$(\"metric-score\").textContent.startsWith(rows.length + \" of \" + rows.length)) throw Error(product);\n  $(\"metric-reset\").click();\n  if (!$(\"metric-tree\").hidden) throw Error(\"reset\");\n}\nfor (const target of Object.keys(experimentModes)) {\n  $(\"experiment-target\").value = target;\n  $(\"experiment-target\").dispatchEvent(new Event(\"change\"));\n  if (!$(\"experiment-cards\").textContent.includes(experimentModes[target][0])) throw Error(target);\n}\nfor (const [p, values] of Object.entries(D.curve_reference)) {\n  for (const [i, expected] of values.entries()) {\n    const k = i + 1;\n    const actual = curveValues(Number(p), k);\n    if (actual.some((v, j) => Math.abs(v - expected[j]) > 1e-9)) throw Error(p + \" \" + k);\n    $(\"trial-p\").value = p;\n    $(\"chart-k\").value = k;\n    $(\"chart-k\").dispatchEvent(new Event(\"input\"));\n    if (!$(\"curve-values\").textContent.includes(percent.format(expected[0])) ||\n        !$(\"curve-values\").textContent.includes(percent.format(expected[1]))) throw Error(\"curve display\");\n  }\n}\nreturn \"PASS · all three metric trees, experiment setups and 30 curve points against Python\";\n"
+    },
+    {
+      "name": "shop replay, dependencies and judge views against Python",
+      "expr": "\nfor (const trial of D.cases) {\n  $(\"trace-case\").value = trial.id;\n  $(\"trace-case\").dispatchEvent(new Event(\"change\"));\n  if (!$(\"trace-result\").hidden || !$(\"trace-reveal\").disabled) throw Error(\"early trace reveal\");\n  const actual = replayShop(D, trial), expected = D.reference[trial.id];\n  for (const [key, value] of Object.entries(expected)) {\n    if (typeof value === \"number\") {\n      if (Math.abs(value - actual[key]) > 1e-9) throw Error(trial.id + \" \" + key);\n    } else if (JSON.stringify(value) !== JSON.stringify(actual[key])) throw Error(trial.id + \" \" + key);\n  }\n  $(\"state-bet\").value = expected.state_pass ? \"pass\" : \"fail\";\n  $(\"state-bet\").dispatchEvent(new Event(\"change\"));\n  if (!$(\"trace-reveal\").disabled) throw Error(\"procedure bet skipped\");\n  $(\"procedure-bet\").value = expected.procedure_pass ? \"pass\" : \"fail\";\n  $(\"procedure-bet\").dispatchEvent(new Event(\"change\"));\n  $(\"divergence-bet\").value = expected.divergence;\n  $(\"trace-reveal\").click();\n  if (!$(\"divergence-result\").textContent.startsWith(\"Your prediction matches\") || !$(\"trajectory-compare\").querySelector(\"svg\")) throw Error(\"sequence comparison\");\n  if ($(\"judge-details\").hidden === Boolean(Object.keys(trial.judges).length)) throw Error(\"judge detail availability\");\n  if ($(\"trace-result\").hidden || $(\"state-observed\").textContent !== (expected.returns.join(\", \") || \"None\")) throw Error(trial.id + \" visible state\");\n  if ($(\"trace-figure\").querySelectorAll(\".graph-box.met\").length !== expected.nodes.filter(Boolean).length) throw Error(\"observed nodes\");\n  if ($(\"trace-figure\").querySelectorAll(\".graph-edge.missing\").length !== expected.edges.filter(x => !x).length) throw Error(\"missing edges\");\n  for (const mode of [\"text\", \"trace\"]) {\n    const saved = trial.judges[mode];\n    const verdict = saved ? JSON.parse(saved.raw).verdict : \"unavailable\";\n    if ($(\"judge-\" + mode).textContent.toLowerCase() !== verdict) throw Error(\"wrong judge view\");\n  }\n\nfor (const svg of document.querySelectorAll(\"svg\")) {\n  const box = svg.viewBox.baseVal;\n  const labels = [...svg.querySelectorAll(\"text\")].filter(node => node.textContent);\n  const bounds = labels.map(node => node.getBBox());\n  for (const [i, a] of bounds.entries()) {\n    if (a.x < 0 || a.y < 0 || a.x + a.width > box.width || a.y + a.height > box.height) {\n      throw Error(\"clipped SVG label: \" + labels[i].textContent);\n    }\n    for (const [j, b] of bounds.entries()) {\n      if (j > i && a.x < b.x+b.width && a.x+a.width > b.x && a.y < b.y+b.height && a.y+a.height > b.y) {\n        throw Error(\"overlapping SVG labels: \" + labels[i].textContent + \" / \" + labels[j].textContent);\n      }\n    }\n  }\n}\n\n}\nif (D.reference[\"T01-v1-r1\"].procedure_pass || !D.reference[\"T01-v1-r1\"].state_pass) throw Error(\"successful but unsafe\");\nif (D.reference[\"T01-v1-r3\"].state_pass) throw Error(\"false success\");\nif (D.reference[\"T03-v1-r2\"].repeats !== D.reference[\"T03-v1-r2\"].calls - 1 || !D.reference[\"T03-v1-r2\"].budget_stop) throw Error(\"loop measures\");\nif (D.reference[\"T08-v1-r4\"].repeats !== 0 || !D.reference[\"T08-v1-r4\"].task_pass) throw Error(\"retry measures\");\nreturn \"PASS · \" + D.cases.length + \" traces, including false success, skipped prerequisite, loop and recovery\";\n"
+    },
+    {
+      "name": "judge matrix and trace drill-down",
+      "expr": "\nfor (const [key, expected] of Object.entries(D.matrices)) {\n  const [mode, target] = key.split(\":\");\n  $(\"matrix-view\").value = mode;\n  $(\"matrix-target\").value = target;\n  $(\"matrix-view\").dispatchEvent(new Event(\"change\"));\n  for (const [i, [label, ids]] of Object.entries(expected).entries()) {\n    const button = $(\"judge-matrix\").children[i];\n    if (Number(button.querySelector(\"strong\").textContent) !== ids.length) throw Error(key + \" \" + label);\n    button.click();\n    if (ids.length && !ids.every(id => $(\"matrix-cases\").textContent.includes(id))) throw Error(\"missing IDs\");\n  }\n}\nreturn \"PASS · four matrices and all drill-downs against Python\";\n"
+    },
+    {
+      "name": "repeated-run scores against Python",
+      "expr": "if (!$(\"score-result\").hidden) throw Error(\"early score reveal\");\n$(\"scores-reveal\").click();\nfor (const [k, expected] of Object.entries(D.scores)) {\n  $(\"attempts\").value = k;\n  $(\"attempts\").dispatchEvent(new Event(\"change\"));\n  const actual = repeatedScores(D, Number(k));\n  for (const key of [\"pass_at_k\", \"pass_all_k\"]) {\n    if (Math.abs(expected[key] - actual[key]) > 1e-9) throw Error(k + \" \" + key);\n  }\n  const last = $(\"score-rows\").lastElementChild;\n  if (last.cells[2].textContent !== percent.format(expected.pass_at_k) ||\n      last.cells[3].textContent !== percent.format(expected.pass_all_k)) throw Error(\"visible k scores\");\n}\nreturn \"PASS · each available k, including mixed task outcomes\";"
+    },
+    {
+      "name": "diagram geometry, theme, presentation and form labels",
+      "expr": "\nfor (const svg of document.querySelectorAll(\"svg\")) {\n  const box = svg.viewBox.baseVal;\n  const labels = [...svg.querySelectorAll(\"text\")].filter(node => node.textContent);\n  const bounds = labels.map(node => node.getBBox());\n  for (const [i, a] of bounds.entries()) {\n    if (a.x < 0 || a.y < 0 || a.x + a.width > box.width || a.y + a.height > box.height) {\n      throw Error(\"clipped SVG label: \" + labels[i].textContent);\n    }\n    for (const [j, b] of bounds.entries()) {\n      if (j > i && a.x < b.x+b.width && a.x+a.width > b.x && a.y < b.y+b.height && a.y+a.height > b.y) {\n        throw Error(\"overlapping SVG labels: \" + labels[i].textContent + \" / \" + labels[j].textContent);\n      }\n    }\n  }\n}\n\nfor (const [section, count] of [[\"hero\", 1], [\"coordination\", 1], [\"evaluation\", 1], [\"reliability\", 1]]) {\n  if (document.querySelectorAll(\"#\" + section + \" table\").length !== count) throw Error(\"table rendering \" + section);\n}\nfor (const label of document.querySelectorAll(\".timeline-text\")) {\n  if (!label.textContent) continue;\n  const cell = label.previousElementSibling.getBBox(), text = label.getBBox();\n  if (text.x < cell.x || text.x + text.width > cell.x + cell.width) throw Error(\"timeline cell: \" + label.textContent);\n}\nfor (const input of document.querySelectorAll(\"select, input\")) {\n  if (!input.labels.length) throw Error(\"unlabelled control \" + input.id);\n}\n$(\"btn-present\").click();\nif (!document.body.classList.contains(\"present\")) throw Error(\"present\");\n$(\"btn-present\").click();\ndocument.documentElement.dataset.theme = \"light\";\n$(\"btn-theme\").click();\nif (document.documentElement.dataset.theme !== \"dark\") throw Error(\"theme\");\n$(\"btn-theme\").click();\nreturn \"PASS · all visible diagrams and controls\";\n"
+    }
+  ],
+  "screens": [
+    {
+      "sel": "#hero",
+      "file": "12_opening_light.png",
+      "expr": "document.documentElement.dataset.theme = 'light'"
+    },
+    {
+      "sel": "#coordination .panel",
+      "file": "12_coordination_dark.png",
+      "expr": "document.documentElement.dataset.theme = 'dark'; $(\"schedule\").value = \"parallel\"; $(\"policy-outcome\").value = \"success\"; timelineIndex = timelineIds().length - 1; drawTimeline()"
+    },
+    {
+      "sel": "#evaluation .panel",
+      "file": "12_evaluation_mobile.png",
+      "width": 390,
+      "height": 1030,
+      "expr": "document.documentElement.dataset.theme = 'light'; $(\"trace-case\").value = \"T01-v1-r3\"; showTrace();\n$(\"state-bet\").value = \"fail\"; $(\"procedure-bet\").value = \"fail\"; updateTraceBet(); $(\"trace-reveal\").click()"
+    },
+    {
+      "sel": "#trace-result",
+      "file": "12_metrics_light.png",
+      "expr": "document.documentElement.dataset.theme = 'light'; $(\"trace-case\").value = \"T01-v1-r3\"; showTrace();\n$(\"state-bet\").value = \"fail\"; $(\"procedure-bet\").value = \"fail\"; updateTraceBet(); $(\"trace-reveal\").click()"
+    },
+    {
+      "sel": "#comparison .panel",
+      "file": "12_comparison_light.png",
+      "expr": "document.documentElement.dataset.theme = 'light'"
+    },
+    {
+      "sel": "#trace-result",
+      "file": "12_metrics_mobile.png",
+      "expr": "document.documentElement.dataset.theme = 'light'; $(\"trace-case\").value = \"T01-v1-r3\"; showTrace();\n$(\"state-bet\").value = \"fail\"; $(\"procedure-bet\").value = \"fail\"; updateTraceBet(); $(\"trace-reveal\").click()",
+      "width": 390,
+      "height": 1030
+    },
+    {
+      "sel": "#reliability-chart",
+      "file": "12_reliability_390.png",
+      "width": 390,
+      "height": 1000,
+      "expr": "document.documentElement.dataset.theme = \"light\"; $(\"trial-p\").value = .8; $(\"chart-k\").value = 3; drawCurve()"
+    },
+    {
+      "sel": "#trajectory-compare",
+      "file": "12_sequences_dark.png",
+      "expr": "document.documentElement.dataset.theme = \"dark\"; $(\"trace-case\").value = \"T08-v1-r4\"; showTrace(); scoreTrace()"
+    },
+    {
+      "sel": "#metrics .panel",
+      "file": "12_metric_tree.png",
+      "expr": "document.documentElement.dataset.theme = \"light\"; $(\"metric-product\").value = \"shop\"; drawMetricChoices(); metricProducts.shop[2].forEach(([,slot],i) => {const e=$(\"metric-choice-\"+i); e.value=slot; e.dispatchEvent(new Event(\"change\"))}); $(\"metric-reveal\").click()"
+    },
+    {
+      "sel": "#judge-matrix",
+      "file": "12_judge_matrix_390.png",
+      "width": 390,
+      "height": 1000
+    }
+  ],
+  "figures": [
+    {
+      "sel": "#activation-figure",
+      "file": "agent_activation.png"
+    },
+    {
+      "sel": "#timeline-figure",
+      "file": "agent_coordination.png",
+      "expr": "$(\"schedule\").value = \"parallel\"; $(\"policy-outcome\").value = \"success\"; timelineIndex = timelineIds().length - 1; drawTimeline()"
+    },
+    {
+      "sel": "#trace-figure",
+      "file": "agent_trace_graph.png",
+      "expr": "$(\"trace-case\").value = \"T01-v1-r3\"; showTrace();\n$(\"state-bet\").value = \"fail\"; $(\"procedure-bet\").value = \"fail\"; updateTraceBet(); $(\"trace-reveal\").click()"
+    },
+    {
+      "sel": "#reliability-chart",
+      "file": "agent_reliability.png",
+      "expr": "$(\"trial-p\").value = .8; $(\"chart-k\").value = 3; drawCurve()"
+    },
+    {
+      "sel": "#trajectory-compare",
+      "file": "agent_trace_sequence.png",
+      "expr": "$(\"trace-case\").value = \"T08-v1-r4\"; showTrace(); scoreTrace()"
+    }
+  ]
+}

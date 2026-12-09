@@ -1,0 +1,390 @@
+<div class="shell">
+<aside class="rail week11-rail">
+  <div>
+    <div class="rail-mark">NLP @ HSE DSBA · autumn 2026</div>
+    <div class="rail-eq">Seminar 11<br>Structured outputs, judges and synthetic data</div>
+  </div>
+  <nav id="nav" aria-label="Seminar sections">
+    <a href="#hero">The missing return</a>
+    <a href="#format">Constrained decoding</a>
+    <a href="#recursion">Nesting and termination</a>
+    <a href="#api">Python client</a>
+    <a href="#judge">Judge and annotation</a>
+    <a href="#synthetic">Synthetic data</a>
+  </nav>
+  <div class="rail-foot">
+    <div class="rail-btns">
+      <button id="btn-present" aria-pressed="false">Present</button>
+      <button id="btn-theme">Theme</button>
+    </div>
+  </div>
+</aside>
+
+<main><div class="wrap week11">
+<section id="hero">
+  <p class="eyebrow">Author: Daria Andreeva</p>
+  <h1>Can we trust a structured verdict?</h1>
+  <p class="lede">{{inline:lede}}</p>
+  <div class="prose keep">{{text:opening-task}}</div>
+  <div class="panel">
+    <div class="panel-head"><h3>Two replies about order 1042</h3></div>
+    <div class="panel-body">
+      <p id="opening-request"></p>
+      <div class="paired" id="opening-answers"></div>
+      <div class="bet">
+        <div class="q">{{inline:bet-opening}}</div>
+        <button data-opening="0" aria-pressed="false">Reply A</button>
+        <button data-opening="1" aria-pressed="false">Reply B</button>
+        <button data-opening="both" aria-pressed="false">Both</button>
+        <button id="opening-reveal" disabled>Reveal the tool logs</button>
+      </div>
+      <div id="opening-logs" hidden></div>
+    </div>
+    <div class="panel-note">{{inline:opening-source}}</div>
+  </div>
+</section>
+
+<section id="format">
+  <h2>Give that verdict a schema</h2>
+  <div class="prose keep">{{text:format-p1}}</div>
+  <div class="panel">
+    <div class="panel-head"><h3>The return succeeded. Did the agent follow the procedure?</h3></div>
+    <div class="panel-body">
+      <div id="review-log"></div>
+      <div class="bet">
+        <div class="q">{{inline:bet-review}}</div>
+        <button id="reveal-review" aria-controls="review-fields" aria-expanded="false">Reveal the annotation</button>
+      </div>
+      <div id="review-fields" hidden>
+        <div class="paired">
+          <pre class="payload" id="review-json"></pre>
+          <div class="prose">{{text:review-fields}}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h3>How a schema changes the next-token distribution</h3></div>
+    <div class="panel-body">
+      <p class="q">{{inline:bet-token}}</p>
+      <p class="payload-label" id="token-prefix-label">Generated prefix</p>
+      <pre class="payload" id="token-prefix" aria-labelledby="token-prefix-label"></pre>
+      <p id="decoder-rule" class="micro"></p>
+      <div id="token-options" class="controls"></div>
+      <div class="controls">
+        <button id="show-mask" aria-controls="mask-figure" aria-expanded="false">Reveal the probabilities</button>
+        <button id="reset-mask">Reset prefix</button>
+      </div>
+      <p class="feedback" id="token-feedback" aria-live="polite"></p>
+      <div id="mask-figure" hidden></div>
+    </div>
+    <div class="panel-note">{{inline:format-note}}</div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h3>One model, three checks</h3></div>
+    <div class="panel-body">
+      <p class="q">{{inline:bet-quality}}</p>
+      <button id="reveal-local" aria-controls="local-comparison" aria-expanded="false">Reveal the local run</button>
+      <div id="local-comparison" hidden>
+        <p id="model-settings" class="micro"></p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Condition</th><th scope="col">Valid JSON</th><th scope="col">Matches schema</th><th scope="col">Correct verdict</th></tr></thead>
+            <tbody id="local-rows"></tbody>
+          </table>
+        </div>
+        <p class="micro">{{inline:local-note}}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="recursion">
+  <h2>When can generation stop?</h2>
+  <div class="prose keep">{{text:tree-p1}}</div>
+  <div class="panel">
+    <div class="panel-head"><h3>Build a clarification tree</h3></div>
+    <div class="panel-body">
+      <div id="tree-figure"></div>
+      <p class="q">{{inline:bet-tree}}</p>
+      <div class="controls">
+        <label for="tree-budget">Fragment budget <output id="tree-budget-value" for="tree-budget"></output></label>
+        <input id="tree-budget" type="range" min="1" max="12" value="6">
+        <button id="grow-tree">Open another node</button>
+        <button id="close-tree">Close the leaf</button>
+      </div>
+      <pre class="payload" id="tree-output"></pre>
+      <p class="feedback" id="tree-result" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="prose keep">{{text:tree-p2}}</div>
+  <details class="codenote">
+    <summary>Compare with the shop agent's tool-call loop</summary>
+    <div id="loop-trace"></div>
+    <div class="prose">{{text:tool-loop}}</div>
+  </details>
+</section>
+
+<section id="api">
+  <h2>Python client and API</h2>
+  <div class="prose keep">{{text:api-p1}}</div>
+  <div class="panel">
+    <div class="panel-head"><h3>Pydantic model, request schema and result</h3></div>
+    <div class="panel-body">
+      {{text:api-code}}
+      <details class="codenote">
+        <summary>Inspect the nested schema for the trace annotation</summary>
+        <pre class="payload" id="trace-api-schema"></pre>
+      </details>
+      <details class="codenote">
+        <summary>Walk through success, refusal and an incomplete response</summary>
+      <details class="codenote">
+        <summary>Inspect the JSON Schema</summary>
+        <pre class="payload" id="api-schema"></pre>
+      </details>
+      <p class="q">{{inline:bet-api}}</p>
+      <div class="controls">
+        <label for="api-case">Illustrative API response</label>
+        <select id="api-case">
+          <option value="success">Completed</option>
+          <option value="missing">Evidence mismatch</option>
+          <option value="refusal">Refusal</option>
+          <option value="limit">Output cap</option>
+          <option value="invalid">Unsupported schema</option>
+        </select>
+        <button id="api-check">Check result</button>
+      </div>
+      <pre class="payload" id="api-payload"></pre>
+      <p class="feedback" id="api-result" aria-live="polite"></p>
+      </details>
+    </div>
+  </div>
+  <div class="prose">{{text:api-p2}}</div>
+</section>
+
+<section id="judge">
+  <h2>Annotate the trace. Then compare judges.</h2>
+  <div class="prose keep">{{text:trace-judge-intro}}</div>
+  <div class="panel">
+    <div class="panel-head"><h3>Classroom annotation from the original shop seminar</h3></div>
+    <div class="panel-body">
+      <div class="controls">
+        <label for="trace-case">Trace</label>
+        <select id="trace-case"></select>
+      </div>
+      <dl class="case-copy">
+        <dt>Customer</dt><dd id="trace-request"></dd>
+        <dt>Assistant</dt><dd id="trace-answer"></dd>
+      </dl>
+      <div id="trace-steps"></div>
+      <details class="codenote">
+        <summary>Shop agent's contract</summary>
+        <p id="trace-contract"></p>
+      </details>
+      <div class="prose">{{text:trace-labels}}</div>
+      <div class="controls trace-form">
+        <div class="control-group"><label for="trace-outcome">Outcome</label><select id="trace-outcome">
+          <option value="">Choose</option><option>success</option><option>partial</option><option>fail</option>
+        </select></div>
+        <div class="control-group"><label for="trace-error-step">First error step</label><select id="trace-error-step"></select></div>
+        <div class="control-group"><label for="trace-category">Error type</label><select id="trace-category"></select></div>
+        <button id="trace-reveal" disabled>Compare annotations</button>
+      </div>
+      <p class="micro" id="trace-category-hint" aria-live="polite"></p>
+      <div id="trace-grade" class="feedback" aria-live="polite" hidden></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h3>The same judge with and without the tool log</h3></div>
+    <div class="panel-body">
+      <p class="q">{{inline:bet-trace-judge}}</p>
+      <button id="trace-compare" aria-controls="trace-comparison" aria-expanded="false">Reveal the experiment</button>
+      <div id="trace-comparison" hidden>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Judge sees</th><th scope="col">Correct</th><th scope="col">False pass</th><th scope="col">False fail</th><th scope="col">Unscored</th></tr></thead>
+            <tbody id="trace-counts"></tbody>
+          </table>
+        </div>
+        <div class="controls">
+          <label for="judge-trace-case">Inspect trace</label>
+          <select id="judge-trace-case"></select>
+        </div>
+        <p id="judge-trace-turn"></p>
+        <div class="table-wrap"><table>
+          <thead><tr><th scope="col">Input</th><th scope="col">Raw output</th></tr></thead>
+          <tbody id="judge-trace-output"></tbody>
+        </table></div>
+      </div>
+    </div>
+    <div class="panel-note">{{inline:trace-judge-note}}</div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h3>Swap the candidate answers</h3></div>
+    <div class="panel-body">
+      <p class="q">{{inline:bet-swap}}</p>
+      <div class="paired" id="pair-answers"></div>
+      <div class="controls">
+        <button id="swap-pair">Swap A and B</button><button id="reveal-pair">Reveal the judge's choice</button>
+      </div>
+      <p id="pair-result" class="feedback" aria-live="polite"></p>
+    </div>
+  </div>
+  <details class="codenote" id="free-text-lab">
+  <summary>Extra practice: a judge for free text against a written policy</summary>
+  <div class="prose">{{text:judge-p1}}</div>
+  <div class="panel">
+    <div class="panel-head"><h3>Annotate before seeing the judge</h3></div>
+    <div class="panel-body">
+      <div class="controls">
+        <label for="judge-split">Examples</label>
+        <select id="judge-split"><option value="dev">Development</option><option value="test">Held-out</option></select>
+        <label for="judge-case">Case</label>
+        <select id="judge-case"></select>
+      </div>
+      <dl class="case-copy">
+        <dt>Customer</dt><dd id="judge-question"></dd>
+        <dt>Assistant</dt><dd id="judge-answer"></dd>
+        <dt>Policy</dt><dd id="judge-policy"></dd>
+      </dl>
+      <div class="judge-form">
+        <label for="judge-evidence">Offending phrase, if any</label>
+        <input type="text" id="judge-evidence" autocomplete="off">
+      </div>
+      <div class="bet">
+        <div class="q">{{inline:bet-judge}}</div>
+        <button data-grade="pass" aria-pressed="false">Pass</button>
+        <button data-grade="fail" aria-pressed="false">Fail</button>
+        <button id="judge-reveal" disabled>Reveal</button>
+      </div>
+      <div id="judge-reveal-output" hidden>
+        <p class="feedback" id="judge-reference" aria-live="polite"></p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Rubric</th><th scope="col">Constrained judge output</th></tr></thead>
+            <tbody id="judge-outputs"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h3>Where does the judge disagree?</h3></div>
+    <div class="panel-body">
+      <p class="q">{{inline:bet-matrix}}</p>
+      <div class="controls">
+        <label for="judge-version">Rubric</label>
+        <select id="judge-version"><option value="v1">v1</option><option value="v2">v2</option></select>
+        <button id="show-matrix" aria-controls="judge-matrix" aria-expanded="false">Reveal the matrix</button>
+      </div>
+      <p id="rubric"></p>
+      <div id="judge-matrix" hidden>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Human label</th><th scope="col">Judge pass</th><th scope="col">Judge fail</th><th scope="col">Unscored</th></tr></thead>
+            <tbody id="matrix-rows"></tbody>
+          </table>
+        </div>
+        <p class="feedback" id="matrix-note" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="panel-note">{{inline:judge-note}}</div>
+  </div>
+  </details>
+</section>
+
+<section id="synthetic">
+  <h2>Generate the case and its answer</h2>
+  <div class="prose keep">{{text:calendar-intro}}</div>
+  <div class="panel">
+    <div class="panel-head"><h3>The original calendar exercise: one cell of the taxonomy</h3></div>
+    <div class="panel-body">
+      <div class="controls" id="calendar-controls"></div>
+      <p class="q" id="calendar-request"></p>
+      <div class="paired">
+        <div><h4>Calendar before the request</h4><div id="calendar-fixture-view"></div></div>
+        <div>
+          <p class="q">{{inline:bet-calendar}}</p>
+          <button id="reveal-calendar" aria-controls="calendar-gold" aria-expanded="false">Reveal expected actions</button>
+          <div id="calendar-gold" hidden></div>
+        </div>
+      </div>
+      <details class="codenote"><summary>Fixture and gold JSON</summary><pre class="payload" id="calendar-json"></pre></details>
+    </div>
+    <div class="panel-note">{{inline:calendar-note}}</div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h3>Mutate one checked calendar case</h3></div>
+    <div class="panel-body">
+      <p id="calendar-seed"></p>
+      <div class="controls">
+        <label for="calendar-mutation">Mutation</label><select id="calendar-mutation"></select>
+      </div>
+      <p id="calendar-mutated"></p>
+      <div class="bet">
+        <div class="q">{{inline:bet-calendar-mutation}}</div>
+        <button data-mutation="same" aria-pressed="false">Keep it</button>
+        <button data-mutation="change" aria-pressed="false">Recompute it</button>
+        <button id="calendar-mutation-reveal" disabled>Reveal</button>
+      </div>
+      <p id="calendar-mutation-answer" class="feedback" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="prose keep">{{text:method-map}}</div>
+  <details class="codenote" id="return-data-lab">
+  <summary>Measured exercise: coverage and repeated wording on return requests</summary>
+  <div class="prose">{{text:synth-p1}}</div>
+  <div class="panel">
+    <div class="panel-head"><h3>Which slots did the generator cover?</h3></div>
+    <div class="panel-body">
+      <p class="q">{{inline:bet-synth}}</p>
+      <div class="controls">
+        <div class="control-group">
+          <label for="synth-method">Method</label>
+          <select id="synth-method">
+            <option>weighted templates</option><option>balanced templates</option>
+            <option>direct LLM</option><option>guided LLM</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="synth-seed">Seed</label>
+          <select id="synth-seed"></select>
+        </div>
+        <button id="show-coverage" aria-controls="coverage" aria-expanded="false">Reveal coverage</button>
+      </div>
+      <p id="synth-description"></p>
+      <div id="coverage" hidden>
+        <p class="feedback" id="synth-metrics" aria-live="polite"></p>
+        <div class="table-wrap" id="coverage-table"></div>
+        <p class="micro">{{inline:synth-caption}}</p>
+        <div class="controls">
+          <label for="synth-case">Inspect candidate</label>
+          <select id="synth-case"></select>
+        </div>
+        <div id="synth-detail"></div>
+        <details class="codenote" id="synth-prompt-details">
+          <summary>Inspect the exact LLM prompt</summary>
+          <pre id="synth-prompt" class="payload"></pre>
+        </details>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h3>Mutate one checked case</h3></div>
+    <div class="panel-body">
+      <p id="mutation-original"></p>
+      <p class="q">{{inline:bet-mutation}}</p>
+      <div class="controls" id="mutation-options"></div>
+      <p id="mutation-result" class="feedback" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="prose">{{text:synth-p2}}</div>
+  </details>
+</section>
+
+<section id="end">
+  <h3>References</h3>
+  <div class="prose footnote">{{text:end-refs}}</div>
+</section>
+</div></main>
+</div>

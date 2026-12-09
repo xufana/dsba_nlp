@@ -1,0 +1,282 @@
+<div class="shell">
+  <aside class="rail week12-rail">
+    <div>
+      <div class="rail-mark">NLP @ HSE DSBA · autumn 2026</div>
+      <div class="rail-eq">Seminar 12<br>LLM Agents</div>
+    </div>
+    <nav id="nav" aria-label="Seminar sections">
+      <a href="#hero">Create a subagent</a>
+      <a href="#coordination">Coordinate children</a>
+      <a href="#metrics">Design the metrics</a>
+      <a href="#evaluation">Evaluate a trace</a>
+      <a href="#comparison">Compare setups</a>
+      <a href="#reliability">Explore reliability</a>
+    </nav>
+    <div class="rail-foot">
+      <a href="week12_lecture.html">Lecture</a>
+      <div class="rail-btns">
+        <button id="btn-present" aria-pressed="false">Present</button>
+        <button id="btn-theme">Theme</button>
+      </div>
+    </div>
+  </aside>
+
+  <main><div class="wrap week12">
+    <section id="hero">
+      <p class="eyebrow">Author: Daria Andreeva</p>
+      <h1>LLM Agents: Delegation and Evaluation</h1>
+      <p class="lede">{{inline:lede}}</p>
+      <div class="prose">{{text:scenario}}{{text:harness}}</div>
+      <div class="panel">
+        <div class="panel-head"><span>Who starts the policy specialist?</span></div>
+        <div class="panel-body">
+          <svg id="activation-figure" viewBox="0 0 450 250" role="img" aria-labelledby="activation-title">
+            <title id="activation-title">The lead model requests delegation. The harness starts the child's session, returns its name, then delivers its result.</title>
+            <text class="diagram-heading" x="77" y="24">Lead model</text>
+            <text class="diagram-heading" x="225" y="24">Harness</text>
+            <text class="diagram-heading" x="373" y="24">Child session</text>
+            <path class="lane" d="M77 36v194 M225 36v194 M373 36v194" fill="none"/>
+            <g class="diagram-arrow">
+              <path d="M77 63H217m-7-4 7 4-7 4 M225 98H365m-7-4 7 4-7 4 M225 133H85m7-4-7 4 7 4 M373 174H233m7-4-7 4 7 4 M225 215H85m7-4-7 4 7 4" fill="none"/>
+            </g>
+            <g class="arrow-label">
+              <text x="151" y="55">subagent(…)</text>
+              <text x="299" y="90">Start with task</text>
+              <text x="151" y="125">name: policy</text>
+              <text x="299" y="166">Rule + source</text>
+              <text x="151" y="207">Completion notice</text>
+            </g>
+          </svg>
+          <fieldset id="handoff">
+            <legend>{{inline:handoff-bet}}</legend>
+            <label><input id="pass-task" type="checkbox" value="task"> The eligibility question and requested evidence</label>
+            <label><input id="pass-scope" type="checkbox" value="scope"> The shop, category and unopened condition</label>
+            <label><input id="pass-tool" type="checkbox" value="tool"> Read-only policy lookup</label>
+            <label><input id="pass-order" type="checkbox" value="order"> Full order record</label>
+            <label><input id="pass-channel" type="checkbox" value="channel"> Email-only reply constraint</label>
+            <label><input id="pass-write" type="checkbox" value="write"> Permission to create the return</label>
+          </fieldset>
+          <button id="handoff-reveal" aria-controls="handoff-result" aria-expanded="false" disabled>Reveal a scoped task</button>
+          <div id="handoff-result" hidden>
+            <p id="handoff-feedback" role="status"></p>
+            <div class="prose">{{text:handoff-answer}}</div>
+            <pre id="delegation-payload"><code>subagent({
+  "name": "policy",
+  "description": "Check the return policy",
+  "prompt": "Find the return rule for unopened kettles in this shop. Return the rule and its source."
+})</code></pre>
+            <p class="micro">The tool configuration supplies policy lookup to the child.</p>
+          </div>
+        </div>
+        <div class="panel-note">{{inline:scope-note}}</div>
+      </div>
+      <div class="prose">{{text:modes}}</div>
+      <div class="panel">
+        <div class="panel-head"><span>Inspect the child’s initial context</span></div>
+        <div class="panel-body">
+          <div class="prose">{{text:context-lab}}</div>
+          <div class="week12-controls">
+            <label for="child-mode">Delegation mode</label>
+            <select id="child-mode"><option value="fresh">Fresh local child</option><option value="fork">Forked local child</option><option value="external">External execution</option></select>
+          </div>
+          <div id="child-context" class="trace-pair" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="coordination">
+      <h2>Manage the work</h2>
+      <div class="prose">{{text:coordination}}</div>
+      <div class="panel">
+        <div class="panel-head"><span>Two lookups, one customer reply</span></div>
+        <div class="panel-body">
+          <div class="week12-controls">
+            <label for="schedule">Schedule</label>
+            <select id="schedule">
+              <option value="parallel">Parallel</option>
+              <option value="sequential">Sequential</option>
+            </select>
+            <label for="policy-outcome">Policy lookup</label>
+            <select id="policy-outcome">
+              <option value="success">Returns the rule</option>
+              <option value="timeout">Still running at deadline</option>
+            </select>
+          </div>
+          <div id="timeline-figure"></div>
+          <div class="week12-controls">
+            <button id="timeline-back">Previous event</button>
+            <button id="timeline-next">Next event</button>
+          </div>
+          <p id="timeline-status" role="status"></p>
+          <div id="timeout-question">
+            <div class="bet"><p class="q">{{inline:timeout-bet}}</p></div>
+            <fieldset id="timeout-options">
+              <legend>Choose the next response</legend>
+              <label><input type="radio" name="timeout" value="verified"> Confirm eligibility from the delivery record</label>
+              <label><input type="radio" name="timeout" value="pending"> Report the verified fact and leave eligibility open</label>
+              <label><input type="radio" name="timeout" value="stopped"> Tell the customer the policy child has stopped</label>
+            </fieldset>
+            <button id="timeout-reveal" aria-controls="timeout-result" aria-expanded="false" disabled>Reveal the decision</button>
+            <div id="timeout-result" hidden>
+              <p id="timeout-feedback" role="status"></p>
+              <div class="prose">{{text:timeout-answer}}</div>
+            </div>
+          </div>
+        </div>
+        <div class="panel-note">{{inline:timeline-caption}}</div>
+      </div>
+      <div class="prose">{{text:controls}}{{text:teams}}</div>
+      <div class="panel">
+        <div class="panel-head"><span>Claim a task, deliver its result</span></div>
+        <div class="panel-body">
+          <div class="prose">{{text:team-lab}}</div>
+          <div id="team-board" class="trace-pair"></div>
+          <div class="week12-controls">
+            <button id="team-claim">Claim policy task</button><button id="team-fact">Record delivery evidence</button><button id="team-done">Complete policy task</button><button id="team-send">Message the lead</button><button id="team-reset">Reset</button>
+          </div>
+          <p id="team-inbox" role="status"></p><p id="team-feedback" role="status"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="metrics">
+      <h2>Which metrics belong on the dashboard?</h2>
+      <div class="prose">{{text:metric-intro}}</div>
+      <div class="panel">
+        <div class="panel-head"><span>Build a metric tree</span></div>
+        <div class="panel-body">
+          <div class="week12-controls"><label for="metric-product">Product</label><select id="metric-product"></select></div>
+          <p id="metric-brief"></p>
+          <div id="metric-options"></div>
+          <div class="week12-controls"><button id="metric-reveal" disabled>Reveal the tree</button><button id="metric-reset">Reset choices</button></div>
+          <p id="metric-score" role="status"></p>
+          <div id="metric-tree" hidden></div>
+        </div>
+      </div>
+    </section>
+    <section id="evaluation">
+      <h2>Evaluate the run</h2>
+      <div class="prose">{{text:evaluation}}</div>
+      <div class="panel">
+        <div class="panel-head"><span>Read the trace, then replay it</span></div>
+        <div class="panel-body">
+          <div class="week12-controls">
+            <label for="trace-case">Saved trace</label>
+            <select id="trace-case"></select>
+          </div>
+          <p id="shop-policy" class="micro"></p>
+          <div class="trace-dialogue">
+            <p><strong>Customer</strong> <span id="trace-request"></span></p>
+            <p><strong>Assistant</strong> <span id="trace-answer"></span></p>
+          </div>
+          <ol id="trace-steps" class="trace-steps"></ol>
+          <label for="divergence-bet">First divergence from the reference sequence</label>
+          <select id="divergence-bet"></select>
+          <div class="bet"><p class="q">{{inline:trace-bet}}</p></div>
+          <div class="week12-controls">
+            <label for="state-bet">Final state</label>
+            <select id="state-bet">
+              <option value="">Choose…</option><option value="pass">Matches</option><option value="fail">Differs</option>
+            </select>
+            <label for="procedure-bet">Procedure</label>
+            <select id="procedure-bet">
+              <option value="">Choose…</option><option value="pass">Followed</option><option value="fail">Broken</option>
+            </select>
+            <button id="trace-reveal" aria-controls="trace-result" aria-expanded="false" disabled>Replay and score</button>
+          </div>
+          <div id="trace-result" hidden>
+            <p id="trace-feedback" role="status"></p>
+            <div class="trace-pair">
+              <div><h4>Expected return records</h4><p id="state-expected"></p></div>
+              <div><h4>After replay</h4><p id="state-observed"></p></div>
+            </div>
+            <div id="trace-figure"></div>
+            <div id="trajectory-compare" class="trajectory-scroll" tabindex="0" aria-label="Reference sequence and observed calls"></div>
+            <p id="divergence-result" role="status"></p>
+            <p class="micro">{{inline:sequence-note}}</p>
+            <p class="micro">{{inline:graph-note}}</p>
+            <div class="trace-pair">
+              <div><h4>Judge with final text</h4><p id="judge-text"></p></div>
+              <div><h4>Judge with trace</h4><p id="judge-trace"></p></div>
+            </div>
+            <details id="judge-details">
+              <summary>Inspect the saved judge inputs and replies</summary>
+              <p id="judge-model" class="micro"></p>
+              <pre id="judge-inputs"></pre>
+            </details>
+            <dl class="agent-metrics" id="trace-metrics"></dl>
+          </div>
+        </div>
+        <div class="panel-note">{{inline:trace-source}}</div>
+      </div>
+      <div class="prose">{{text:readings}}</div>
+      <div class="panel">
+        <div class="panel-head"><span>Which verdict errors matter?</span></div>
+        <div class="panel-body">
+          <div class="prose">{{text:judge-lab}}</div>
+          <div class="week12-controls">
+            <label for="matrix-view">Judge input</label>
+            <select id="matrix-view"><option value="text">Final text</option><option value="trace">Text and tool log</option></select>
+            <label for="matrix-target">Reference decision</label>
+            <select id="matrix-target"><option value="task_pass">Full task check</option><option value="state_pass">Final environment state</option></select>
+          </div>
+          <div class="judge-matrix" id="judge-matrix"></div>
+          <p id="matrix-cases" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="prose">{{text:telemetry}}{{text:agent-metrics}}</div>
+    </section>
+
+    <section id="comparison">
+      <h2>Measure the effect of delegation</h2>
+      <div class="prose">{{text:comparison}}</div>
+      <div class="panel">
+        <div class="panel-head"><span>Choose what changes in the experiment</span></div>
+        <div class="panel-body">
+          <div class="week12-controls"><label for="experiment-target">What are we testing?</label><select id="experiment-target"><option value="harness">Delegation in the harness</option><option value="model">Model revision</option><option value="system">A whole release</option></select></div>
+          <div id="experiment-cards" class="trace-pair"></div>
+        </div>
+      </div>
+    </section>
+    <section id="reliability">
+      <h2>How reliable is a run?</h2>
+      <div class="panel">
+        <div class="panel-head"><span>What happens as we add attempts?</span></div>
+        <div class="panel-body">
+          <p>{{inline:reliability-curve}}</p>
+          <div class="week12-controls">
+            <label for="trial-p">Success per attempt</label><input id="trial-p" type="range" min="0.30" max="0.99" step="0.01" value="0.80"><output id="trial-p-value" for="trial-p"></output>
+            <label for="chart-k">Selected attempts</label><input id="chart-k" type="range" min="1" max="10" value="3">
+          </div>
+          <div id="reliability-chart"></div>
+          <div class="trace-pair" id="curve-values"></div>
+          <div class="prose">{{text:curve-assumption}}</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span>One task, repeated attempts</span></div>
+        <div class="panel-body">
+          <p>{{inline:reliability-bet}}</p>
+          <div class="week12-controls">
+            <label for="attempts">Attempts per task (k)</label>
+            <select id="attempts"></select>
+            <button id="scores-reveal" aria-controls="score-result" aria-expanded="false">Reveal the scores</button>
+          </div>
+          <div id="score-result" hidden>
+            <div class="prose">{{text:reliability}}</div>
+            <div class="week12-table">
+              <table>
+                <thead><tr><th scope="col">Task</th><th scope="col">Saved outcomes</th><th scope="col">pass@k</th><th scope="col">pass^k</th></tr></thead>
+                <tbody id="score-rows"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="panel-note">{{inline:score-note}}</div>
+      </div>
+      <div class="prose">{{text:end}}</div>
+      <h3>References</h3>
+      <div class="prose footnote">{{text:end-refs}}</div>
+    </section>
+  </div></main>
+</div>

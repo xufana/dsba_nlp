@@ -1,0 +1,226 @@
+<div class="shell">
+  <aside class="rail">
+    <div>
+      <div class="rail-mark">NLP @ HSE DSBA · autumn 2026</div>
+      <div class="rail-eq">Lecture 12<br>LLM Agents</div>
+    </div>
+    <nav id="nav"></nav>
+    <div class="rail-btns">
+      <button id="btn-reset">Reset answers</button>
+      <button id="btn-theme">Theme</button>
+    </div>
+    <div class="quiz-progress" id="quiz-progress"></div>
+    <div class="rail-foot"></div>
+  </aside>
+  <main>
+    <div class="wrap">
+      <section id="hero">
+        <p class="eyebrow">Author: Daria Andreeva</p>
+        <h1>LLM Agents</h1>
+        <p class="lede">{{inline:lede}}</p>
+        <div class="prose">{{text:scenario}}</div>
+        <details class="more kettle-note">
+          <summary>About that kettle…</summary>
+          <img src="{{kettle_easter_egg}}" alt="Screenshot of a Russian email telling a story about a kettle." width="1125" height="1009" loading="lazy">
+        </details>
+      </section>
+
+      <section id="tool-call">
+        <h2>Read a tool call</h2>
+        <div class="prose slide">{{text:s-call}}</div>
+        <div class="panel">
+          <div class="panel-head"><span>Responses API</span></div>
+          <div class="panel-body"><div data-fig="exchange"></div></div>
+          <div class="panel-note">{{inline:call-caption}}</div>
+        </div>
+        <details class="more"><summary>In detail</summary><div class="prose">{{text:call-detail}}</div></details>
+        {{quiz:q-match-call}}
+        <div class="prose slide guardrail-prompt">{{text:s-contract}}</div>
+        {{quiz:q-valid-call}}
+      </section>
+
+      <section id="control">
+        <h2>Who chooses the next action?</h2>
+        <div class="prose slide">{{text:s-control}}</div>
+        <div class="panel">
+          <div class="panel-head"><span>The order lookup times out</span></div>
+          <div class="panel-body"><div data-fig="control"></div></div>
+          <div class="panel-note">{{inline:control-caption}}</div>
+        </div>
+        <template id="fixed-workflow-diagram">
+          <svg class="control-flow" viewBox="0 0 416 396" role="img" aria-label="Fixed workflow. A successful order lookup proceeds to the return policy, a model-drafted reply and a compliance check. The application emails an approved reply and holds a flagged draft. A timeout triggers one retry. A second timeout produces an unverified result.">
+            <defs>
+              <marker id="workflow-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z"/></marker>
+            </defs>
+            <path class="control-arrow" fill="none" d="M174 34H322V104" marker-end="url(#workflow-arrow)"/>
+            <path class="control-arrow control-timeout" fill="none" d="M94 58V104" marker-end="url(#workflow-arrow)"/>
+            <path class="control-arrow" fill="none" d="M174 130H242" marker-end="url(#workflow-arrow)"/>
+            <path class="control-arrow control-timeout" fill="none" d="M94 156V202" marker-end="url(#workflow-arrow)"/>
+            <path class="control-arrow" fill="none" d="M322 156V202" marker-end="url(#workflow-arrow)"/>
+            <path class="control-arrow" fill="none" d="M322 250V266" marker-end="url(#workflow-arrow)"/>
+            <path class="control-arrow" fill="none" d="M322 318V344" marker-end="url(#workflow-arrow)"/>
+            <path class="control-arrow" fill="none" d="M242 292H94V344" marker-end="url(#workflow-arrow)"/>
+            <text class="control-edge-label" x="188" y="26">Order found</text>
+            <text class="control-edge-label" x="102" y="86">Timeout</text>
+            <text class="control-edge-label" x="208" y="122" text-anchor="middle">Order found</text>
+            <text class="control-edge-label" x="102" y="184">Second timeout</text>
+            <text class="control-edge-label" x="332" y="184">Policy record</text>
+            <text class="control-edge-label" x="108" y="284">Flagged</text>
+            <text class="control-edge-label" x="332" y="335">Approved</text>
+            <g class="control-node">
+              <rect x="14" y="10" width="160" height="48" rx="5"/>
+              <text x="94" y="31">Read order 1042</text>
+              <text class="control-role" x="94" y="47">Application</text>
+            </g>
+            <g class="control-node">
+              <rect x="14" y="104" width="160" height="52" rx="5"/>
+              <text x="94" y="127">Retry order lookup</text>
+              <text class="control-role" x="94" y="144">Once, as set in code</text>
+            </g>
+            <g class="control-node">
+              <rect x="242" y="104" width="160" height="52" rx="5"/>
+              <text x="322" y="127">Read return policy</text>
+              <text class="control-role" x="322" y="144">Application</text>
+            </g>
+            <g class="control-node">
+              <rect x="14" y="202" width="160" height="48" rx="5"/>
+              <text x="94" y="223">Report unverified</text>
+              <text class="control-role" x="94" y="239">Application</text>
+            </g>
+            <g class="control-node control-model">
+              <rect x="242" y="202" width="160" height="48" rx="5"/>
+              <text x="322" y="223">Draft a reply</text>
+              <text class="control-role" x="322" y="239">Model</text>
+            </g>
+            <g class="control-node">
+              <rect x="242" y="266" width="160" height="52" rx="5"/>
+              <text x="322" y="289">Check the reply</text>
+              <text class="control-role" x="322" y="306">Rules + model</text>
+            </g>
+            <g class="control-node">
+              <rect x="14" y="344" width="160" height="44" rx="5"/>
+              <text x="94" y="364">Hold for review</text>
+              <text class="control-role" x="94" y="379">Application</text>
+            </g>
+            <g class="control-node">
+              <rect x="242" y="344" width="160" height="44" rx="5"/>
+              <text x="322" y="364">Send by email</text>
+              <text class="control-role" x="322" y="379">Application</text>
+            </g>
+          </svg>
+        </template>
+        <template id="react-loop-diagram">
+          <svg class="control-flow" viewBox="0 0 416 260" role="img" aria-label="ReAct loop. The model chooses a tool or a final answer. The application runs the tool and returns the shop result or timeout as an observation. The model then chooses again.">
+            <defs>
+              <marker id="react-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z"/></marker>
+            </defs>
+            <path class="control-arrow" fill="none" d="M190 29H246" marker-end="url(#react-arrow)"/>
+            <path class="control-arrow" fill="none" d="M102 60V104" marker-end="url(#react-arrow)"/>
+            <path class="control-arrow" fill="none" d="M102 156V202" marker-end="url(#react-arrow)"/>
+            <path class="control-arrow" fill="none" d="M190 226H324V171" marker-end="url(#react-arrow)"/>
+            <path class="control-arrow" fill="none" d="M324 119V83H216V49H190" marker-end="url(#react-arrow)"/>
+            <text class="control-edge-label" x="218" y="21" text-anchor="middle">Finish</text>
+            <text class="control-edge-label" x="110" y="87">Tool request</text>
+            <text class="control-edge-label" x="110" y="183">Tool execution</text>
+            <text class="control-edge-label" x="244" y="75">Observation</text>
+            <g class="control-node control-model">
+              <rect x="14" y="10" width="176" height="50" rx="5"/>
+              <text x="102" y="32">Choose next action</text>
+              <text class="control-role" x="102" y="48">Model</text>
+            </g>
+            <g class="control-node">
+              <rect x="246" y="10" width="156" height="50" rx="5"/>
+              <text x="324" y="32">Return the answer</text>
+              <text class="control-role" x="324" y="48">Application</text>
+            </g>
+            <g class="control-node">
+              <rect x="14" y="104" width="176" height="52" rx="5"/>
+              <text x="102" y="127">Run requested tool</text>
+              <text class="control-role" x="102" y="144">Application</text>
+            </g>
+            <g class="control-node">
+              <rect x="14" y="202" width="176" height="48" rx="5"/>
+              <text x="102" y="223">Timeout or result</text>
+              <text class="control-role" x="102" y="239">Shop</text>
+            </g>
+            <g class="control-node">
+              <rect x="246" y="119" width="156" height="52" rx="5"/>
+              <text x="324" y="142">Send observation</text>
+              <text class="control-role" x="324" y="159">Application</text>
+            </g>
+          </svg>
+        </template>
+        {{quiz:q-control}}
+      </section>
+
+      <section id="coordination">
+        <h2>How agents coordinate</h2>
+        <div class="prose slide">{{text:s-coordination}}</div>
+        <div class="panel">
+          <div class="panel-head"><span>Orchestration topologies</span></div>
+          <div class="panel-body"><div data-fig="topology"></div></div>
+        </div>
+        <div class="prose slide">{{text:s-communication}}</div>
+        <div class="panel">
+          <div class="panel-head"><span>Messages and responsibility</span></div>
+          <div class="panel-body"><div data-fig="communication"></div></div>
+        </div>
+        {{quiz:q-handoff}}
+      </section>
+
+      <section id="context">
+        <h2>What goes into the next call?</h2>
+        <div class="prose slide">{{text:s-context}}</div>
+        <div class="panel">
+          <div class="panel-head"><span>Build the next call</span></div>
+          <div class="panel-body"><div data-fig="build-context"></div></div>
+          <div class="panel-note">{{inline:build-context-caption}}</div>
+        </div>
+
+        <h3 id="compaction">When to compact</h3>
+        <div class="prose slide">{{text:s-compaction}}</div>
+        <div class="panel">
+          <div class="panel-head"><span>Four snapshots of one task</span></div>
+          <div class="panel-body"><div data-fig="context-budget"></div></div>
+          <div class="panel-note">{{inline:context-budget-caption}}</div>
+        </div>
+        <div class="context-example" aria-label="An exact constraint across two steps">
+          <div class="prose">{{text:lactose-before}}</div>
+          <span aria-hidden="true">→</span>
+          <div class="prose">{{text:lactose-after}}</div>
+        </div>
+        {{quiz:q-compact}}
+
+        <h3 id="memory">What goes into memory?</h3>
+        <div class="prose slide">{{text:s-memory}}</div>
+        <div class="memory-kinds">
+          <div class="prose memory-kind">{{text:memory-working}}</div>
+          <div class="prose memory-kind">{{text:memory-episodic}}</div>
+          <div class="prose memory-kind">{{text:memory-semantic}}</div>
+          <div class="prose memory-kind">{{text:memory-procedural}}</div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><span>A delivery address changes</span></div>
+          <div class="panel-body"><div data-fig="address-memory"></div></div>
+          <div class="panel-note">{{inline:memory-caption}}</div>
+        </div>
+        <details class="more"><summary>Where MCP fits</summary>
+          <div class="panel">
+            <div class="panel-body"><div data-fig="mcp"></div></div>
+          </div>
+          <div class="prose">{{text:mcp-detail}}</div>
+        </details>
+      </section>
+
+      <section id="design">
+        <h2>Design it</h2>
+        {{quiz:q-design}}
+      </section>
+
+      <section id="sources">
+        <h2>Sources</h2>
+        <div class="prose footnote">{{text:end-refs}}</div>
+      </section>
+    </div>
+  </main>
+</div>
